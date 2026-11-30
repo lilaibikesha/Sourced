@@ -133,6 +133,7 @@ test("Accomplishments are split across days and labelled (1 of 4) etc. at 30 min
   const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 30, days: everyday });
   const parts = p.days.flatMap(d => d.items).filter(i => i.id === "accomplishments");
   eq(parts.reduce((t, i) => t + i.minutes, 0), 120); ok(parts.length >= 4); ok(/\(1 of \d\)/.test(parts[0].name), parts[0].name);
+  eq(parts.map(i => i.lastPart), parts.map((_, k) => k === parts.length - 1), "only the last sitting is marked last");
 });
 test("only picked weekdays are used (Saturday + Sunday only)", () => {
   const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: [true, false, false, false, false, false, true] });

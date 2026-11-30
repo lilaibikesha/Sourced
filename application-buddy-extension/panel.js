@@ -65,6 +65,18 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // Small message at the bottom with an optional Undo (6 seconds).
+  let toastTimer = null;
+  function toast(text, undo) {
+    const el = $("toast");
+    el.innerHTML = "<span>" + esc(text) + "</span>" + (undo ? '<button type="button">Undo</button>' : "");
+    el.hidden = false;
+    const b = el.querySelector("button");
+    if (b) b.onclick = () => { undo(); el.hidden = true; };
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 6000);
+  }
+
   /* =====================================================================
      2. PROGRESS TAB
      ===================================================================== */
@@ -347,12 +359,20 @@
              : "Even 3 hours a day won't fit before " + esc(C.longDate(plan.round.admissions)) + "." +
                (next ? " Consider " + esc(next.round) + " (" + esc(C.longDate(next.admissions)) + ")." : ""));
     }
+    const lockedIn = id => id !== "counselor" && m.isLocked(C.stepById(id));
     $("planList").innerHTML = plan.days.map(d => {
       const isToday = d.date === m.today;
       return '<li class="plan-day' + (isToday ? " today" : "") + '"><div class="plan-date"><strong>' + (isToday ? "Today" : esc(C.dayLabel(d.date))) +
         "</strong><span>" + esc(C.formatMinutes(d.total)) + "</span></div><ul>" +
-        d.items.map(i => "<li" + (i.over ? ' class="over" title="Longer than your daily time. Timed challenges can\'t be split."' : "") + ">" +
-          esc(i.name) + " <span>" + esc(C.itemTime(i)) + "</span></li>").join("") + "</ul></li>";
+        d.items.map(i => {
+          const tickable = !i.part || i.lastPart;   // only the last Accomplishments sitting ticks the step
+          const label = tickable
+            ? '<label' + (lockedIn(i.id) ? ' class="locked" title="' + esc(m.lockReason(C.stepById(i.id))) + '"' : "") + '><input type="checkbox" data-plan-step="' +
+              esc(i.id) + '"' + (lockedIn(i.id) ? " disabled" : "") + "> " + esc(i.name) + "</label>"
+            : "<span class=\"plan-name\">" + esc(i.name) + "</span>";
+          return "<li" + (i.over ? ' class="over" title="Longer than your daily time. Timed challenges can\'t be split."' : "") + ">" +
+            label + " <span>" + esc(C.itemTime(i)) + "</span></li>";
+        }).join("") + "</ul></li>";
     }).join("");
     $("planActions").hidden = !plan.days.length;
   }
@@ -421,9 +441,11 @@
 
     $("nextBtn").addEventListener("click", () => {
       const next = M().nextStep();
+      const before = JSON.stringify(state);
       if (next.kind === "step") C.setStepDone(state, auto, next.step.id, true, today());
       else if (next.kind === "counselor") C.setAsked(state, true, today());
       update();
+      toast((next.kind === "step" ? next.step.short : "Counselor email") + " marked done.", () => { state = C.normalizeState(JSON.parse(before)); update(); });
       if ($("nextBtn").hidden) $("nextCard").focus();
     });
 
@@ -492,6 +514,13 @@
       if (/^\d{2}:\d{2}$/.test(e.target.value)) { state.reminder.time = e.target.value; update(); }
     });
     $("todayLine").addEventListener("click", () => window.showTab("tabBtnPlan"));
+    $("planList").addEventListener("change", e => {
+      const id = e.target.dataset.planStep; if (!id) return;
+      const before = JSON.stringify(state);
+      if (id === "counselor") C.setAsked(state, true, today()); else C.setStepDone(state, auto, id, true, today());
+      update();
+      toast("Nice. " + (id === "counselor" ? "Counselor email" : C.stepById(id).short) + " done.", () => { state = C.normalizeState(JSON.parse(before)); update(); });
+    });
     $("planSummary").addEventListener("click", e => {
       const b = e.target.closest("[data-suggest]"); if (!b) return;
       state.plan.minutes = Number(b.dataset.suggest); update();

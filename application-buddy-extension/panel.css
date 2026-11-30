@@ -338,3 +338,16 @@ body > .panel { height: 100vh; }
 /* Narrow side panels: shorter third tab label so the tabs stay on one line */
 .tab-short { display: none; }
 @media (max-width: 359px) { .tab-long { display: none; } .tab-short { display: inline; } }
+
+/* Undo toast */
+.panel { position: relative; }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius-btn); background: var(--black); color: #fff; font-family: var(--sans); font-size: 13.5px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25); animation: swap .25s ease; z-index: 5; }
+.toast button { border: 0; background: none; color: var(--goldenrod); font-weight: 700; padding: 2px 4px; }
+/* Tick-off checkboxes in the plan */
+.plan-day ul li label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.plan-day ul li input { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--lime); flex-shrink: 0; }
+.plan-name { padding-left: 24px; }
+.plan-day ul li span.plan-name { font-family: var(--serif); font-size: 14px; color: var(--text); white-space: normal; }
+.plan-day ul li label.locked { color: #9a958f; cursor: not-allowed; }

@@ -233,6 +233,7 @@
     out.forEach(d => d.items.forEach(i => {
       if (!i.part) return;
       seen[i.id] = (seen[i.id] || 0) + 1;
+      i.lastPart = seen[i.id] === counts[i.id];   // ticking the last sitting ticks the whole step
       if (counts[i.id] > 1) i.name += " (" + seen[i.id] + " of " + counts[i.id] + ")";
     }));
 

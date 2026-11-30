@@ -15,6 +15,8 @@
 - **Can I trust this?** now has 15 searchable answers, each with its official source, independent sources marked, and a "checked on" date. A Report-a-mistake link was added.
 - **Toolbar badge** with progress, and the Alt+Shift+B shortcut.
 - **Backup and restore** to a file, and a two-click reset.
+- **Tick steps off right in the plan** (locked steps stay disabled), and **Undo** after any "Mark done".
+- Narrow side panels get a shorter third tab label so the tabs stay on one line.
 
 **More precise**
 - All facts and deadlines were rechecked against minerva.edu/apply, /undergraduate/admissions, /faqs and the WSCUC directory on Nov 29, 2026. Early Action now appears in the dates table (closed).
