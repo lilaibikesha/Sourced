@@ -1,0 +1,39 @@
+# Changelog: Minerva Application Buddy
+
+## 0.3.0 (Nov 29, 2026)
+
+**New**
+- **My plan tab.** Spreads the remaining steps over the days and minutes you pick, in a valid order (Verify ID before Expression, Close before Submit), with at most 2 timed challenges a day and Accomplishments split into sittings. Shows your finish date and spare days, or suggests the smallest daily time that fits.
+- **Calendar export (.ics)** of the plan plus the admissions and aid deadlines. Made on your device.
+- **Study-day reminders** (opt-in) with one local notification at the time you pick.
+- **Round picker** for Regular Decision I or II, with closed rounds greyed out. The countdown, aid date, decision date, counselor email and plan all follow it.
+- **"What to have ready"** for the next step, and an ⓘ panel for every checklist step.
+- **Accommodations reminder** before the first timed challenge.
+- **Counselor follow-up** after 7 days, with a copyable follow-up email.
+- **Accomplishments meter** with the real Part 3 labels. On test pages the count is detected (a number only), and 3 or more saved ticks the step.
+- **Financial aid reminder** in the last 21 days before the aid deadline.
+- **Can I trust this?** now has 15 searchable answers, each with its official source, independent sources marked, and a "checked on" date. A Report-a-mistake link was added.
+- **Toolbar badge** with progress, and the Alt+Shift+B shortcut.
+- **Backup and restore** to a file, and a two-click reset.
+
+**More precise**
+- All facts and deadlines were rechecked against minerva.edu/apply, /undergraduate/admissions, /faqs and the WSCUC directory on Nov 29, 2026. Early Action now appears in the dates table (closed).
+- The counselor email now says what the counselor actually does (verify your last three years of records) and uses your round's deadline.
+- After submitting, the panel explains the 24-hour confirmation email and what to do if it doesn't arrive.
+- The "chat with a current student, coming soon" placeholder was replaced with Minerva's real workshops and live Q&A.
+
+**Under the hood**
+- Logic moved out of the UI into `buddy-core.js` (rules) and `buddy-data.js` (content), so the same code runs in the panel, the service worker and Node tests.
+- 46 core tests, 8 service-worker tests, 14 detector cases. GitHub Actions runs them on every change and packages the zip.
+- Saved progress from v0.2 carries over.
+- `PRIVACY.md` and a Chrome Web Store listing draft (`docs/application-buddy/STORE-LISTING.md`).
+
+## 0.2.0 (Nov 17-18, 2026)
+
+- Steps match the real Admission Center (16 required plus optional aid) with the real lock rules.
+- Auto-detection prototype for local test pages, a fake portal, and 11 detector tests.
+- Minerva application look (black header, goldenrod, serif text).
+
+## 0.1.0 (Nov 11, 2026)
+
+- First prototype: 9 steps, next-step card, counselor email, deadline countdown.

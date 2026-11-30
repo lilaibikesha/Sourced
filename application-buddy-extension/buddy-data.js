@@ -1,0 +1,221 @@
+/* buddy-data.js: everything Application Buddy knows about the Minerva application.
+   Edit times, text, dates and facts HERE. No logic lives in this file.
+
+   Where the facts come from (all rechecked on Nov 29, 2026):
+   - Steps, lock rules and on-screen wording: Ben's staging screenshot set,
+     mapped in docs/application-buddy/SCREEN-MAP.md.
+   - Deadlines: https://www.minerva.edu/apply and /undergraduate/admissions (same table on both).
+   - Everything in FACTS: the official page linked in each entry. Independent sources
+     (like the accreditor's own directory) are listed before Minerva's pages.
+
+   Loaded by panel.html (window), background.js (service worker, importScripts)
+   and test/core-tests.mjs (Node). */
+(function (root) {
+  "use strict";
+
+  const CHECKED_ON = "2026-11-29";   // date the facts below were last rechecked
+
+  const SOURCES = {
+    application: "https://www.minerva.edu/application/1/",
+    apply: "https://www.minerva.edu/apply/",
+    admissions: "https://www.minerva.edu/undergraduate/admissions/",
+    aid: "https://www.minerva.edu/undergraduate/financial-aid/",
+    faqs: "https://www.minerva.edu/faqs/",
+    accreditation: "https://www.minerva.edu/accreditation/",
+    wscuc: "https://www.wscuc.org/institutions/minerva-university/",
+    events: "https://www.minerva.edu/events/",
+    issues: "https://github.com/lilaibikesha/Sourced/issues/new?title=Application%20Buddy%3A%20",
+  };
+
+  const CHALLENGES = ["understanding", "creativity", "math", "reasoning", "writing", "expression"];
+
+  /* Things to have ready before a step. Short, practical, and each one traceable to
+     Minerva's admissions page, the FAQ, or the screen map. */
+  const PREP = {
+    timed: [
+      "A laptop or desktop with a stable internet connection (not a phone).",
+      "A quiet room where nobody will interrupt you.",
+      "Webcam and microphone working. The setup step asks you to share your screen and turn on your webcam.",
+      "Do the practice round first if the challenge offers one. The graded round is the one that counts.",
+    ],
+    math: ["A stand-alone calculator. The Math challenge asks you to agree to the calculator rules first."],
+    expression: ["Finish Verify your ID first, or the graded Expression challenge will not start.",
+                 "You record 5 video answers, up to 2 minutes each."],
+    writing: ["One essay in 20 minutes, and no practice round. Plan for 2 minutes, write for 15, check for 3."],
+    creativity: ["No practice round. You give single nouns for each prompt word."],
+    verify: ["Your government photo ID (passport, national ID card or driver's license).",
+             "A webcam. You take a photo of your face, then of your ID."],
+    accomplishments: [
+      "For each one: your role, what you actually did, and what changed because of it.",
+      "Dates, plus optional links or files as evidence.",
+      "Optional contact person who is not a relative or friend.",
+      "The description box allows 500 characters.",
+    ],
+    academic: ["Your school's exact name (pick it from the list), enrollment dates, grading scale and grades.",
+               "Your most recent three years of records. A counselor or school official verifies them."],
+    financialAid: ["CSS Profile (Minerva's school code is 6033) and Minerva's Financial Aid Center.",
+                   "Tax returns, recent bank statements and pay slips for your family.",
+                   "Aid is due by midnight US Pacific Time on the deadline shown in your Financial Aid Center."],
+    disciplinary: ["One yes/no question and a certification checkbox. If you answer yes, add a short statement."],
+    parentGuardian: ["Name, email and phone of a parent or guardian. Often already filled in from Part 1."],
+    part1: ["Contact details, address, citizenship and your intended concentration.",
+            "An email address you check. Minerva sends a verification link."],
+  };
+
+  /* min / max = minutes, mid = value used for totals and plans.
+     type: form | timed | writing | verify | action | decision
+     needs: step ids that must be done first (on top of Part 1, which unlocks everything).
+     optional: shown, but not counted in progress (financial aid). */
+  const STEPS = [
+    { id: "part1", group: "Part 1", name: "Part 1: Basic Information", short: "Part 1", type: "form", min: 10, max: 15, mid: 12,
+      desc: "Contact details, address, important details and agreements. Creates your account and unlocks the Admission Center." },
+
+    { id: "understanding", group: "Part 2", name: "Understanding challenge", short: "Understanding", type: "timed", min: 7, max: 7, mid: 7,
+      desc: "7 questions about one passage in 7 minutes. Optional 3-minute practice first." },
+    { id: "creativity", group: "Part 2", name: "Creativity challenge", short: "Creativity", type: "timed", min: 8, max: 8, mid: 8,
+      desc: "Graded only, no practice. Give single nouns for each prompt word in 8 minutes." },
+    { id: "math", group: "Part 2", name: "Math challenge", short: "Math", type: "timed", min: 8, max: 8, mid: 8,
+      desc: "20 multiple-choice questions in 8 minutes. A stand-alone calculator is allowed. Optional practice." },
+    { id: "reasoning", group: "Part 2", name: "Reasoning challenge", short: "Reasoning", type: "timed", min: 21, max: 21, mid: 21,
+      desc: "13 visual pattern questions in 21 minutes. Optional practice." },
+    { id: "writing", group: "Part 2", name: "Writing challenge", short: "Writing", type: "timed", min: 20, max: 20, mid: 20,
+      desc: "One essay prompt in 20 minutes. Graded only, no practice." },
+    { id: "expression", group: "Part 2", name: "Expression challenge", short: "Expression", type: "timed", min: 15, max: 25, mid: 20,
+      needs: ["verifyId"],
+      desc: "5 video answers, up to 2 minutes each. Needs ID verification before it will start." },
+    { id: "closePart2", group: "Part 2", name: "Close Part 2", short: "Close Part 2", type: "action", min: 1, max: 1, mid: 1,
+      needs: CHALLENGES,
+      desc: "Click \"Close Part 2\" in the Admission Center once all six challenges say Challenge Complete." },
+
+    { id: "accomplishments", group: "Part 3", name: "Accomplishments (3 minimum, 6 recommended)", short: "Accomplishments", type: "writing",
+      min: 120, max: 180, mid: 120, approx: true,
+      desc: "Set aside 2–3 hours. List up to six possible achievements, draft your strongest three first, then refine them and add up to three more. Make your role, actions, and impact clear. Minerva grades all entries and uses your three highest scores." },
+    { id: "closePart3", group: "Part 3", name: "Close Part 3", short: "Close Part 3", type: "action", min: 1, max: 1, mid: 1,
+      needs: ["accomplishments"],
+      desc: "You can edit accomplishments until you close Part 3." },
+
+    { id: "academic", group: "Official Documents", name: "Academic Performance (add your school)", short: "Academic Performance", type: "form",
+      min: 10, max: 15, mid: 12, external: true,
+      desc: "School, dates, grading scale and grades. Your school contacts send the official records." },
+    { id: "financialAid", group: "Official Documents", name: "Financial aid: apply or skip", short: "Financial aid", type: "decision",
+      min: 2, max: 2, mid: 2, optional: true,
+      desc: "Optional. Apply in the Financial Aid Center (CSS Profile, tax forms, bank statements) or choose \"Skip for now\"." },
+    { id: "verifyId", group: "Official Documents", name: "Verify your ID", short: "Verify ID", type: "verify", min: 5, max: 5, mid: 5,
+      desc: "Webcam photo of your face and of a government photo ID. Needed before the Expression challenge." },
+    { id: "parentGuardian", group: "Official Documents", name: "Parent/Guardian contact information", short: "Parent/Guardian", type: "form",
+      min: 2, max: 3, mid: 2,
+      desc: "Contact details only. Minerva contacts them only if you are admitted." },
+    { id: "disciplinary", group: "Official Documents", name: "Disciplinary Record", short: "Disciplinary Record", type: "form", min: 2, max: 5, mid: 3,
+      desc: "One yes/no question plus the certification checkbox." },
+    { id: "closeDocs", group: "Official Documents", name: "Close Official Documents section", short: "Close Documents", type: "action",
+      min: 1, max: 1, mid: 1,
+      needs: ["academic", "verifyId", "parentGuardian", "disciplinary"],
+      desc: "Click \"Close This Section\" once every row is done." },
+
+    { id: "submit", group: "Submit", name: "Submit your application", short: "Submit", type: "action", min: 2, max: 2, mid: 2,
+      needs: ["part1", "closePart2", "closePart3", "closeDocs"],
+      desc: "Submit, then \"Mark as Complete\". If you skipped financial aid you confirm that first." },
+  ];
+
+  /* Undergraduate rounds for Fall 2027 entry (minerva.edu/apply, checked Nov 29, 2026).
+     Dates are YYYY-MM-DD. The financial aid deadline is midnight US Pacific Time (FAQ). */
+  const DEADLINES = [
+    { id: "ea",  round: "Early Action",        short: "EA",   admissions: "2026-11-01", aid: "2026-11-08", decisions: "2026-12-18",
+      note: "Binding optional" },
+    { id: "rd1", round: "Regular Decision I",  short: "RD I", admissions: "2027-01-05", aid: "2027-01-12", decisions: "2027-02-26" },
+    { id: "rd2", round: "Regular Decision II", short: "RD II", admissions: "2027-03-02", aid: "2027-03-09", decisions: "2027-04-12" },
+  ];
+  const ENROLLMENT_DEADLINE = "2027-05-01";
+
+  /* "Can I trust this?" answers. Each one quotes or closely restates the linked page.
+     status: "verified" = the linked official page says this directly. */
+  const FACTS = [
+    { id: "accredited", q: "Is Minerva a real, accredited university?",
+      a: "Yes. Minerva University is accredited by the WASC Senior College and University Commission (WSCUC), a US regional accreditor. You can check it on WSCUC's own directory, not just on Minerva's site.",
+      sources: [{ label: "WSCUC directory: Minerva University", url: SOURCES.wscuc, independent: true },
+                { label: "Minerva's accreditation page", url: SOURCES.accreditation }],
+      tags: "legit scam real accreditation wscuc" },
+    { id: "fee", q: "Does it cost money to apply?",
+      a: "No. Minerva's FAQ says there is no application fee. (The CSS Profile, used for financial aid, is run by the College Board and has its own fee.)",
+      sources: [{ label: "Minerva FAQ: \"Is there an application fee?\"", url: SOURCES.faqs }],
+      tags: "fee cost free money price" },
+    { id: "tests", q: "Do I need the SAT or ACT?",
+      a: "No. Standardized test scores are not required. You may add them in the application, but they are optional. You take Minerva's own online challenges instead.",
+      sources: [{ label: "Minerva FAQ: standardized test scores", url: SOURCES.faqs },
+                { label: "Admissions page: How You Think", url: SOURCES.admissions }],
+      tags: "sat act test scores standardized exam" },
+    { id: "prepare", q: "Do I need to study for the challenges?",
+      a: "Minerva says the challenges need no prior preparation. Some include a short practice round so you can get used to the format. Plan about 2 hours in total for all of them.",
+      sources: [{ label: "Admissions page: What to expect", url: SOURCES.admissions },
+                { label: "Minerva FAQ: how long the application takes", url: SOURCES.faqs }],
+      tags: "study prepare practice challenges time how long" },
+    { id: "time", q: "How long does the whole application take?",
+      a: "Part One takes about 5–10 minutes (FAQ) or 10–15 minutes (admissions page). The challenges take about 2 hours. Accomplishments are listed at about 60 minutes, though Buddy plans 2–3 hours so you can draft and refine. You can save and come back any time.",
+      sources: [{ label: "Minerva FAQ", url: SOURCES.faqs }, { label: "Admissions page", url: SOURCES.admissions }],
+      tags: "time long hours minutes save return" },
+    { id: "deadlines", q: "When are the deadlines?",
+      a: "Early Action: Nov 1 (aid Nov 8, decision by Dec 18). Regular Decision I: Jan 5 (aid Jan 12, decision by Feb 26). Regular Decision II: Mar 2 (aid Mar 9, decision by Apr 12). If admitted, the enrollment deadline is May 1.",
+      sources: [{ label: "Apply page: Know Your Timeline", url: SOURCES.apply }, { label: "Minerva FAQ: enrollment deadline", url: SOURCES.faqs }],
+      tags: "deadline date when round early action regular decision" },
+    { id: "aidTime", q: "What time is the financial aid deadline?",
+      a: "Midnight US Pacific Time on the deadline shown in your Financial Aid Center. You need both the CSS Profile and Minerva's Financial Aid Center by then. Minerva recommends applying early because aid funding is limited.",
+      sources: [{ label: "Minerva FAQ: financial aid deadline", url: SOURCES.faqs }, { label: "Financial aid page", url: SOURCES.aid }],
+      tags: "financial aid deadline midnight pacific css profile money scholarship" },
+    { id: "received", q: "How do I know Minerva got my application?",
+      a: "You get an email confirmation within 24 hours of submitting. If it isn't in your inbox or spam folder, email admissions@minerva.edu from the address you used in the application.",
+      sources: [{ label: "Minerva FAQ: \"How do I know that Minerva received my application?\"", url: SOURCES.faqs }],
+      tags: "confirmation email received submitted" },
+    { id: "accommodations", q: "I have a disability. Can I get accommodations?",
+      a: "Yes. Email disabilityservices@minerva.edu BEFORE you start any timed challenge.",
+      sources: [{ label: "Minerva FAQ: special accommodations", url: SOURCES.faqs }],
+      tags: "disability accommodations extra time accessibility" },
+    { id: "techIssues", q: "Something broke during a challenge. What do I do?",
+      a: "Email admissions@minerva.edu with a detailed description of the problem and attach screenshots.",
+      sources: [{ label: "Minerva FAQ: technical issues", url: SOURCES.faqs }],
+      tags: "technical problem error broke crashed internet" },
+    { id: "commonApp", q: "Can I apply through the Common App?",
+      a: "Yes, but you still complete Minerva's own steps. Within 48 hours of finishing the Common App you get an email inviting you to continue. Minerva recommends applying directly on its site.",
+      sources: [{ label: "Minerva FAQ: Common Application", url: SOURCES.faqs }, { label: "Admissions page", url: SOURCES.admissions }],
+      tags: "common app commonapp" },
+    { id: "binding", q: "What does \"binding\" mean?",
+      a: "Binding is only offered in Early Action. If admitted, you must enroll and withdraw other applications within 10 days. Binding applicants must also finish the financial aid application within 5 days of submitting. Regular Decision is never binding.",
+      sources: [{ label: "Admissions page: Binding Admission", url: SOURCES.admissions }, { label: "Minerva FAQ: Binding Enrollment", url: SOURCES.faqs }],
+      tags: "binding early action enroll commit" },
+    { id: "once", q: "Can I apply more than once?",
+      a: "Only once per admissions year. If you are not admitted, you can reapply in a future year and complete the full process again.",
+      sources: [{ label: "Admissions page: Application Policies", url: SOURCES.admissions }, { label: "Minerva FAQ", url: SOURCES.faqs }],
+      tags: "reapply again twice once" },
+    { id: "counselor", q: "Why does Minerva need my counselor?",
+      a: "Minerva reviews your most recent three years of academic records, and a counselor or other school official has to verify them. That depends on someone else, so ask early.",
+      sources: [{ label: "Admissions page: Your Academic Background", url: SOURCES.admissions }, { label: "Minerva FAQ: counselor", url: SOURCES.faqs }],
+      tags: "counselor transcript records school official grades" },
+    { id: "workshops", q: "Is there free help with the application?",
+      a: "Yes. Minerva runs application workshops and live Q&A sessions. Minerva says attendees are 6× more likely to complete their application, and 2 in 3 attendees completed every challenge.",
+      sources: [{ label: "Minerva events", url: SOURCES.events }, { label: "Admissions page: Get Support", url: SOURCES.admissions }],
+      tags: "help workshop support question q&a" },
+  ];
+
+  const TYPE_LABEL = { form: "Form", timed: "Timed", writing: "Writing", verify: "Webcam", action: "Button", decision: "Optional" };
+
+  // Time picker choices for "right now" (minutes). "2+ hours" counts as 120.
+  const TIME_CHOICES = [
+    { label: "15 min", minutes: 15 }, { label: "30 min", minutes: 30 },
+    { label: "1 hour", minutes: 60 }, { label: "2+ hours", minutes: 120 },
+  ];
+  // Plan tab: minutes per study day
+  const PLAN_CHOICES = [15, 30, 45, 60, 90, 120, 180];
+
+  // Accomplishments meter labels, copied from the real Part 3 page
+  const ACCOMPLISHMENT_LABELS = ["None yet", "1 Achievement", "2 Achievements", "3 Achievements Minimum",
+    "4 Achievements", "5 Achievements Excellent!", "6 Achievements Perfect!"];
+
+  root.BuddyData = {
+    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS,
+    TYPE_LABEL, TIME_CHOICES, PLAN_CHOICES, ACCOMPLISHMENT_LABELS,
+    DEFAULT_MINUTES: 60,     // "right now" time when none is picked
+    FOCUS_BUFFER: 5,         // timed steps need their max time + 5 min
+    MAX_TIMED_PER_DAY: 2,    // plans never stack more than 2 graded challenges in a day
+    FOLLOW_UP_DAYS: 7,       // nudge to follow up with the counselor after this many days
+    AID_WARNING_DAYS: 21,    // show the financial aid reminder this close to the aid deadline
+  };
+})(typeof window !== "undefined" ? window : globalThis);

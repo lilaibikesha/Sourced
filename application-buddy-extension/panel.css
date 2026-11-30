@@ -242,3 +242,99 @@ body > .panel { height: 100vh; }
 .check-group:first-child { margin-top: 4px; }
 .check-note { margin: 0; padding: 10px 14px 0; font-family: var(--sans); font-size: 12px; color: var(--muted); }
 .auto-tag { font-style: normal; color: var(--lime-text); font-weight: 700; }
+
+/* ---------- v0.3: three tabs, plan, facts, meter, alerts ---------- */
+.tab { font-size: 13px; padding-left: 2px; padding-right: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.small { font-size: 13px; }
+.block .small { margin-top: 4px; font-family: var(--sans); }
+.section-title { margin: 0; font-size: 20px; color: var(--black); }
+.btn-small { padding: 6px 12px; font-size: 13px; }
+
+/* Financial aid reminder */
+.card-alert { background: #fff7ed; border-color: #fed7aa; border-left: 4px solid var(--tangerine); }
+.card-alert .card-actions { margin-top: 10px; }
+
+/* Next card extras */
+.next-why { line-height: 1.45; }
+.prep { margin-top: 12px; font-family: var(--sans); font-size: 13px; }
+.prep summary { cursor: pointer; color: var(--goldenrod); font-weight: 700; }
+.prep ul { margin: 8px 0 0; padding-left: 18px; }
+.prep li { margin: 3px 0; opacity: .92; }
+.next-open { display: block; margin-top: 10px; text-align: center; color: #fff; font-family: var(--sans); font-size: 13px; text-decoration-color: var(--goldenrod); }
+.next-open:hover { color: var(--goldenrod); }
+.next-open::after { content: " \2197"; }
+
+/* Accomplishments meter */
+.meter-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.round-btn { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--goldenrod); background: #fff; font-family: var(--sans); font-size: 18px; line-height: 1; color: var(--black); }
+.round-btn:hover:not(:disabled) { background: var(--goldenrod-soft); }
+.round-btn:disabled { border-color: var(--stone); color: var(--stone); }
+.meter { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.meter .seg { height: 10px; background: var(--bone); position: relative; }
+.meter .seg.on { background: var(--goldenrod); }
+.meter .seg.min::after { content: ""; position: absolute; right: -3px; top: -4px; bottom: -4px; width: 2px; background: var(--black); }
+.meter-label { margin-top: 6px !important; font-family: var(--sans); font-size: 13px !important; font-weight: 700; }
+
+/* Round picker */
+.round-pick { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-family: var(--sans); font-size: 12.5px; color: var(--muted); }
+.round-pick select { font: inherit; color: var(--text); padding: 4px 6px; border: 1px solid var(--stone); border-radius: var(--radius); background: #fff; max-width: 100%; }
+
+/* Checklist rows with an info toggle */
+.check-row { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 2px 6px; }
+.check-row.locked .check { color: #9a958f; cursor: not-allowed; }
+.check-row .check { grid-column: 1; }
+.info-btn { grid-column: 2; border: 0; background: none; color: var(--tangerine-text); font-size: 15px; line-height: 1; padding: 3px 4px; border-radius: 50%; }
+.info-btn:hover { background: var(--bone); }
+.info-btn[aria-expanded="true"] { background: var(--goldenrod-soft); }
+.check-info { grid-column: 1 / -1; margin: 2px 0 4px 28px; padding: 8px 10px; background: var(--bone); border-radius: var(--radius); font-family: var(--sans); font-size: 12.5px; }
+.check-info p { margin: 0; font-size: 12.5px; }
+.check-info ul { margin: 6px 0 0; padding-left: 16px; }
+.lock-tag { font-style: normal; color: var(--tangerine-text); }
+.check.plain { font-size: 14px; }
+.tools-row { display: flex; flex-wrap: wrap; gap: 6px 0; padding-top: 4px; }
+.tools-row .link-btn { margin-bottom: 4px; }
+.link-btn.danger.confirm { color: #b91c1c; border-bottom-color: #b91c1c; font-weight: 700; }
+.tools-msg { margin: 0 14px 12px !important; font-family: var(--sans); font-size: 12px !important; color: var(--lime-text); min-height: 0; }
+.tools-msg:empty { display: none; }
+
+/* Plan tab */
+.chips.days .chip { min-width: 46px; padding-left: 8px; padding-right: 8px; }
+.plan-summary { font-size: 14.5px; }
+.plan-summary.ok { border-left: 4px solid var(--lime); background: var(--lime-soft); border-color: var(--lime-soft); }
+.plan-summary.warn { border-left: 4px solid var(--tangerine); background: #fff7ed; border-color: #fed7aa; }
+.inline-btn { padding: 1px 8px; border: 1px solid var(--goldenrod); border-radius: var(--radius); background: var(--goldenrod); font-family: var(--sans); font-size: 13px; font-weight: 700; }
+.plan-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plan-day { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.plan-day.today { border-color: var(--goldenrod); box-shadow: inset 4px 0 0 var(--goldenrod); }
+.plan-date { display: flex; justify-content: space-between; font-family: var(--sans); font-size: 13px; }
+.plan-date span { color: var(--muted); }
+.plan-day ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.plan-day li li, .plan-day ul li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 2px 0; }
+.plan-day ul li span { font-family: var(--sans); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.plan-day ul li.over span { color: var(--tangerine-text); font-weight: 700; }
+
+/* Trust tab */
+.search input { width: 100%; padding: 9px 12px; border: 1px solid var(--stone); border-radius: var(--radius-btn); font-family: var(--sans); font-size: 14px; }
+.search input:focus { outline: 3px solid var(--goldenrod-soft); border-color: var(--goldenrod); }
+.facts { display: flex; flex-direction: column; gap: 12px; }
+.fact .sources { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fact .sources a { font-size: 13.5px; }
+.badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 10px; background: var(--lime-soft); color: var(--lime-text); font-family: var(--sans); font-size: 11px; font-weight: 700; vertical-align: 1px; }
+.fact .checked { margin-top: 8px !important; font-family: var(--sans); font-size: 11.5px !important; color: var(--muted); }
+.dates tr.closed td { color: #9a958f; text-decoration: line-through; }
+.dates td small { display: block; font-family: var(--sans); font-weight: 400; font-size: 11px; color: var(--muted); text-decoration: none; }
+.footnote a { font-style: normal; }
+
+/* v0.3: today's plan line + reminders */
+.today-line { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--goldenrod); border-radius: var(--radius); background: var(--goldenrod-soft); font-family: var(--serif); font-size: 14px; color: var(--text); }
+.today-line span { float: right; font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: var(--tangerine-text); }
+.today-line:hover { background: #fbe9b4; }
+.reminder-card { display: flex; flex-direction: column; gap: 6px; }
+.remind-time { margin-left: 28px; font-family: var(--sans); font-size: 13px; color: var(--muted); }
+.remind-time input { font: inherit; color: var(--text); padding: 3px 6px; border: 1px solid var(--stone); border-radius: var(--radius); }
+.remind-time.off { opacity: .45; }
+
+/* Narrow side panels: shorter third tab label so the tabs stay on one line */
+.tab-short { display: none; }
+@media (max-width: 359px) { .tab-long { display: none; } .tab-short { display: inline; } }

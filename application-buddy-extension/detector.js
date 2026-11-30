@@ -8,7 +8,8 @@
      answers or uploads. Returns step ids + a short signal name, nothing else.
    - No network calls. No storage here (content.js stores the result locally).
 
-   Not covered on purpose (rated "Possible", left manual): Accomplishments count,
+   v0.3 adds the Accomplishments COUNT (a number, never the titles).
+   Not covered on purpose (rated "Possible", left manual):
    Academic Performance, Disciplinary Record, financial aid applied. See
    docs/application-buddy/REPORT.md for the feasibility table. */
 (function (root) {
@@ -95,9 +96,23 @@
     ["submit", "congratulations-page", (d, t) => /your application has been submitted/i.test(t)],
   ];
 
+  /* Part 3: how many accomplishments are saved, as a NUMBER only. Empty slots keep their
+     placeholder heading "Achievement N"; saved ones show the applicant's own title, which
+     we never read or store. Only counted on the Part 3 page (its banner must be present). */
+  function countAccomplishments(doc) {
+    const pageText = textOf(doc.body);
+    if (!/Our best applicants add six accomplishments/i.test(pageText)) return null;
+    let empty = 0;
+    for (let i = 1; i <= 6; i++) if (labelled(doc, "Achievement " + i).length) empty++;
+    return 6 - empty;
+  }
+
   function detect(doc) {
     const pageText = textOf(doc.body);
     const found = {};
+    // Part 3 minimum ("At least 3 Accomplishments" in Minerva's own missing-steps list)
+    const saved = countAccomplishments(doc);
+    if (saved !== null && saved >= 3) found.accomplishments = "part3-" + saved + "-saved";
     for (const [id, signal, test] of RULES) {
       if (found[id]) continue;
       try { if (test(doc, pageText)) found[id] = signal; } catch (e) { /* ignore a broken rule */ }
@@ -124,5 +139,5 @@
     return found;
   }
 
-  root.BuddyDetector = { detect, RULES };
+  root.BuddyDetector = { detect, countAccomplishments, RULES };
 })(typeof window !== "undefined" ? window : globalThis);

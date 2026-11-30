@@ -1,0 +1,79 @@
+# Chrome Web Store listing (draft for v0.3.0)
+
+Everything needed to publish Application Buddy, ready to paste into the Chrome Web Store developer dashboard. **Not submitted yet.** Publishing needs a developer account ($5 one-time fee) and, because the extension helps with Minerva's process, Minerva's OK first (see "Before publishing").
+
+## Package
+
+Run `bash application-buddy-extension/package.sh` (or download the zip from the latest GitHub Actions run). Upload `application-buddy-0.3.0.zip`.
+
+## Store listing tab
+
+**Name** (manifest): Minerva Application Buddy
+
+**Summary** (132 characters max, from the manifest):
+> Unofficial helper for the Minerva application: next step, day-by-day plan and sourced facts. Your progress stays on your device.
+
+**Category:** Education (Productivity is an alternative)
+
+**Language:** English
+
+**Description:**
+> Applying to Minerva University and not sure what to do next? Application Buddy sits in Chrome's side panel next to the application and keeps it simple.
+>
+> WHAT TO DO NEXT
+> • Your progress through the 16 required steps, and about how much work is left
+> • The next step that fits the time you have right now, following the real order (for example, Verify ID before the Expression challenge)
+> • What to have ready before each step: laptop and webcam, a stand-alone calculator for Math, a photo ID for Verify ID
+> • A ready-to-send email for your school counselor, and a follow-up reminder a week later
+>
+> A PLAN FOR YOUR WEEK
+> • Pick how many minutes a day and which days you can work
+> • Buddy spreads what's left over your days, never more than two timed challenges in one day
+> • See the day you'll finish, add the plan to Google, Apple or Outlook calendar, and get optional study-day reminders
+>
+> CAN I TRUST THIS?
+> • Straight answers to common questions (Is Minerva accredited? Is there a fee? Do I need the SAT?) with a link to the official source for each one
+> • Key dates for each round, including the financial aid deadline
+>
+> PRIVATE BY DESIGN
+> • Your progress stays in your browser. No account, no server, no analytics, no network requests.
+> • Buddy never stores your application answers or personal details.
+>
+> Application Buddy is an independent student project. It is not affiliated with or endorsed by Minerva University. Always confirm requirements on minerva.edu.
+
+**Screenshots** (1280×800 or 640×400): take them from `test/run-fake-application.html` with a TEST applicant:
+1. Progress tab next to the fake Admission Center (next step + "What to have ready" open)
+2. My plan tab with a finish date and the day list
+3. Can I trust this? tab with the accreditation answer and its sources
+4. Checklist open with an ⓘ panel
+5. The submitted state with the celebration check
+
+**Small promo tile** (440×280): black background, goldenrod check-mark logo, "Application Buddy" in serif.
+
+## Privacy practices tab
+
+**Single purpose:**
+> Helps applicants track their progress through the Minerva University undergraduate application and plan the remaining steps.
+
+**Permission justifications:**
+
+| Permission | Justification |
+|---|---|
+| `storage` | Saves the applicant's ticked steps and settings locally so progress is still there next time. |
+| `sidePanel` | The whole interface is a side panel shown next to the application. |
+| `alarms` | Schedules the optional daily study reminder at the time the user picks. Off by default. |
+| `notifications` | Shows that optional study reminder. |
+| Host permission (content script on `http://localhost/*`, `http://127.0.0.1/*`) | Runs the progress detector only on local test pages. Remove this content script from the store build if reviewers object; nothing else depends on it. |
+
+**Remote code:** No, I am not using remote code.
+
+**Data usage:** Check **none** of the data types. Nothing is collected or transmitted. Certify all three statements (not sold, not used for unrelated purposes, not used for creditworthiness).
+
+**Privacy policy URL:** https://github.com/lilaibikesha/Sourced/blob/main/application-buddy-extension/PRIVACY.md (or the Pages copy at https://lilaibikesha.github.io/Sourced/application-buddy/#privacy)
+
+## Before publishing
+
+1. **Ask Minerva (Ben).** The name uses "Minerva" and the extension guides people through Minerva's process. Get written OK for the name and listing, or rename to something like "Application Buddy for Minerva applicants".
+2. **Decide on the content script.** For a public build, the localhost detector is harmless but reviewers may ask why it's there. Option: ship a store build without `content_scripts`.
+3. **Recheck facts** in `buddy-data.js` on the day you submit, and bump `CHECKED_ON`.
+4. **Visibility:** start as **Unlisted** so only people with the link (the cohort, Minerva staff) can install it, then switch to Public after feedback.

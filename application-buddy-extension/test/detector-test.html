@@ -52,6 +52,16 @@ const CASES = [
     html: `<h1>Congratulations TEST, your application has been submitted.</h1><h2>What happens next.</h2>`,
     expect: ["submit", "part1", "closePart2", "closePart3", "closeDocs", "understanding", "creativity", "math", "reasoning", "writing", "expression",
              "accomplishments", "academic", "verifyId", "parentGuardian", "disciplinary"] },
+  { name: "Part 3 with 2 saved: below the minimum, so Accomplishments is not ticked",
+    html: `<h2>Part 3. What Have You Achieved</h2><p>Our best applicants add six accomplishments.</p><div><h3>Robotics club captain</h3><a>Edit →</a></div><div><h3>Food bank volunteer</h3><a>Edit →</a></div>` +
+      [3,4,5,6].map(i => `<div><h3>Achievement ${i}</h3><button>Add an Accomplishment</button></div>`).join(""),
+    expect: [], count: 2 },
+  { name: "Part 3 with 4 saved: minimum met, Accomplishments ticked (titles are never stored)",
+    html: `<p>Our best applicants add six accomplishments.</p>` + ["A","B","C","D"].map(t => `<div><h3>${t} project</h3><a>Edit →</a></div>`).join("") +
+      [5,6].map(i => `<div><h3>Achievement ${i}</h3><button>Add an Accomplishment</button></div>`).join(""),
+    expect: ["accomplishments"], count: 4 },
+  { name: "Hub without the Part 3 banner: no accomplishments count at all",
+    html: `<div><h3>Achievement 1</h3><button>Add an Accomplishment</button></div>`, expect: [], count: null },
   { name: "Privacy: typed values are never read (an input whose value says Challenge Complete)",
     html: `<div><h3>Math</h3><input value="Challenge Complete"><button>Take the Challenge</button></div>`,
     expect: [] },
@@ -63,9 +73,10 @@ CASES.forEach(c => {
   frame.body.innerHTML = c.html;
   const got = Object.keys(BuddyDetector.detect(frame)).sort();
   const want = [...c.expect].sort();
-  const ok = JSON.stringify(got) === JSON.stringify(want);
+  const countOk = !("count" in c) || BuddyDetector.countAccomplishments(frame) === c.count;
+  const ok = JSON.stringify(got) === JSON.stringify(want) && countOk;
   if (!ok) failures++;
-  out.insertAdjacentHTML("beforeend", `<p class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"} · ${c.name}<br><small>got [${got.join(", ")}] expected [${want.join(", ")}]</small></p>`);
+  out.insertAdjacentHTML("beforeend", `<p class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"} · ${c.name}<br><small>got [${got.join(", ")}] expected [${want.join(", ")}]${"count" in c ? " · count " + BuddyDetector.countAccomplishments(frame) + " (expected " + c.count + ")" : ""}</small></p>`);
 });
 out.insertAdjacentHTML("afterbegin", `<h2 id="summary">${failures ? failures + " failing" : "All " + CASES.length + " cases pass"}</h2>`);
 </script>
