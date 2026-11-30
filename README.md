@@ -1,4 +1,30 @@
-# Universal App Template
+# Sourced
+
+Tools that help students apply to Minerva University using only official, checkable sources. Every claim links to its proof, and when there's no reliable source, the tool says so instead of guessing. Built for a first-in-family high school student who finds Minerva online and has no one nearby to confirm it's real.
+
+Independent student project from the Minerva Admissions AI Research team on [Human Shaped](https://humanshaped.org). Not affiliated with or endorsed by Minerva University.
+
+**Live site:** https://lilaibikesha.github.io/Sourced/
+
+| What | Where | Status |
+|---|---|---|
+| **Application Buddy**: Chrome side panel with your next step, a day-by-day plan, reminders and sourced answers | [`application-buddy-extension/`](application-buddy-extension/) · [landing page](https://lilaibikesha.github.io/Sourced/application-buddy/) · [live demo](https://lilaibikesha.github.io/Sourced/application-buddy-extension/test/run-fake-application.html) | v0.3.0 |
+| **Application Planner**: pick your school type, get a step plan, a busy-days calendar and a guide | [`planner.html`](planner.html), [`data.json`](data.json) | live |
+| **Check the facts**: answers about Minerva with status labels and official sources | [`verify.html`](verify.html), [`verify.json`](verify.json), [`VERIFY_NOTES.md`](VERIFY_NOTES.md) | live |
+
+The site is plain HTML, CSS and JavaScript with no build step, deployed to GitHub Pages on every push to `main` (`.github/workflows/static.yml`). Application Buddy has its own tests and packaging workflow (`.github/workflows/application-buddy.yml`).
+
+**How facts are kept honest:** reopen the official page before changing any content, change only what the page supports, and write down skipped changes and why (see `VERIFY_NOTES.md` and the `CHECKED_ON` date in `application-buddy-extension/buddy-data.js`).
+
+Found a mistake? [Open an issue](https://github.com/lilaibikesha/Sourced/issues/new).
+
+---
+
+## Built on the Universal App Template
+
+This repo started from [bhwilkoff/UniversalAppTemplate](https://github.com/bhwilkoff/UniversalAppTemplate). The template's own README follows, kept for the course stages and tooling it describes.
+
+### Universal App Template
 
 Archive Watch started on April 17, 2026, as an Apple TV app for
 watching old public-domain films. By the end of September it ran on

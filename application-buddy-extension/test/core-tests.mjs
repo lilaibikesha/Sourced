@@ -1,0 +1,218 @@
+// Tests for buddy-data.js + buddy-core.js. No dependencies.
+// Run from the repo root:   node application-buddy-extension/test/core-tests.mjs
+// Each test says WHY the rule matters, so a failing test explains itself.
+import fs from "node:fs";
+import vm from "node:vm";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+for (const f of ["../buddy-data.js", "../buddy-core.js"]) vm.runInThisContext(fs.readFileSync(path.join(here, f), "utf8"), { filename: f });
+const D = globalThis.BuddyData, C = globalThis.BuddyCore;
+
+let passed = 0, failed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log("  ok   " + name); }
+  catch (e) { failed++; console.log("  FAIL " + name + "\n       " + e.message); }
+}
+function eq(got, want, msg) {
+  const g = JSON.stringify(got), w = JSON.stringify(want);
+  if (g !== w) throw new Error((msg ? msg + ": " : "") + "got " + g + ", expected " + w);
+}
+function ok(cond, msg) { if (!cond) throw new Error(msg || "expected true"); }
+
+const fresh = () => C.freshState();
+const doneAll = (s, except = []) => { C.REQUIRED.forEach(st => { if (!except.includes(st.id)) s.done[st.id] = true; }); s.asked = true; return s; };
+
+console.log("Data");
+test("16 required steps plus optional financial aid (matches the real Admission Center)", () => {
+  eq(C.REQUIRED.length, 16); eq(D.STEPS.filter(s => s.optional).map(s => s.id), ["financialAid"]);
+});
+test("every 'needs' points at a real step", () => {
+  D.STEPS.forEach(s => (s.needs || []).forEach(n => ok(C.stepById(n), s.id + " needs unknown " + n)));
+});
+test("deadline rows are real dates in order (admissions < aid < decision)", () => {
+  D.DEADLINES.forEach(r => { ok(C.isISODate(r.admissions) && C.isISODate(r.aid) && C.isISODate(r.decisions), r.id);
+    ok(r.admissions < r.aid && r.aid < r.decisions, r.id + " order"); });
+});
+test("deadlines match minerva.edu/apply as checked Nov 29, 2026", () => {
+  eq(D.DEADLINES.map(r => [r.admissions, r.aid, r.decisions]),
+     [["2026-11-01", "2026-11-08", "2026-12-18"], ["2027-01-05", "2027-01-12", "2027-02-26"], ["2027-03-02", "2027-03-09", "2027-04-12"]]);
+});
+test("every fact has at least one https source", () => {
+  D.FACTS.forEach(f => { ok(f.sources.length > 0, f.id); f.sources.forEach(s => ok(/^https:\/\//.test(s.url), f.id + " " + s.url)); });
+});
+
+console.log("State");
+test("garbage in storage becomes a clean fresh state", () => {
+  eq(C.normalizeState("nope"), fresh()); eq(C.normalizeState({ done: { hack: true, part1: "yes" } }).done, {});
+});
+test("v0.2 saves still load (same key, new fields get defaults)", () => {
+  const s = C.normalizeState({ done: { part1: true, math: true }, asked: true, time: 30 });
+  eq(s.done, { part1: true, math: true }); eq(s.time, 30); eq(s.accomplishments, 0); eq(s.plan.minutes, 60);
+});
+test("accomplishments count is clamped to 0-6", () => {
+  eq(C.normalizeState({ accomplishments: 99 }).accomplishments, 6); eq(C.normalizeState({ accomplishments: -2 }).accomplishments, 0);
+});
+test("un-asking the counselor also un-ticks Academic Performance", () => {
+  const s = fresh(); s.asked = true; s.done.academic = true; C.setAsked(s, false); eq(s.done.academic, undefined); eq(s.askedOn, null);
+});
+test("ticking Academic Performance implies the counselor was asked, and dates it", () => {
+  const s = fresh(); C.setStepDone(s, {}, "academic", true, "2026-12-01"); eq([s.asked, s.askedOn], [true, "2026-12-01"]);
+});
+test("un-ticking a step also clears an auto-detected tick", () => {
+  const s = fresh(), a = { math: { at: "x", signal: "y" } }; C.setStepDone(s, a, "math", false); eq(a, {});
+});
+
+console.log("Next step");
+const TODAY = "2026-11-29";
+test("first thing is always Part 1", () => { eq(C.model(fresh(), {}, TODAY).nextStep().step.id, "part1"); });
+test("after Part 1, ask the counselor first (it depends on someone else)", () => {
+  const s = fresh(); s.done.part1 = true; eq(C.model(s, {}, TODAY).nextStep().kind, "counselor");
+});
+test("15 free minutes fit the 7-minute Understanding challenge (7 + 5 min focus buffer = 12)", () => {
+  const s = fresh(); s.done.part1 = true; s.asked = true; s.time = 15;
+  eq(C.model(s, {}, TODAY).nextStep().step.id, "understanding");
+});
+test("first timed challenge comes with the accommodations reminder", () => {
+  const s = fresh(); s.done.part1 = true; s.asked = true;
+  ok(/disabilityservices@minerva\.edu/.test(C.model(s, {}, TODAY).nextStep().note));
+});
+test("Expression is never suggested before Verify ID", () => {
+  const s = fresh(); s.done.part1 = true; s.asked = true; s.time = 120;
+  ["understanding", "creativity", "math", "reasoning", "writing"].forEach(id => s.done[id] = true);
+  const n = C.model(s, {}, TODAY).nextStep(); ok(n.step.id !== "expression", "got " + n.step.id);
+});
+test("15 free minutes and only Accomplishments left: 'not enough time' instead of a bad suggestion", () => {
+  const s = doneAll(fresh(), ["accomplishments", "closePart3", "submit"]); s.time = 15;
+  eq(C.model(s, {}, TODAY).nextStep().kind, "none");
+});
+test("auto-detected steps count as done", () => {
+  const m = C.model(fresh(), { part1: { at: "", signal: "hub-visible" } }, TODAY); ok(m.isDone("part1")); eq(m.doneCount(), 1);
+});
+test("all 16 done = done (financial aid is optional)", () => { eq(C.model(doneAll(fresh()), {}, TODAY).nextStep().kind, "done"); });
+
+console.log("Rounds and reminders");
+test("on Nov 29, 2026 Early Action is closed, so the round is RD I", () => { eq(C.model(fresh(), {}, TODAY).round().id, "rd1"); });
+test("picking RD II is respected", () => { const s = fresh(); s.round = "rd2"; eq(C.model(s, {}, TODAY).round().id, "rd2"); });
+test("a picked round that has passed falls forward to the next open one", () => {
+  const s = fresh(); s.round = "rd1"; const m = C.model(s, {}, "2027-01-10"); eq(m.round().id, "rd2"); ok(m.roundChoiceExpired());
+});
+test("counselor follow-up is due after 7 days, not before", () => {
+  const s = fresh(); s.asked = true; s.askedOn = "2026-11-20";
+  eq(C.model(s, {}, "2026-11-26").followUp().due, false); eq(C.model(s, {}, "2026-11-27").followUp().due, true);
+});
+test("no follow-up once Academic Performance is done", () => {
+  const s = fresh(); s.asked = true; s.askedOn = "2026-11-01"; s.done.academic = true; eq(C.model(s, {}, TODAY).followUp(), null);
+});
+test("financial aid reminder shows within 21 days of the aid deadline", () => {
+  eq(C.model(fresh(), {}, TODAY).aidAlert(), null);                  // Jan 12 is 44 days away
+  eq(C.model(fresh(), {}, "2026-12-25").aidAlert().days, 18);
+  const s = fresh(); s.done.financialAid = true; eq(C.model(s, {}, "2026-12-25").aidAlert(), null);
+});
+
+console.log("Plan");
+const everyday = [true, true, true, true, true, true, true];
+test("a fresh plan schedules every step once, in a valid order", () => {
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: everyday, finishEarly: true });
+  const ids = p.days.flatMap(d => d.items.map(i => i.id)).filter((id, i, a) => a.indexOf(id) === i);
+  eq(ids.length, 17, "16 steps + counselor"); eq(ids[0], "counselor");
+  ok(ids.indexOf("verifyId") < ids.indexOf("expression"), "Verify ID before Expression");
+  ok(ids.indexOf("closePart2") > ids.indexOf("expression"), "Close Part 2 after all challenges");
+  eq(ids[ids.length - 1], "submit");
+});
+test("never more than 2 timed challenges on one day", () => {
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 180, days: everyday });
+  p.days.forEach(d => ok(d.timed <= 2, d.date + " has " + d.timed));
+});
+test("days never go over the daily minutes unless one step is bigger than a day", () => {
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 30, days: everyday });
+  p.days.forEach(d => ok(d.total <= 30 || d.items.some(i => i.over), d.date + " " + d.total));
+});
+test("Accomplishments are split across days and labelled (1 of 4) etc. at 30 min/day", () => {
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 30, days: everyday });
+  const parts = p.days.flatMap(d => d.items).filter(i => i.id === "accomplishments");
+  eq(parts.reduce((t, i) => t + i.minutes, 0), 120); ok(parts.length >= 4); ok(/\(1 of \d\)/.test(parts[0].name), parts[0].name);
+  eq(parts.map(i => i.lastPart), parts.map((_, k) => k === parts.length - 1), "only the last sitting is marked last");
+});
+test("only picked weekdays are used (Saturday + Sunday only)", () => {
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: [true, false, false, false, false, false, true] });
+  p.days.forEach(d => ok([0, 6].includes(C.weekday(d.date)), d.date));
+});
+test("plan fits RD I at 60 min/day from Nov 29, and reports spare days", () => {
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: everyday, finishEarly: true });
+  ok(p.fits); ok(p.spareDays > 20, "spare " + p.spareDays);
+});
+test("too little time is reported, with a suggestion that does fit", () => {
+  const m = C.model(fresh(), {}, "2026-12-22");
+  const opts = { minutes: 15, days: everyday, finishEarly: true };
+  eq(C.buildPlan(m, opts).fits, false);
+  const sug = C.suggestMinutes(m, opts); ok(sug && C.buildPlan(m, Object.assign({}, opts, { minutes: sug })).fits, "suggest " + sug);
+});
+test("3 days before the deadline nothing fits, so no suggestion (the panel then points to the next round)", () => {
+  eq(C.suggestMinutes(C.model(fresh(), {}, "2027-01-01"), { days: everyday, finishEarly: true }), null);
+});
+test("finished application = empty plan that fits", () => {
+  const p = C.buildPlan(C.model(doneAll(fresh()), {}, TODAY), { minutes: 60, days: everyday }); eq(p.days.length, 0); ok(p.fits);
+});
+
+console.log("Reminders");
+test("reminder settings are off by default and validated", () => {
+  eq(fresh().reminder, { on: false, time: "17:00" });
+  eq(C.normalizeState({ reminder: { on: true, time: "25:99" } }).reminder, { on: true, time: "17:00" });
+  eq(C.normalizeState({ reminder: { on: "yes", time: "07:30" } }).reminder, { on: false, time: "07:30" });
+});
+test("next reminder: later today if the time hasn't passed, otherwise tomorrow", () => {
+  const now = new Date(2026, 10, 29, 16, 0);
+  eq(C.nextReminderTime("17:00", now).getTime(), new Date(2026, 10, 29, 17, 0).getTime());
+  eq(C.nextReminderTime("09:00", now).getTime(), new Date(2026, 10, 30, 9, 0).getTime());
+  eq(C.nextReminderTime("16:00", now).getTime(), new Date(2026, 10, 30, 16, 0).getTime(), "exactly now = tomorrow");
+});
+test("reminder names today's plan items", () => {
+  const m = C.model(fresh(), {}, "2026-11-30");
+  const msg = C.reminderMessage(m, C.buildPlan(m, { minutes: 60, days: everyday }));
+  ok(msg && /Email your counselor \+ Part 1/.test(msg.message), JSON.stringify(msg));
+});
+test("no study day today: quiet, unless the deadline is 3 days away or less", () => {
+  const noToday = { minutes: 60, days: [false, false, false, false, false, false, false].map((v, i) => i === 3) };  // Wednesdays only
+  const m1 = C.model(fresh(), {}, "2026-11-29");                       // a Sunday, 37 days out
+  eq(C.reminderMessage(m1, C.buildPlan(m1, noToday)), null);
+  const m2 = C.model(fresh(), {}, "2027-01-03");                       // a Sunday, 2 days out
+  ok(/in 2 days/.test(C.reminderMessage(m2, C.buildPlan(m2, noToday)).title));
+});
+test("submitted: never remind", () => {
+  const m = C.model(doneAll(fresh()), {}, "2027-01-04"); eq(C.reminderMessage(m, C.buildPlan(m, { minutes: 60, days: everyday })), null);
+});
+
+console.log("Calendar, text, backup");
+test(".ics has one event per study day plus 2 deadlines, CRLF line endings, folded lines", () => {
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: everyday });
+  const ics = C.planToICS(p, new Date("2026-11-29T12:00:00Z"));
+  eq((ics.match(/BEGIN:VEVENT/g) || []).length, p.days.length + 2);
+  ok(ics.includes("DTSTART;VALUE=DATE:20270105")); ok(!/[^\r]\n/.test(ics), "bare LF found");
+  ics.split("\r\n").forEach(l => ok(l.length <= 75, "long line: " + l.slice(0, 30)));
+});
+test("ics escapes commas and semicolons in text", () => {
+  const ics = C.planToICS({ days: [{ date: "2026-12-01", total: 5, items: [{ name: "A, B; C", minutes: 5 }] }], round: null });
+  ok(ics.includes("A\\, B\\; C"));
+});
+test("formatMinutes", () => {
+  eq([C.formatMinutes(7), C.formatMinutes(45), C.formatMinutes(130), C.formatMinutes(180), C.formatMinutes(0)], ["7 min", "45 min", "2 h 10 min", "3 h", "0 min"]);
+});
+test("counselor email names the chosen round and its deadline", () => {
+  ok(C.counselorEmail(D.DEADLINES[2]).includes("Regular Decision II, deadline March 2, 2027"));
+});
+test("follow-up email has no blank 'null' lines", () => { ok(!C.followUpEmail(null, 8).includes("null")); });
+test("backup round-trips and rejects other files", () => {
+  const s = fresh(); s.done.part1 = true; s.accomplishments = 4;
+  const back = C.importBackup(C.exportBackup(s, { math: { at: "t", signal: "x" } }));
+  eq(back.state.done, { part1: true }); eq(back.state.accomplishments, 4); eq(Object.keys(back.auto), ["math"]);
+  let threw = false; try { C.importBackup("{\"a\":1}"); } catch (e) { threw = true; } ok(threw);
+});
+test("badge text", () => {
+  eq(C.badgeText(C.model(fresh(), {}, TODAY)), ""); const s = fresh(); s.done.part1 = true;
+  eq(C.badgeText(C.model(s, {}, TODAY)), "1/16"); eq(C.badgeText(C.model(doneAll(fresh()), {}, TODAY)), "✓");
+});
+
+console.log("\n" + passed + " passed, " + failed + " failed");
+process.exit(failed ? 1 : 0);

@@ -1,550 +1,561 @@
-/* Application Buddy: Chrome side panel logic.
-   Sections 1-6: data, state, next-step rules, rendering.
-   Sections 7-9: chrome.storage.local, the checklist, and auto-detected progress.
+/* Application Buddy: side panel UI.
+   The rules live in buddy-core.js and the facts in buddy-data.js. This file only reads
+   state, draws the panel and saves changes to chrome.storage.local.
 
-   v0.2: steps now follow the real Admission Center (mapped from Ben's screenshot set,
-   see docs/application-buddy/SCREEN-MAP.md). Step ids are strings; storage key bumped to v2. */
-/* =====================================================================
-   1. APPLICATION DATA  <-- edit times and text here
-   min / max = minutes, mid = value used for totals.
-   type: "form" | "timed" | "writing" | "verify" | "action" | "decision"
-   group: which Admission Center section the step lives in.
-   needs: step ids that must be done first (on top of Part 1, which unlocks everything).
-   optional: shown in the checklist but not counted in progress (financial aid).
-   ===================================================================== */
-const CHALLENGES = ["understanding", "creativity", "math", "reasoning", "writing", "expression"];
+   1. Setup and storage      4. Plan tab
+   2. Progress tab           5. Trust tab
+   3. Checklist              6. Events and start-up */
+(function () {
+  "use strict";
+  const D = window.BuddyData, C = window.BuddyCore;
+  const STORAGE_KEY = "minervaBuddy.v2";        // same key as v0.2, so saved progress carries over
+  const AUTO_KEY = "minervaBuddy.auto.v1";       // written by content.js
+  const COUNT_KEY = "minervaBuddy.counts.v1";    // written by content.js: { accomplishments: { n, at } }
+  const $ = id => document.getElementById(id);
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const STEPS = [
-  { id: "part1", group: "Part 1", name: "Part 1: Basic Information", type: "form", min: 10, max: 15, mid: 12,
-    desc: "Contact details, address, important details and agreements. Creates your account and unlocks the Admission Center." },
+  let state = C.freshState();
+  let auto = {};
+  let counts = {};
+  const today = () => C.todayISO();
+  const M = () => C.model(state, auto, today());
 
-  // Part 2. How You Think — same order as the Admission Center cards
-  { id: "understanding", group: "Part 2", name: "Understanding challenge", type: "timed", min: 7, max: 7, mid: 7,
-    desc: "7 questions about one passage in 7 minutes. Optional 3-minute practice first." },
-  { id: "creativity", group: "Part 2", name: "Creativity challenge", type: "timed", min: 8, max: 8, mid: 8,
-    desc: "Graded only, no practice. Give single nouns for each prompt word in 8 minutes." },
-  { id: "math", group: "Part 2", name: "Math challenge", type: "timed", min: 8, max: 8, mid: 8,
-    desc: "20 multiple-choice questions in 8 minutes. A stand-alone calculator is allowed. Optional practice." },
-  { id: "reasoning", group: "Part 2", name: "Reasoning challenge", type: "timed", min: 21, max: 21, mid: 21,
-    desc: "13 visual pattern questions in 21 minutes. Optional practice." },
-  { id: "writing", group: "Part 2", name: "Writing challenge", type: "timed", min: 20, max: 20, mid: 20,
-    desc: "One essay prompt in 20 minutes. Graded only, no practice." },
-  { id: "expression", group: "Part 2", name: "Expression challenge", type: "timed", min: 15, max: 25, mid: 20,
-    needs: ["verifyId"],
-    desc: "5 video answers, up to 2 minutes each. Needs ID verification before it will start." },
-  { id: "closePart2", group: "Part 2", name: "Close Part 2", type: "action", min: 1, max: 1, mid: 1,
-    needs: CHALLENGES,
-    desc: "Click \"Close Part 2\" in the Admission Center once all six challenges say Challenge Complete." },
-
-  // Part 3. What Have You Achieved
-  { id: "accomplishments", group: "Part 3", name: "Accomplishments (3 minimum, 6 recommended)", type: "writing", min: 60, max: 60, mid: 60, approx: true,
-    desc: "Add at least 3. Minerva grades all of them and uses your three highest scores." },
-  { id: "closePart3", group: "Part 3", name: "Close Part 3", type: "action", min: 1, max: 1, mid: 1,
-    needs: ["accomplishments"],
-    desc: "You can edit accomplishments until you close Part 3." },
-
-  // Official Documents and Information
-  { id: "academic", group: "Official Documents", name: "Academic Performance (add your school)", type: "form", min: 10, max: 15, mid: 12, external: true,
-    desc: "School, dates, grading scale and grades. Your school contacts send the official records." },
-  { id: "financialAid", group: "Official Documents", name: "Financial aid: apply or skip", type: "decision", min: 2, max: 2, mid: 2, optional: true,
-    desc: "Optional. Apply in the Financial Aid Center (CSS Profile, tax forms, bank statements) or choose \"Skip for now\"." },
-  { id: "verifyId", group: "Official Documents", name: "Verify your ID", type: "verify", min: 5, max: 5, mid: 5,
-    desc: "Webcam photo of your face and of a government photo ID. Needed before the Expression challenge." },
-  { id: "parentGuardian", group: "Official Documents", name: "Parent/Guardian contact information", type: "form", min: 2, max: 3, mid: 2,
-    desc: "Contact details only. Minerva contacts them only if you are admitted." },
-  { id: "disciplinary", group: "Official Documents", name: "Disciplinary Record", type: "form", min: 2, max: 5, mid: 3,
-    desc: "One yes/no question plus the certification checkbox." },
-  { id: "closeDocs", group: "Official Documents", name: "Close Official Documents section", type: "action", min: 1, max: 1, mid: 1,
-    needs: ["academic", "verifyId", "parentGuardian", "disciplinary"],
-    desc: "Click \"Close This Section\" once every row is done." },
-
-  // Submit
-  { id: "submit", group: "Submit", name: "Submit your application", type: "action", min: 2, max: 2, mid: 2,
-    needs: ["part1", "closePart2", "closePart3", "closeDocs"],
-    desc: "Submit, then \"Mark as Complete\". If you skipped financial aid you confirm that first." },
-];
-const REQUIRED = STEPS.filter(s => !s.optional);
-
-// Deadlines (dates are YYYY-MM-DD)
-const DEADLINES = [
-  { round: "Regular Decision I",  admissions: "2027-01-05", aid: "2027-01-12", decisions: "2027-02-26" },
-  { round: "Regular Decision II", admissions: "2027-03-02", aid: "2027-03-09", decisions: "2027-04-12" },
-];
-
-// Time picker choices (minutes). "2+ hours" counts as 120.
-const TIME_CHOICES = [
-  { label: "15 min",   minutes: 15 },
-  { label: "30 min",   minutes: 30 },
-  { label: "1 hour",   minutes: 60 },
-  { label: "2+ hours", minutes: 120 },
-];
-const DEFAULT_MINUTES = 60;   // used when no time is picked
-const FOCUS_BUFFER = 5;       // timed steps need their max time + 5 min
-
-const TYPE_LABEL = { form: "Form", timed: "Timed", writing: "Writing", verify: "Webcam", action: "Button", decision: "Optional" };
-
-// Template copied by "Copy email to counselor"
-const COUNSELOR_EMAIL = [
-  "Subject: Transcript request for my Minerva University application",
-  "",
-  "Hi [Counselor's name],",
-  "",
-  "I'm applying to Minerva University (Regular Decision I, deadline January 5, 2027).",
-  "Could you please send my transcripts from the last 3 years and complete the school's academic form when Minerva's request arrives?",
-  "",
-  "Thank you so much for your help!",
-  "",
-  "Best,",
-  "[Your name]",
-].join("\n");
-
-/* =====================================================================
-   2. STATE  (what the applicant has done)
-   done:  { stepId: true }   asked: counselor checkbox   time: picked minutes or null
-   auto:  { stepId: { at, signal } } written by content.js when a step is seen as
-          complete on the page. Only step ids, a timestamp and a signal name are
-          stored, locally. No names, answers or other applicant data.
-   ===================================================================== */
-const STORAGE_KEY = "minervaBuddy.v2";
-const AUTO_KEY = "minervaBuddy.auto.v1";
-let state = freshState();
-let auto = {};
-
-function freshState() {
-  return { done: {}, asked: false, time: null };
-}
-
-// Turn whatever was saved into a clean, valid state object
-function normalizeState(raw) {
-  const clean = freshState();
-  if (raw && typeof raw === "object") {
-    if (raw.done && typeof raw.done === "object") {
-      STEPS.forEach(s => { if (raw.done[s.id]) clean.done[s.id] = true; });
-    }
-    clean.asked = !!raw.asked;
-    if (TIME_CHOICES.some(c => c.minutes === raw.time)) clean.time = raw.time;
+  /* =====================================================================
+     1. STORAGE
+     ===================================================================== */
+  async function load() {
+    try {
+      const saved = await chrome.storage.local.get([STORAGE_KEY, AUTO_KEY, COUNT_KEY]);
+      state = C.normalizeState(saved[STORAGE_KEY]);
+      auto = C.normalizeAuto(saved[AUTO_KEY]);
+      counts = normalizeCounts(saved[COUNT_KEY]);
+    } catch (e) { state = C.freshState(); auto = {}; counts = {}; }
   }
-  return clean;
-}
-
-function isDone(id) { return state.done[id] === true || !!auto[id]; }
-function isAuto(id) { return !!auto[id]; }
-function doneCount() { return REQUIRED.filter(s => isDone(s.id)).length; }
-function isLocked(step) {
-  if (step.id !== "part1" && !isDone("part1")) return true;          // Admission Center opens after Part 1
-  return !!step.needs && !step.needs.every(isDone);
-}
-function stepById(id) { return STEPS.find(s => s.id === id); }
-function lockReason(step) {
-  if (step.id !== "part1" && !isDone("part1")) return "Locked until Part 1 is submitted";
-  const missing = (step.needs || []).filter(id => !isDone(id)).map(id => stepById(id).name);
-  return missing.length ? "Needs: " + missing.join(", ") : "";
-}
-
-// Mark a step done / not done. Finishing Academic Performance implies the counselor was asked.
-// Un-ticking also clears an auto-detected tick (it comes back if the page shows it again).
-function setStepDone(id, value) {
-  if (value) state.done[id] = true; else { delete state.done[id]; if (auto[id]) { delete auto[id]; saveAuto(); } }
-  if (id === "academic" && value) state.asked = true;
-}
-
-// Counselor checkbox. Un-asking the counselor also un-completes Academic Performance.
-function setAsked(value) {
-  state.asked = value;
-  if (!value) delete state.done.academic;
-}
-
-/* =====================================================================
-   3. SMALL HELPERS
-   ===================================================================== */
-const $ = id => document.getElementById(id);
-const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function roundTo5(min) { return Math.round(min / 5) * 5; }
-
-// 130 -> "2 h 10 min", 180 -> "3 h", 45 -> "45 min"
-function formatMinutes(min) {
-  const m = roundTo5(min);
-  if (m <= 0) return "0 min";
-  const h = Math.floor(m / 60), r = m % 60;
-  if (!h) return r + " min";
-  if (!r) return h + " h";
-  return h + " h " + r + " min";
-}
-
-function rangeText(step) {
-  if (step.min === step.max) return (step.approx ? "about " : "") + step.min + " min";
-  return step.min + "–" + step.max + " min";
-}
-
-// Dates are compared as calendar days (no time-zone surprises)
-function dayValue(iso) { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d); }
-function daysUntil(iso) {
-  const now = new Date();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((dayValue(iso) - today) / 86400000);
-}
-function longDate(iso)  { return new Date(dayValue(iso)).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" }); }
-function shortDate(iso) { return new Date(dayValue(iso)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); }
-
-// The first round whose admissions deadline hasn't passed yet
-function activeRound() { return DEADLINES.find(r => daysUntil(r.admissions) >= 0) || null; }
-
-// Copy text to the clipboard, with an old-school fallback
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* try fallback */ }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    return ok;
-  } catch (e) { return false; }
-}
-
-/* =====================================================================
-   4. NEXT-STEP RULES  (plain if/else, no AI)
-   ===================================================================== */
-function getNextStep() {
-  if (doneCount() === REQUIRED.length) return { kind: "done" };
-
-  if (!isDone("part1")) {
-    return { kind: "step", step: stepById("part1"), why: "The Admission Center unlocks after Part 1." };
+  function normalizeCounts(raw) {
+    const a = raw && raw.accomplishments;
+    return a && Number.isInteger(a.n) && a.n >= 0 && a.n <= 6 ? { accomplishments: a.n } : {};
   }
-  if (!state.asked) {
-    return { kind: "counselor", why: "This one depends on someone else, so start it first." };
+  function save() { try { chrome.storage.local.set({ [STORAGE_KEY]: state, [AUTO_KEY]: auto }); } catch (e) { /* storage unavailable */ } }
+
+  // Call after ANY change: save, then redraw everything.
+  function update() { save(); renderAll(); }
+  function renderAll() { renderProgressTab(); renderChecklist(); renderPlan(); }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back */ }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove(); return ok;
+    } catch (e) { return false; }
   }
-
-  const available = state.time ?? DEFAULT_MINUTES;
-  for (const step of REQUIRED) {
-    if (isDone(step.id) || isLocked(step)) continue;
-    const fits = step.type === "timed"
-      ? available >= step.max + FOCUS_BUFFER   // timed: needs full focus time
-      : available >= step.mid;                 // others: midpoint is enough
-    if (fits) {
-      return {
-        kind: "step", step,
-        why: "First open step that fits " + (state.time ? "your " + choiceLabel(state.time) : "about 1 hour") + ".",
-        hint: step.type === "timed" ? "Use a laptop or desktop with a webcam and microphone, in a quiet spot. You can only take the graded challenge once."
-            : step.type === "verify" ? "Have your government photo ID and a working webcam ready." : null,
-      };
-    }
-  }
-  return { kind: "none" };
-}
-
-function choiceLabel(min) { return (TIME_CHOICES.find(c => c.minutes === min) || {}).label || min + " min"; }
-
-/* =====================================================================
-   5. PANEL RENDERING  (reads state, updates the panel)
-   ===================================================================== */
-function renderPanel() {
-  renderProgress();
-  renderTimeLeft();
-  renderWaiting();
-  renderNext();
-  renderChips();
-  renderDeadline();
-}
-
-// 1. Progress bar
-function renderProgress() {
-  const n = doneCount(), total = REQUIRED.length;
-  const pct = Math.round((n / total) * 100);
-  const autoN = REQUIRED.filter(s => isAuto(s.id)).length;
-  $("progressText").textContent = n + " of " + total + " steps done" + (autoN ? " (" + autoN + " detected)" : "");
-  $("progressBar").setAttribute("aria-valuemax", total);
-  $("progressPct").textContent = pct + "%";
-  $("progressFill").style.width = pct + "%";
-  $("progressFill").classList.toggle("complete", n === total);
-  $("progressBar").setAttribute("aria-valuenow", n);
-  $("progressBar").setAttribute("aria-valuetext", n + " of " + total + " steps done");
-}
-
-// 2. Time left (number animates smoothly between values)
-let shownMinutes = null, timeAnim = null;
-function renderTimeLeft() {
-  const open = REQUIRED.filter(s => !isDone(s.id));
-  const sum = key => open.reduce((t, s) => t + s[key], 0);
-  const target = sum("mid");
-
-  $("timeRange").textContent = open.length
-    ? "range " + formatMinutes(sum("min")) + " – " + formatMinutes(sum("max"))
-    : "All " + REQUIRED.length + " steps are complete.";
-
-  const paint = v => {
-    $("timeLeft").textContent = roundTo5(v) > 0 ? "About " + formatMinutes(v) + " of work left"
-      : isDone("submit") ? "Nothing left to do." : "No work left. Just submit!";
-  };
-  cancelAnimationFrame(timeAnim);
-  if (shownMinutes === null || reduceMotion) { shownMinutes = target; paint(target); return; }
-  const from = shownMinutes, start = performance.now(), duration = 500;
-  const tick = now => {
-    const p = Math.min(1, (now - start) / duration);
-    shownMinutes = from + (target - from) * (1 - Math.pow(1 - p, 3));  // ease-out
-    paint(p < 1 ? shownMinutes : target);
-    if (p < 1) timeAnim = requestAnimationFrame(tick); else shownMinutes = target;
-  };
-  timeAnim = requestAnimationFrame(tick);
-}
-
-// 3. Waiting on others
-function renderWaiting() {
-  $("counselorCard").hidden = state.asked;
-  $("counselorNote").hidden = !state.asked;
-}
-
-// 4. Next step card
-let lastNextKey = null;
-function renderNext() {
-  const next = getNextStep();
-  const card = $("nextCard"), title = $("nextTitle"), why = $("nextWhy"), hint = $("nextHint"), btn = $("nextBtn");
-  let key;
-
-  card.classList.remove("celebrate");
-  $("celebrateArt").setAttribute("hidden", "");   // SVGs need the attribute, not .hidden
-  hint.hidden = true;
-  btn.hidden = false;
-
-  if (next.kind === "done") {
-    key = "done";
-    const round = activeRound();
-    card.classList.add("celebrate");
-    $("celebrateArt").removeAttribute("hidden");
-    title.textContent = "Application submitted!";
-    why.textContent = "Minerva emails a confirmation within 24 hours. If you skipped financial aid you can still apply before " +
-      (round ? longDate(round.aid) : "the aid deadline") + ".";
-    btn.hidden = true;
-  } else if (next.kind === "counselor") {
-    key = "counselor";
-    title.textContent = "Next: Email your counselor (5 min)";
-    why.textContent = next.why;
-    btn.setAttribute("aria-label", "Mark counselor email done");
-  } else if (next.kind === "step") {
-    key = "step-" + next.step.id;
-    title.textContent = "Next: " + next.step.name + " (~" + next.step.mid + " min)";
-    why.textContent = next.why;
-    if (next.hint) { hint.textContent = next.hint; hint.hidden = false; }
-    btn.setAttribute("aria-label", "Mark " + next.step.name + " done");
-  } else {
-    key = "none";
-    title.textContent = "Not enough time for a full step.";
-    why.textContent = isDone("accomplishments")
-      ? "Use it to review what you've already finished."
-      : "Use it to gather links and files for your Accomplishments.";
-    btn.hidden = true;
-  }
-
-  // Animate only when the suggestion actually changes
-  if (lastNextKey !== null && key !== lastNextKey && !reduceMotion) {
-    card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
-    if (key === "done") burstConfetti(card);
-  }
-  lastNextKey = key;
-}
-
-function burstConfetti(container) {
-  const colors = ["#ffffff", "#f0b91e", "#f0871e", "#b4d200", "#f0ebe6"];
-  for (let i = 0; i < 28; i++) {
-    const c = document.createElement("span");
-    c.className = "confetti";
-    c.style.left = (5 + Math.random() * 90) + "%";
-    c.style.background = colors[i % colors.length];
-    c.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
-    c.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
-    c.style.animationDelay = (Math.random() * 0.25) + "s";
-    container.appendChild(c);
-    setTimeout(() => c.remove(), 1900);
-  }
-}
-
-// 5. Time picker chips
-function renderChips() {
-  document.querySelectorAll("#timeChips .chip").forEach(chip => {
-    chip.setAttribute("aria-pressed", String(Number(chip.dataset.minutes) === state.time));
-  });
-  $("timeAssume").hidden = state.time !== null;
-}
-
-// 6. Deadline countdown (uses today's real date)
-function renderDeadline() {
-  const round = activeRound();
-  if (!round) {
-    $("deadlineMain").textContent = "All 2027 application deadlines have passed.";
-    $("deadlineSub").textContent = "";
-    return;
-  }
-  const d = daysUntil(round.admissions);
-  const left = d === 0 ? "due today" : d + (d === 1 ? " day" : " days") + " left";
-  $("deadlineMain").innerHTML = round.round + ": <strong>" + left + "</strong> (" + longDate(round.admissions) + ")";
-  $("deadlineSub").textContent = "Financial aid documents due " + longDate(round.aid);
-}
-
-// Key dates table on the trust tab
-function renderDatesTable() {
-  const rows = DEADLINES.map(r =>
-    "<tr><td>" + r.round.replace("Regular Decision", "RD") + "</td><td>" + shortDate(r.admissions) +
-    "</td><td>" + shortDate(r.aid) + "</td><td>" + shortDate(r.decisions) + "</td></tr>").join("");
-  $("datesTable").innerHTML =
-    "<thead><tr><th scope='col'>Round</th><th scope='col'>Apply by</th><th scope='col'>Financial aid</th><th scope='col'>Decision by</th></tr></thead><tbody>" +
-    rows + "</tbody>";
-}
-
-/* =====================================================================
-   6. PANEL EVENTS  (run once at start-up)
-   ===================================================================== */
-function bindPanel() {
-  // Tabs (click + arrow keys)
-  const tabs = [$("tabBtnProgress"), $("tabBtnTrust")];
-  const selectTab = tab => tabs.forEach(t => {
-    const on = t === tab;
-    t.setAttribute("aria-selected", String(on));
-    t.tabIndex = on ? 0 : -1;
-    $(t.getAttribute("aria-controls")).hidden = !on;
-  });
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => selectTab(t));
-    t.addEventListener("keydown", e => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const other = tabs[(i + 1) % tabs.length];
-      selectTab(other); other.focus();
-    });
-  });
-  window.showProgressTab = () => selectTab(tabs[0]);
-
-  // Time chips (click the selected chip again to clear it)
-  $("timeChips").innerHTML = TIME_CHOICES.map(c =>
-    '<button class="chip" type="button" aria-pressed="false" data-minutes="' + c.minutes + '">' + c.label + "</button>").join("");
-  $("timeChips").addEventListener("click", e => {
-    const chip = e.target.closest(".chip");
-    if (!chip) return;
-    const m = Number(chip.dataset.minutes);
-    state.time = state.time === m ? null : m;
-    update();
-  });
-
-  // "Mark done" on the next-step card
-  $("nextBtn").addEventListener("click", () => {
-    const next = getNextStep();
-    if (next.kind === "step") { setStepDone(next.step.id, true); update(next.step.id); }
-    else if (next.kind === "counselor") { setAsked(true); update(); }
-    if ($("nextBtn").hidden) $("nextCard").focus();   // keep keyboard focus somewhere sensible
-  });
-
-  // Copy counselor email
-  $("copyEmailBtn").addEventListener("click", async () => {
-    const btn = $("copyEmailBtn");
-    const ok = await copyText(COUNSELOR_EMAIL);
-    btn.textContent = ok ? "Copied!" : "Couldn't copy. Try again.";
+  function flash(btn, okText, ok) {
+    const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
+    btn.textContent = ok ? okText : "Couldn't copy. Try again.";
     btn.classList.toggle("copied", ok);
     clearTimeout(btn._t);
-    btn._t = setTimeout(() => { btn.textContent = "Copy email to counselor"; btn.classList.remove("copied"); }, 2000);
-  });
+    btn._t = setTimeout(() => { btn.textContent = label; btn.classList.remove("copied"); }, 2000);
+  }
+  function download(name, type, text) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
-  renderDatesTable();
-}
+  // Small message at the bottom with an optional Undo (6 seconds).
+  let toastTimer = null;
+  function toast(text, undo) {
+    const el = $("toast");
+    el.innerHTML = "<span>" + esc(text) + "</span>" + (undo ? '<button type="button">Undo</button>' : "");
+    el.hidden = false;
+    const b = el.querySelector("button");
+    if (b) b.onclick = () => { undo(); el.hidden = true; };
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 6000);
+  }
 
-/* =====================================================================
-   7. SAVING  (chrome.storage.local instead of localStorage)
-   ===================================================================== */
-async function loadState() {
-  try {
-    const saved = await chrome.storage.local.get(STORAGE_KEY);
-    return normalizeState(saved[STORAGE_KEY]);
-  } catch (e) { return freshState(); }
-}
-function saveState() {
-  try { chrome.storage.local.set({ [STORAGE_KEY]: state }); } catch (e) { /* storage unavailable */ }
-}
+  /* =====================================================================
+     2. PROGRESS TAB
+     ===================================================================== */
+  function renderProgressTab() {
+    const m = M();
+    renderProgress(m); renderTimeLeft(m); renderAid(m); renderCounselor(m); renderNext(m);
+    renderMeter(m); renderChips(); renderDeadline(m); renderTodayLine(m);
+  }
 
-// Auto-detected steps (written by content.js). Keep only known step ids.
-function normalizeAuto(raw) {
-  const clean = {};
-  if (raw && typeof raw === "object") {
-    STEPS.forEach(s => {
-      const v = raw[s.id];
-      if (v && typeof v === "object") clean[s.id] = { at: String(v.at || ""), signal: String(v.signal || "") };
+  // "Today's plan: Math + Reasoning (40 min)" under the next-step card, linking to the Plan tab.
+  function renderTodayLine(m) {
+    const plan = C.buildPlan(m, planOpts());
+    const d = C.planDay(plan, m.today);
+    $("todayLine").hidden = !d;
+    if (d) $("todayLine").innerHTML = "<strong>Today's plan:</strong> " + esc(d.items.map(i => i.name).join(" + ")) +
+      " (" + esc(C.formatMinutes(d.total)) + ") <span>See plan →</span>";
+  }
+
+  function renderProgress(m) {
+    const n = m.doneCount(), total = m.total, pct = Math.round((n / total) * 100);
+    const autoN = C.REQUIRED.filter(s => m.isAuto(s.id)).length;
+    $("progressText").textContent = n + " of " + total + " steps done" + (autoN ? " (" + autoN + " detected)" : "");
+    $("progressPct").textContent = pct + "%";
+    $("progressFill").style.width = pct + "%";
+    $("progressFill").classList.toggle("complete", n === total);
+    const bar = $("progressBar");
+    bar.setAttribute("aria-valuemax", total); bar.setAttribute("aria-valuenow", n);
+    bar.setAttribute("aria-valuetext", n + " of " + total + " steps done");
+  }
+
+  let shownMinutes = null, timeAnim = null;
+  function renderTimeLeft(m) {
+    const open = m.openSteps(), target = m.minutesLeft("mid");
+    $("timeRange").textContent = open.length
+      ? "range " + C.formatMinutes(m.minutesLeft("min")) + " – " + C.formatMinutes(m.minutesLeft("max"))
+      : "All " + m.total + " steps are complete.";
+    const paint = v => {
+      $("timeLeft").textContent = Math.round(v) > 0 ? "About " + C.formatMinutes(v) + " of work left"
+        : m.isDone("submit") ? "Nothing left to do." : "No work left. Just submit!";
+    };
+    cancelAnimationFrame(timeAnim);
+    if (shownMinutes === null || reduceMotion) { shownMinutes = target; paint(target); return; }
+    const from = shownMinutes, start = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now - start) / 500);
+      shownMinutes = from + (target - from) * (1 - Math.pow(1 - p, 3));
+      paint(p < 1 ? shownMinutes : target);
+      if (p < 1) timeAnim = requestAnimationFrame(tick); else shownMinutes = target;
+    };
+    timeAnim = requestAnimationFrame(tick);
+  }
+
+  function renderAid(m) {
+    const a = m.aidAlert();
+    $("aidCard").hidden = !a;
+    if (!a) return;
+    $("aidTitle").textContent = "Financial aid (" + a.round.short + ") is due " +
+      (a.days === 0 ? "today" : a.days === 1 ? "tomorrow" : "in " + a.days + " days") + ", on " + C.longDate(a.round.aid) + ".";
+  }
+
+  function renderCounselor(m) {
+    const f = m.followUp();
+    $("counselorCard").hidden = state.asked;
+    $("followUpCard").hidden = !(f && f.due);
+    $("counselorNote").hidden = !state.asked || !!(f && f.due);
+    if (f && f.due) $("followUpTitle").textContent = "You asked your counselor " + f.days + " days ago. Time to follow up.";
+    $("counselorNoteText").textContent = m.isDone("academic") ? "Counselor asked and Academic Performance is done."
+      : f ? "Counselor asked " + (f.days === 0 ? "today" : f.days === 1 ? "yesterday" : f.days + " days ago") + ". I'll remind you to follow up after " + D.FOLLOW_UP_DAYS + " days."
+      : "Counselor asked. Follow up if nothing arrives.";
+  }
+
+  let lastNextKey = null;
+  function renderNext(m) {
+    const next = m.nextStep();
+    const card = $("nextCard"), title = $("nextTitle"), why = $("nextWhy"), note = $("nextNote"), btn = $("nextBtn");
+    let key, prep = [];
+    card.classList.remove("celebrate");
+    $("celebrateArt").setAttribute("hidden", "");
+    note.hidden = true; btn.hidden = false; $("nextOpen").hidden = false;
+
+    if (next.kind === "done") {
+      key = "done";
+      const r = m.round();
+      card.classList.add("celebrate");
+      $("celebrateArt").removeAttribute("hidden");
+      title.textContent = "Application submitted!";
+      why.textContent = "Minerva emails a confirmation within 24 hours. Not there? Check spam, then email admissions@minerva.edu from the address you applied with.";
+      if (!m.isDone("financialAid") && r) {
+        note.textContent = "Applying for financial aid? It's due " + C.longDate(r.aid) + " by midnight US Pacific Time, in the Financial Aid Center.";
+        note.hidden = false;
+      }
+      btn.hidden = true; $("nextOpen").hidden = true;
+    } else if (next.kind === "counselor") {
+      key = "counselor";
+      title.textContent = "Next: Email your counselor (5 min)";
+      why.textContent = next.why + " Use \"Copy email to counselor\" above.";
+      btn.textContent = "I emailed my counselor";
+      btn.setAttribute("aria-label", "Mark counselor email done");
+      $("nextOpen").hidden = true;
+    } else if (next.kind === "step") {
+      key = "step-" + next.step.id;
+      title.textContent = "Next: " + next.step.name + " (" + (next.step.max >= 60 ? C.formatMinutes(next.step.min) + "–" + C.formatMinutes(next.step.max) : C.rangeText(next.step)) + ")";
+      why.textContent = next.why + " " + next.step.desc;
+      if (next.note) { note.textContent = next.note; note.hidden = false; }
+      prep = (next.step.type === "timed" ? D.PREP.timed : []).concat(D.PREP[next.step.id] || D.PREP[next.step.type === "verify" ? "verify" : ""] || []);
+      btn.textContent = "Mark done";
+      btn.setAttribute("aria-label", "Mark " + next.step.name + " done");
+    } else {
+      key = "none";
+      title.textContent = "Not enough time for a full step.";
+      why.textContent = m.isDone("accomplishments")
+        ? "Use it to review what you've already finished."
+        : "Use it to list possible accomplishments and gather links or files for them.";
+      btn.hidden = true;
+    }
+    $("nextPrep").hidden = !prep.length;
+    $("nextPrepList").innerHTML = prep.map(p => "<li>" + esc(p) + "</li>").join("");
+
+    if (lastNextKey !== null && key !== lastNextKey && !reduceMotion) {
+      card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
+      if (key === "done") burstConfetti(card);
+    }
+    lastNextKey = key;
+  }
+
+  function burstConfetti(container) {
+    const colors = ["#ffffff", "#f0b91e", "#f0871e", "#b4d200", "#f0ebe6"];
+    for (let i = 0; i < 28; i++) {
+      const c = document.createElement("span");
+      c.className = "confetti";
+      c.style.left = (5 + Math.random() * 90) + "%";
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
+      c.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+      c.style.animationDelay = (Math.random() * 0.25) + "s";
+      container.appendChild(c);
+      setTimeout(() => c.remove(), 1900);
+    }
+  }
+
+  function renderMeter(m) {
+    const show = m.isDone("part1") && !m.isDone("closePart3");
+    $("meterCard").hidden = !show;
+    if (!show) return;
+    const detected = Number.isInteger(counts.accomplishments);
+    const n = detected ? counts.accomplishments : state.accomplishments;
+    $("accMinus").hidden = $("accPlus").hidden = detected;
+    $("accDetected").hidden = !detected;
+    $("accMeter").innerHTML = [1, 2, 3, 4, 5, 6].map(i =>
+      '<span class="seg' + (i <= n ? " on" : "") + (i === 3 ? " min" : "") + '"></span>').join("");
+    $("accMeter").setAttribute("aria-valuenow", n);
+    $("accMeter").setAttribute("aria-valuetext", D.ACCOMPLISHMENT_LABELS[n]);
+    $("accLabel").textContent = D.ACCOMPLISHMENT_LABELS[n];
+    $("accMinus").disabled = n === 0; $("accPlus").disabled = n === 6;
+    $("accTip").textContent = n < 3 ? "Minerva needs at least 3 and recommends 6. Draft your strongest three first."
+      : n < 6 ? (m.isDone("accomplishments") ? "Enough to close Part 3. Minerva recommends 6 if you have them." : "You have the minimum. Tick Accomplishments when you're happy, or add more (6 recommended).")
+      : "Perfect. Read them over once more, then close Part 3.";
+  }
+
+  function renderChips() {
+    document.querySelectorAll("#timeChips .chip").forEach(chip =>
+      chip.setAttribute("aria-pressed", String(Number(chip.dataset.minutes) === state.time)));
+    $("timeAssume").hidden = state.time !== null;
+  }
+
+  function renderDeadline(m) {
+    const r = m.round();
+    const sel = $("roundSelect");
+    sel.innerHTML = D.DEADLINES.map(x => {
+      const closed = C.daysBetween(m.today, x.admissions) < 0;
+      return '<option value="' + x.id + '"' + (closed ? " disabled" : "") + (r && r.id === x.id ? " selected" : "") + ">" +
+        esc(x.round + " (" + C.shortDate(x.admissions).replace(/, \d{4}$/, "") + ")" + (closed ? ", closed" : "")) + "</option>";
+    }).join("");
+    if (!r) {
+      $("deadlineMain").textContent = "All application deadlines for this cycle have passed.";
+      $("deadlineSub").textContent = "Check minerva.edu/apply for next year's dates.";
+      return;
+    }
+    const d = C.daysBetween(m.today, r.admissions);
+    const left = d === 0 ? "due today" : d + (d === 1 ? " day" : " days") + " left";
+    $("deadlineMain").innerHTML = esc(r.round) + ": <strong>" + left + "</strong> (" + esc(C.longDate(r.admissions)) + ")";
+    $("deadlineSub").textContent = "Financial aid due " + C.longDate(r.aid) + " (midnight Pacific). Decision by " + C.longDate(r.decisions) + "." +
+      (m.roundChoiceExpired() ? " Your earlier round has closed, so I moved you to this one." : "");
+  }
+
+  /* =====================================================================
+     3. CHECKLIST
+     ===================================================================== */
+  function buildChecklist() {
+    const items = [];
+    let group = null;
+    D.STEPS.forEach(s => {
+      if (s.group !== group) {
+        group = s.group;
+        items.push('<p class="check-group">' + (group === "Official Documents" ? "Official Documents &amp; Information" : esc(group)) + "</p>");
+      }
+      if (s.id === "academic") {
+        items.push('<div class="check-row"><label class="check" data-row="asked"><input type="checkbox" data-asked> <span>I asked my school counselor to send my academic records</span></label></div>');
+      }
+      const prep = (s.type === "timed" ? D.PREP.timed : []).concat(D.PREP[s.id] || (s.type === "verify" ? D.PREP.verify : []));
+      items.push('<div class="check-row" data-row="' + s.id + '">' +
+        '<label class="check"><input type="checkbox" data-step="' + s.id + '"> <span>' + esc(s.name) +
+        "<small>" + D.TYPE_LABEL[s.type] + " · " + C.rangeText(s) + '<em class="auto-tag" hidden> · detected on page</em><em class="lock-tag" hidden></em></small></span></label>' +
+        '<button class="info-btn" type="button" aria-expanded="false" aria-controls="info-' + s.id + '" aria-label="About ' + esc(s.short) + '">ⓘ</button>' +
+        '<div class="check-info" id="info-' + s.id + '" hidden><p>' + esc(s.desc) + "</p>" +
+        (prep.length ? "<ul>" + prep.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul>" : "") + "</div></div>");
+    });
+    $("checklistItems").innerHTML = items.join("");
+
+    $("checklistItems").addEventListener("change", e => {
+      const box = e.target;
+      if (box.hasAttribute("data-asked")) C.setAsked(state, box.checked, today());
+      else if (box.dataset.step) C.setStepDone(state, auto, box.dataset.step, box.checked, today());
+      update();
+    });
+    $("checklistItems").addEventListener("click", e => {
+      const b = e.target.closest(".info-btn");
+      if (!b) return;
+      const panel = $(b.getAttribute("aria-controls"));
+      panel.hidden = !panel.hidden;
+      b.setAttribute("aria-expanded", String(!panel.hidden));
     });
   }
-  return clean;
-}
-async function loadAuto() {
-  try { const saved = await chrome.storage.local.get(AUTO_KEY); return normalizeAuto(saved[AUTO_KEY]); }
-  catch (e) { return {}; }
-}
-function saveAuto() {
-  try { chrome.storage.local.set({ [AUTO_KEY]: auto }); } catch (e) { /* storage unavailable */ }
-}
 
-// Call this after ANY change: saves, then redraws checklist + panel.
-function update() {
-  saveState();
-  renderChecklist();
-  renderPanel();
-}
+  function renderChecklist() {
+    const m = M();
+    D.STEPS.forEach(s => {
+      const box = document.querySelector('[data-step="' + s.id + '"]');
+      const row = box.closest(".check-row");
+      const locked = m.isLocked(s) && !m.isDone(s.id);
+      box.checked = m.isDone(s.id);
+      box.disabled = locked;
+      row.classList.toggle("locked", locked);
+      row.querySelector(".auto-tag").hidden = !m.isAuto(s.id);
+      const lt = row.querySelector(".lock-tag");
+      lt.hidden = !locked;
+      lt.textContent = !locked ? "" : m.isDone("part1") ? " · " + m.lockReason(s).replace("Needs: ", "needs ") : " · after Part 1";
+      row.title = m.isAuto(s.id) ? "Detected on the application page (" + auto[s.id].signal + ")" : "";
+    });
+    document.querySelector("[data-asked]").checked = state.asked;
+  }
 
-/* =====================================================================
-   8. CHECKLIST  (tick steps by hand; auto-detected steps are ticked for you)
-   ===================================================================== */
-function buildChecklist() {
-  const items = [];
-  let group = null;
-  STEPS.forEach(s => {
-    if (s.group !== group) {
-      group = s.group;
-      items.push('<p class="check-group">' + (group === "Official Documents" ? "Official Documents &amp; Information" : group) + "</p>");
+  /* =====================================================================
+     4. PLAN TAB
+     ===================================================================== */
+  const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];   // show Monday first
+  const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  let currentPlan = null;
+
+  function planOpts() { return { minutes: state.plan.minutes, days: state.plan.days, finishEarly: state.plan.finishEarly }; }
+
+  function renderPlan() {
+    document.querySelectorAll("#planMinutes .chip").forEach(c => c.setAttribute("aria-pressed", String(Number(c.dataset.minutes) === state.plan.minutes)));
+    document.querySelectorAll("#planDays .chip").forEach(c => c.setAttribute("aria-pressed", String(!!state.plan.days[Number(c.dataset.day)])));
+    $("planEarly").checked = state.plan.finishEarly;
+    $("remindOn").checked = state.reminder.on;
+    $("remindTime").value = state.reminder.time;
+    $("remindTimeRow").classList.toggle("off", !state.reminder.on);
+
+    const m = M();
+    const plan = currentPlan = C.buildPlan(m, planOpts());
+    const sum = $("planSummary");
+    sum.classList.remove("ok", "warn");
+    if (!plan.days.length) {
+      sum.innerHTML = "<strong>Nothing left to plan.</strong> " + (m.isDone("submit") ? "Your application is submitted." : "Everything is ticked.");
+      sum.classList.add("ok");
+    } else if (!plan.round) {
+      sum.innerHTML = "<strong>" + plan.days.length + " study days</strong>, finishing " + esc(C.dayLabel(plan.finish)) + ". No open deadline this cycle.";
+    } else if (plan.fits) {
+      sum.classList.add("ok");
+      sum.innerHTML = "<strong>You'll finish " + esc(C.dayLabel(plan.finish)) + "</strong>, " + plan.spareDays + " day" + (plan.spareDays === 1 ? "" : "s") +
+        " before the " + esc(plan.round.round) + " deadline (" + esc(C.longDate(plan.round.admissions)) + "). " +
+        plan.days.length + " study days, about " + esc(C.formatMinutes(plan.totalMinutes)) + " in total.";
+    } else {
+      sum.classList.add("warn");
+      const sug = C.suggestMinutes(m, planOpts());
+      const next = D.DEADLINES.find(x => x.admissions > plan.round.admissions && C.daysBetween(m.today, x.admissions) >= 0);
+      sum.innerHTML = "<strong>This plan ends " + esc(C.dayLabel(plan.finish)) + ", after your target of " + esc(C.dayLabel(plan.target)) + ".</strong> " +
+        (sug ? "Try <button class='inline-btn' data-suggest='" + sug + "'>" + C.formatMinutes(sug) + " a day</button> or add more days."
+             : "Even 3 hours a day won't fit before " + esc(C.longDate(plan.round.admissions)) + "." +
+               (next ? " Consider " + esc(next.round) + " (" + esc(C.longDate(next.admissions)) + ")." : ""));
     }
-    if (s.id === "academic") {
-      items.push('<label class="check" data-row="asked"><input type="checkbox" data-asked> <span>I asked my school counselor to send my academic records</span></label>');
-    }
-    items.push('<label class="check" data-row="' + s.id + '"><input type="checkbox" data-step="' + s.id + '"> <span>' +
-      s.name + '<small>' + TYPE_LABEL[s.type] + " · " + rangeText(s) + '<em class="auto-tag" hidden> · detected on page</em></small></span></label>');
-  });
-  $("checklistItems").innerHTML = items.join("");
+    const lockedIn = id => id !== "counselor" && m.isLocked(C.stepById(id));
+    $("planList").innerHTML = plan.days.map(d => {
+      const isToday = d.date === m.today;
+      return '<li class="plan-day' + (isToday ? " today" : "") + '"><div class="plan-date"><strong>' + (isToday ? "Today" : esc(C.dayLabel(d.date))) +
+        "</strong><span>" + esc(C.formatMinutes(d.total)) + "</span></div><ul>" +
+        d.items.map(i => {
+          const tickable = !i.part || i.lastPart;   // only the last Accomplishments sitting ticks the step
+          const label = tickable
+            ? '<label' + (lockedIn(i.id) ? ' class="locked" title="' + esc(m.lockReason(C.stepById(i.id))) + '"' : "") + '><input type="checkbox" data-plan-step="' +
+              esc(i.id) + '"' + (lockedIn(i.id) ? " disabled" : "") + "> " + esc(i.name) + "</label>"
+            : "<span class=\"plan-name\">" + esc(i.name) + "</span>";
+          return "<li" + (i.over ? ' class="over" title="Longer than your daily time. Timed challenges can\'t be split."' : "") + ">" +
+            label + " <span>" + esc(C.itemTime(i)) + "</span></li>";
+        }).join("") + "</ul></li>";
+    }).join("");
+    $("planActions").hidden = !plan.days.length;
+  }
 
-  $("checklistItems").addEventListener("change", e => {
-    const box = e.target;
-    if (box.hasAttribute("data-asked")) setAsked(box.checked);
-    else if (box.dataset.step) setStepDone(box.dataset.step, box.checked);
-    update();
-  });
-  $("resetBtn").addEventListener("click", () => { state = freshState(); auto = {}; saveAuto(); update(); });
-}
+  /* =====================================================================
+     5. TRUST TAB
+     ===================================================================== */
+  function renderFacts(query) {
+    const q = (query || "").trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    const list = D.FACTS.filter(f => {
+      const hay = (f.q + " " + f.a + " " + f.tags).toLowerCase();
+      return words.every(w => hay.includes(w));
+    });
+    $("factList").innerHTML = list.map(f =>
+      '<article class="card fact"><h3 class="card-q">' + esc(f.q) + "</h3><p>" + esc(f.a) + '</p><ul class="sources">' +
+      f.sources.map(s => '<li><a class="text-link" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>" +
+        (s.independent ? ' <span class="badge">Independent source</span>' : "") + "</li>").join("") +
+      '</ul><p class="checked">Checked ' + esc(C.shortDate(D.CHECKED_ON)) + " on the official page</p></article>").join("") ||
+      '<p class="muted">No match. Try another word, or <a href="mailto:admissions@minerva.edu">email admissions</a>.</p>';
+    $("factCount").textContent = q ? list.length + " of " + D.FACTS.length + " answers" : D.FACTS.length + " answers, each with its source";
+  }
 
-function renderChecklist() {
-  STEPS.forEach(s => {
-    const box = document.querySelector('[data-step="' + s.id + '"]');
-    const row = box.closest(".check");
-    const locked = isLocked(s) && !isDone(s.id);
-    box.checked = isDone(s.id);
-    box.disabled = locked;
-    row.classList.toggle("locked", locked);
-    row.title = locked ? lockReason(s) : (isAuto(s.id) ? "Detected on the application page (" + auto[s.id].signal + ")" : s.desc);
-    row.querySelector(".auto-tag").hidden = !isAuto(s.id);
-  });
-  document.querySelector("[data-asked]").checked = state.asked;
-}
+  function renderDatesTable() {
+    const t = today();
+    const rows = D.DEADLINES.map(r => {
+      const closed = C.daysBetween(t, r.admissions) < 0;
+      return "<tr" + (closed ? ' class="closed"' : "") + "><td>" + esc(r.short) + (r.note ? "<small>" + esc(r.note) + "</small>" : "") + "</td><td>" +
+        esc(C.shortDate(r.admissions)) + "</td><td>" + esc(C.shortDate(r.aid)) + "</td><td>" + esc(C.shortDate(r.decisions)) + "</td></tr>";
+    }).join("");
+    $("datesTable").innerHTML = "<thead><tr><th scope='col'>Round</th><th scope='col'>Apply by</th><th scope='col'>Aid by</th><th scope='col'>Decision by</th></tr></thead><tbody>" + rows + "</tbody>";
+    $("datesNote").innerHTML = 'Aid is due by midnight US Pacific Time. Enrollment deadline: ' + esc(C.longDateYear(D.ENROLLMENT_DEADLINE)) +
+      '. <a class="text-link" href="' + D.SOURCES.apply + '" target="_blank" rel="noopener">Source: minerva.edu/apply</a>';
+  }
 
-/* =====================================================================
-   9. START
-   ===================================================================== */
-(async function start() {
-  state = await loadState();
-  auto = await loadAuto();
-  bindPanel();
-  buildChecklist();
-  renderChecklist();
-  renderPanel();
+  /* =====================================================================
+     6. EVENTS AND START-UP
+     ===================================================================== */
+  function bind() {
+    // Tabs (click + arrow keys)
+    const tabs = [$("tabBtnProgress"), $("tabBtnPlan"), $("tabBtnTrust")];
+    const selectTab = tab => tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    window.showTab = id => selectTab($(id));
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => selectTab(t));
+      t.addEventListener("keydown", e => {
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        const other = tabs[(i + step + tabs.length) % tabs.length];
+        selectTab(other); other.focus();
+      });
+    });
 
-  // In the real extension the "x" closes the side panel
-  $("closeBtn").addEventListener("click", () => window.close());
+    // Right-now time chips (click again to clear)
+    $("timeChips").innerHTML = D.TIME_CHOICES.map(c =>
+      '<button class="chip" type="button" aria-pressed="false" data-minutes="' + c.minutes + '">' + c.label + "</button>").join("");
+    $("timeChips").addEventListener("click", e => {
+      const chip = e.target.closest(".chip"); if (!chip) return;
+      const v = Number(chip.dataset.minutes);
+      state.time = state.time === v ? null : v; update();
+    });
 
-  // Keep several open panels in sync
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local") return;
-    if (changes[STORAGE_KEY]) state = normalizeState(changes[STORAGE_KEY].newValue);
-    if (changes[AUTO_KEY]) auto = normalizeAuto(changes[AUTO_KEY].newValue);
-    if (changes[STORAGE_KEY] || changes[AUTO_KEY]) { renderChecklist(); renderPanel(); }
-  });
+    $("nextBtn").addEventListener("click", () => {
+      const next = M().nextStep();
+      const before = JSON.stringify(state);
+      if (next.kind === "step") C.setStepDone(state, auto, next.step.id, true, today());
+      else if (next.kind === "counselor") C.setAsked(state, true, today());
+      update();
+      toast((next.kind === "step" ? next.step.short : "Counselor email") + " marked done.", () => { state = C.normalizeState(JSON.parse(before)); update(); });
+      if ($("nextBtn").hidden) $("nextCard").focus();
+    });
+
+    $("copyEmailBtn").addEventListener("click", async e => flash(e.currentTarget, "Copied!", await copyText(C.counselorEmail(M().round()))));
+    $("copyFollowUpBtn").addEventListener("click", async e => {
+      const f = M().followUp();
+      const ok = await copyText(C.followUpEmail(M().round(), f ? f.days : 7));
+      flash(e.currentTarget, "Copied!", ok);
+      if (ok) { state.askedOn = today(); update(); }      // restart the follow-up clock
+    });
+    $("aidDoneBtn").addEventListener("click", () => { C.setStepDone(state, auto, "financialAid", true, today()); update(); });
+
+    $("accMinus").addEventListener("click", () => { state.accomplishments = Math.max(0, state.accomplishments - 1); update(); });
+    $("accPlus").addEventListener("click", () => { state.accomplishments = Math.min(6, state.accomplishments + 1); update(); });
+
+    $("roundSelect").addEventListener("change", e => { state.round = e.target.value; update(); });
+
+    // Backup / restore / reset
+    $("exportBtn").addEventListener("click", () => {
+      download("application-buddy-backup-" + today() + ".json", "application/json", C.exportBackup(state, auto));
+      $("toolsMsg").textContent = "Backup downloaded. It holds ticks and settings only.";
+    });
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async e => {
+      const file = e.target.files[0]; e.target.value = "";
+      if (!file) return;
+      try {
+        const back = C.importBackup(await file.text());
+        state = back.state; auto = back.auto; update();
+        $("toolsMsg").textContent = "Restored: " + M().doneCount() + " of " + C.REQUIRED.length + " steps done.";
+      } catch (err) { $("toolsMsg").textContent = err.message; }
+    });
+    $("resetBtn").addEventListener("click", e => {
+      const b = e.currentTarget;
+      if (!b.classList.contains("confirm")) {          // two clicks, so a slip can't wipe progress
+        b.classList.add("confirm"); b.textContent = "Click again to erase everything";
+        clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("confirm"); b.textContent = "Reset my progress"; }, 4000);
+        return;
+      }
+      clearTimeout(b._t); b.classList.remove("confirm"); b.textContent = "Reset my progress";
+      state = C.freshState(); auto = {}; counts = {};
+      try { chrome.storage.local.set({ [COUNT_KEY]: {} }); } catch (err) { /* ignore */ }
+      update();
+      $("toolsMsg").textContent = "Progress reset.";
+    });
+
+    // Plan tab
+    $("planMinutes").innerHTML = D.PLAN_CHOICES.map(v =>
+      '<button class="chip" type="button" aria-pressed="false" data-minutes="' + v + '">' + C.formatMinutes(v) + "</button>").join("");
+    $("planMinutes").addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      state.plan.minutes = Number(c.dataset.minutes); update();
+    });
+    $("planDays").innerHTML = DAY_ORDER.map(d =>
+      '<button class="chip" type="button" aria-pressed="false" data-day="' + d + '">' + DAY_NAMES[d] + "</button>").join("");
+    $("planDays").addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      const d = Number(c.dataset.day), days = state.plan.days.slice();
+      days[d] = !days[d];
+      if (!days.some(Boolean)) return;                // keep at least one day
+      state.plan.days = days; update();
+    });
+    $("planEarly").addEventListener("change", e => { state.plan.finishEarly = e.target.checked; update(); });
+    $("remindOn").addEventListener("change", e => { state.reminder.on = e.target.checked; update(); });
+    $("remindTime").addEventListener("change", e => {
+      if (/^\d{2}:\d{2}$/.test(e.target.value)) { state.reminder.time = e.target.value; update(); }
+    });
+    $("todayLine").addEventListener("click", () => window.showTab("tabBtnPlan"));
+    $("planList").addEventListener("change", e => {
+      const id = e.target.dataset.planStep; if (!id) return;
+      const before = JSON.stringify(state);
+      if (id === "counselor") C.setAsked(state, true, today()); else C.setStepDone(state, auto, id, true, today());
+      update();
+      toast("Nice. " + (id === "counselor" ? "Counselor email" : C.stepById(id).short) + " done.", () => { state = C.normalizeState(JSON.parse(before)); update(); });
+    });
+    $("planSummary").addEventListener("click", e => {
+      const b = e.target.closest("[data-suggest]"); if (!b) return;
+      state.plan.minutes = Number(b.dataset.suggest); update();
+    });
+    $("icsBtn").addEventListener("click", () => {
+      if (currentPlan) download("minerva-application-plan.ics", "text/calendar", C.planToICS(currentPlan));
+    });
+    $("copyPlanBtn").addEventListener("click", async e => { if (currentPlan) flash(e.currentTarget, "Copied!", await copyText(C.planToText(currentPlan))); });
+
+    // Trust tab
+    $("factSearch").addEventListener("input", e => renderFacts(e.target.value));
+    $("reportLink").href = D.SOURCES.issues;
+    renderFacts("");
+    renderDatesTable();
+
+    $("closeBtn").addEventListener("click", () => window.close());
+  }
+
+  (async function start() {
+    await load();
+    bind();
+    buildChecklist();
+    renderAll();
+
+    // Keep several open panels (and the page detector) in sync
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local") return;
+      if (changes[STORAGE_KEY]) state = C.normalizeState(changes[STORAGE_KEY].newValue);
+      if (changes[AUTO_KEY]) auto = C.normalizeAuto(changes[AUTO_KEY].newValue);
+      if (changes[COUNT_KEY]) counts = normalizeCounts(changes[COUNT_KEY].newValue);
+      if (changes[STORAGE_KEY] || changes[AUTO_KEY] || changes[COUNT_KEY]) renderAll();
+    });
+
+    // Midnight rollover: deadlines and "today" in the plan stay right if the panel stays open
+    let day = today();
+    setInterval(() => { if (today() !== day) { day = today(); renderAll(); renderDatesTable(); } }, 60000);
+  })();
 })();

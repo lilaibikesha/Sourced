@@ -17,18 +17,17 @@
       </button>
     </div>
 
-    <!-- Two tabs -->
     <div class="tabs" role="tablist" aria-label="Buddy sections">
-      <button class="tab" type="button" role="tab" id="tabBtnProgress" aria-controls="tabProgress" aria-selected="true" tabindex="0">My progress</button>
-      <button class="tab" type="button" role="tab" id="tabBtnTrust" aria-controls="tabTrust" aria-selected="false" tabindex="-1">Can I trust this?</button>
+      <button class="tab" type="button" role="tab" id="tabBtnProgress" aria-controls="tabProgress" aria-selected="true" tabindex="0">Progress</button>
+      <button class="tab" type="button" role="tab" id="tabBtnPlan" aria-controls="tabPlan" aria-selected="false" tabindex="-1">My plan</button>
+      <button class="tab" type="button" role="tab" id="tabBtnTrust" aria-controls="tabTrust" aria-selected="false" tabindex="-1"><span class="tab-long">Can I trust this?</span><span class="tab-short" aria-hidden="true">Trust?</span></button>
     </div>
 
     <div class="panel-body">
 
-      <!-- ============ TAB 1: MY PROGRESS ============ -->
+      <!-- ============ TAB 1: PROGRESS ============ -->
       <section class="tab-panel" id="tabProgress" role="tabpanel" aria-labelledby="tabBtnProgress">
 
-        <!-- 1. Progress bar -->
         <div class="block">
           <div class="progress-head">
             <span id="progressText">0 of 16 steps done</span>
@@ -39,101 +38,168 @@
           </div>
         </div>
 
-        <!-- 2. Time left -->
         <div class="block">
           <p class="time-big" id="timeLeft">About 3 h of work left</p>
           <p class="time-range" id="timeRange"></p>
         </div>
 
-        <!-- 3. Waiting on others -->
+        <!-- Financial aid reminder (only near the aid deadline, only if aid isn't decided) -->
+        <div class="card card-alert" id="aidCard" hidden role="status">
+          <p class="card-title" id="aidTitle"></p>
+          <p id="aidText">Apply in the Financial Aid Center (CSS Profile + documents) or choose "Skip for now". Aid is due by midnight US Pacific Time.</p>
+          <div class="card-actions">
+            <button class="btn btn-secondary btn-small" id="aidDoneBtn" type="button">I've decided</button>
+            <a class="text-link" href="https://www.minerva.edu/undergraduate/financial-aid/" target="_blank" rel="noopener">Financial aid page</a>
+          </div>
+        </div>
+
+        <!-- Waiting on others -->
         <div class="card card-amber" id="counselorCard">
           <p class="card-title">Ask your counselor today.</p>
-          <p>Transcripts and the school form come from your school, so this can take longer than everything else.</p>
+          <p>Your school has to verify your last three years of records, so this can take longer than everything else.</p>
           <p class="card-small">It takes you 5 minutes.</p>
           <button class="btn btn-amber" id="copyEmailBtn" type="button">Copy email to counselor</button>
         </div>
+        <div class="card card-amber" id="followUpCard" hidden>
+          <p class="card-title" id="followUpTitle">Time to follow up with your counselor.</p>
+          <p>Nothing marked yet for Academic Performance. A short, friendly nudge helps.</p>
+          <button class="btn btn-amber" id="copyFollowUpBtn" type="button">Copy follow-up email</button>
+        </div>
         <div class="card card-calm" id="counselorNote" hidden>
           <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#b4d200"/><path d="M5.8 10.4l2.7 2.7 5.7-6" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Counselor asked — follow up if nothing arrives.</span>
+          <span id="counselorNoteText">Counselor asked. Follow up if nothing arrives.</span>
         </div>
 
-        <!-- 4. Next step (most important element) -->
+        <!-- Next step (most important element) -->
         <div class="next" id="nextCard" tabindex="-1" aria-live="polite">
           <svg class="check-anim" id="celebrateArt" viewBox="0 0 52 52" aria-hidden="true" hidden><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37.5 19"/></svg>
           <h2 class="next-title" id="nextTitle">Next: …</h2>
           <p class="next-why" id="nextWhy"></p>
-          <p class="next-hint" id="nextHint" hidden></p>
+          <p class="next-hint" id="nextNote" hidden></p>
+          <details class="prep" id="nextPrep" hidden>
+            <summary>What to have ready</summary>
+            <ul id="nextPrepList"></ul>
+          </details>
           <button class="btn btn-light" id="nextBtn" type="button">Mark done</button>
+          <a class="next-open" id="nextOpen" href="https://www.minerva.edu/application/1/" target="_blank" rel="noopener">Open Minerva's application</a>
         </div>
 
-        <!-- 5. Time picker -->
+        <button class="today-line" id="todayLine" type="button" hidden></button>
+
+        <!-- Accomplishments meter (same labels as the real Part 3 page) -->
+        <div class="card meter-card" id="meterCard" hidden>
+          <p class="card-title">Accomplishments saved in Part 3</p>
+          <div class="meter-row">
+            <button class="round-btn" id="accMinus" type="button" aria-label="One fewer accomplishment">−</button>
+            <div class="meter" id="accMeter" role="meter" aria-label="Accomplishments saved" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"></div>
+            <button class="round-btn" id="accPlus" type="button" aria-label="One more accomplishment">+</button>
+          </div>
+          <p class="meter-label"><span id="accLabel">None yet</span> <em class="auto-tag" id="accDetected" hidden>· detected on page</em></p>
+          <p class="card-small" id="accTip">Minerva needs at least 3 and recommends 6. Draft your strongest three first.</p>
+        </div>
+
         <div class="block">
           <p class="q" id="timeQ">How much time do you have right now?</p>
           <div class="chips" id="timeChips" role="group" aria-labelledby="timeQ"></div>
           <p class="assume" id="timeAssume">No choice yet, so I'm planning for 1 hour.</p>
         </div>
 
-        <!-- 6. Deadline countdown -->
         <div class="block deadline">
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8h15M6.5 2.5v3M13.5 2.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           <div>
             <p class="deadline-main" id="deadlineMain"></p>
             <p class="deadline-sub" id="deadlineSub"></p>
+            <label class="round-pick">I'm applying in
+              <select id="roundSelect"></select>
+            </label>
           </div>
         </div>
 
-        <!-- 7. Workshop link -->
-        <a class="small-link" href="https://www.minerva.edu/events/" target="_blank" rel="noopener">Join an application workshop — attendees are 6x more likely to finish</a>
-        <!-- 8. Checklist (extension only: lets the applicant tick steps off) -->
+        <a class="small-link" href="https://www.minerva.edu/events/" target="_blank" rel="noopener">Join a free application workshop. Minerva says attendees are 6× more likely to finish.</a>
+
         <details class="card checklist" id="checklist">
           <summary>Update my checklist</summary>
-          <p class="check-note">Steps marked "detected on page" were ticked automatically from what the application page showed. Nothing leaves this browser.</p>
+          <p class="check-note">Tap ⓘ for what each step needs. Steps marked "detected on page" were ticked from what the application page showed. Nothing leaves this browser.</p>
           <div class="checklist-items" id="checklistItems"></div>
-          <button class="link-btn" id="resetBtn" type="button">Reset my progress</button>
+          <div class="tools-row">
+            <button class="link-btn" id="exportBtn" type="button">Download backup</button>
+            <button class="link-btn" id="importBtn" type="button">Restore backup</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+            <button class="link-btn danger" id="resetBtn" type="button">Reset my progress</button>
+          </div>
+          <p class="tools-msg" id="toolsMsg" role="status"></p>
         </details>
       </section>
 
-      <!-- ============ TAB 2: CAN I TRUST THIS? ============ -->
+      <!-- ============ TAB 2: MY PLAN ============ -->
+      <section class="tab-panel" id="tabPlan" role="tabpanel" aria-labelledby="tabBtnPlan" hidden>
+        <div class="block">
+          <h2 class="section-title">Spread what's left over your week</h2>
+          <p class="muted small">Buddy keeps the real order (Verify ID before Expression, Close before Submit), never stacks more than 2 timed challenges in a day, and splits Accomplishments into sittings.</p>
+        </div>
+
+        <div class="block">
+          <p class="q" id="planMinQ">Time per study day</p>
+          <div class="chips" id="planMinutes" role="group" aria-labelledby="planMinQ"></div>
+        </div>
+        <div class="block">
+          <p class="q" id="planDaysQ">Days I can work</p>
+          <div class="chips days" id="planDays" role="group" aria-labelledby="planDaysQ"></div>
+        </div>
+        <label class="check plain"><input type="checkbox" id="planEarly"> <span>Finish 2 days before the deadline, just in case</span></label>
+
+        <div class="card plan-summary" id="planSummary" role="status"></div>
+        <ol class="plan-days" id="planList"></ol>
+
+        <div class="card reminder-card">
+          <label class="check plain"><input type="checkbox" id="remindOn"> <span>Remind me on study days</span></label>
+          <label class="remind-time" id="remindTimeRow">at <input type="time" id="remindTime" value="17:00"></label>
+          <p class="card-small muted">One notification from this browser on days your plan has work, and in the last 3 days before the deadline. Nothing is sent anywhere.</p>
+        </div>
+
+        <div class="card-actions" id="planActions">
+          <button class="btn" id="icsBtn" type="button">Add to my calendar (.ics)</button>
+          <button class="btn btn-secondary" id="copyPlanBtn" type="button">Copy as text</button>
+        </div>
+        <p class="footnote">The calendar file is made on your device. Nothing is uploaded.</p>
+      </section>
+
+      <!-- ============ TAB 3: CAN I TRUST THIS? ============ -->
       <section class="tab-panel" id="tabTrust" role="tabpanel" aria-labelledby="tabBtnTrust" hidden>
+        <div class="block">
+          <label class="search">
+            <span class="sr-only">Search questions</span>
+            <input type="search" id="factSearch" placeholder="Search: fee, SAT, deadline, binding…" autocomplete="off">
+          </label>
+          <p class="muted small" id="factCount"></p>
+        </div>
+
+        <div id="factList" class="facts"></div>
 
         <article class="card">
-          <h3 class="card-q">Is Minerva accredited?</h3>
-          <p>Yes. Minerva University is an independent, non-profit institution accredited by the WASC Senior College and University Commission (WSCUC).</p>
-          <div class="card-actions">
-            <a class="btn btn-secondary" href="https://www.wscuc.org/" target="_blank" rel="noopener">Verify on WSCUC's website</a>
-            <a class="text-link" href="https://www.minerva.edu/accreditation" target="_blank" rel="noopener">Minerva's accreditation page</a>
-          </div>
-        </article>
-
-        <article class="card">
-          <h3 class="card-q">Is the application legit?</h3>
-          <p>Yes. There are no standardized tests; you take timed online challenges instead, and you can save and return any time.</p>
-          <div class="card-actions">
-            <a class="text-link" href="https://www.minerva.edu/undergraduate/admissions/" target="_blank" rel="noopener">Minerva's admissions page</a>
-          </div>
-        </article>
-
-        <article class="card">
-          <h3 class="card-q">Key dates</h3>
-          <!-- Filled from the DEADLINES array -->
+          <h3 class="card-q">Key dates (Fall 2027 entry)</h3>
           <table class="dates" id="datesTable"></table>
+          <p class="card-small muted" id="datesNote"></p>
         </article>
 
         <article class="card">
           <h3 class="card-q">Talk to a real person</h3>
           <div class="card-actions">
             <a class="btn" href="mailto:admissions@minerva.edu">Email admissions</a>
-            <button class="btn btn-secondary" type="button" disabled>Chat with a current student — coming soon</button>
+            <a class="btn btn-secondary" href="https://www.minerva.edu/events/" target="_blank" rel="noopener">Workshops &amp; live Q&amp;A</a>
           </div>
         </article>
 
-        <p class="footnote">Answers link to sources so you can check them yourself.</p>
+        <p class="footnote">Independent student project, not affiliated with Minerva University. Every answer links to its source so you can check it yourself. <a id="reportLink" href="#" target="_blank" rel="noopener">Report a mistake</a></p>
       </section>
     </div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </aside>
 
-<!-- storage-shim.js only does something when the panel is opened as a plain web page (tests). -->
+<!-- storage-shim.js only does something when the panel is opened as a plain web page (tests, demo). -->
 <script src="storage-shim.js"></script>
+<script src="buddy-data.js"></script>
+<script src="buddy-core.js"></script>
 <script src="panel.js"></script>
 </body>
 </html>

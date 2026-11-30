@@ -1,0 +1,58 @@
+# Application Buddy: test the extension on every change, then package the zip that goes to the
+# Chrome Web Store. The zip is attached to each run under "Artifacts".
+name: Application Buddy
+
+on:
+  push:
+    paths: ["application-buddy-extension/**", ".github/workflows/application-buddy.yml"]
+  pull_request:
+    paths: ["application-buddy-extension/**", ".github/workflows/application-buddy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Core logic tests (steps, locks, plan, calendar, backup)
+        run: node application-buddy-extension/test/core-tests.mjs
+
+      - name: Background worker tests (badge, reminders)
+        run: node application-buddy-extension/test/background-tests.mjs
+
+      - name: Detector tests (headless Chrome)
+        run: |
+          out=$(google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=3000 \
+                --dump-dom "file://$PWD/application-buddy-extension/test/detector-test.html")
+          echo "$out" | grep -o '<h2 id="summary">[^<]*' || true
+          echo "$out" | grep -q 'All [0-9]* cases pass'
+
+      - name: Check manifest
+        run: |
+          node -e '
+            const m = require("./application-buddy-extension/manifest.json");
+            const fs = require("fs");
+            if (m.manifest_version !== 3) throw new Error("manifest_version must be 3");
+            if (!/^\d+\.\d+\.\d+$/.test(m.version)) throw new Error("bad version " + m.version);
+            if (m.description.length > 132) throw new Error("description over 132 characters");
+            const files = [m.background.service_worker, m.side_panel.default_path, ...Object.values(m.icons),
+              ...m.content_scripts.flatMap(c => c.js)];
+            files.forEach(f => { if (!fs.existsSync("application-buddy-extension/" + f)) throw new Error("missing " + f); });
+            console.log(m.name, m.version, "OK");'
+
+      - name: Package (developer zip + Chrome Web Store zip)
+        run: |
+          bash application-buddy-extension/package.sh
+          bash application-buddy-extension/package.sh --store
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: application-buddy-extension
+          path: application-buddy-*.zip

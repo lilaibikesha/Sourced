@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minerva Application Buddy: know your next step</title>
+<meta name="description" content="A free, unofficial Chrome side panel for Minerva University applicants: your next step, a day-by-day plan, and answers with official sources. Your progress stays on your device.">
+<style>
+  :root { --black:#000; --gold:#f0b91e; --gold-dark:#d9a510; --gold-soft:#fdf3d6; --tan:#f0871e; --tan-text:#9a4a00; --bone:#f0ebe6;
+          --stone:#d2cdc8; --lime:#b4d200; --lime-soft:#f3f8d6; --lime-text:#556300; --text:#1f2937; --muted:#6b665f;
+          --serif: ui-serif, Georgia, Cambria, "Times New Roman", serif; --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 var(--serif); color: var(--text); background: #fff; }
+  a { color: var(--text); font-weight: 700; text-decoration: underline 2px var(--tan); text-underline-offset: 4px; }
+  a:hover { color: var(--tan-text); }
+  :focus-visible { outline: 3px solid var(--tan); outline-offset: 2px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .disclaimer { background: var(--bone); font: 14px/1.4 var(--sans); padding: 8px 0; }
+  header.top { background: var(--black); color: #fff; }
+  header.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+  header.top a { color: #fff; text-decoration-color: var(--gold); font-family: var(--sans); font-size: 14px; }
+  header.top .brand { font: 400 20px var(--serif); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+  header.top nav { margin-left: auto; display: flex; gap: 18px; }
+  .hero { background: var(--black); color: #fff; padding: 56px 0 64px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+  .hero h1 { font-weight: 400; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; margin: 0 0 16px; }
+  .hero p { font-size: 19px; opacity: .92; margin: 0 0 26px; max-width: 34em; }
+  .hero img { width: 100%; max-width: 360px; justify-self: center; border-radius: 6px; border-top: 4px solid var(--gold); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 8px; border: 1px solid var(--gold); background: var(--gold); color: #000;
+         font: 700 15px var(--sans); text-decoration: none; margin: 0 10px 10px 0; }
+  .btn:hover { background: var(--gold-dark); color: #000; }
+  .btn.ghost { background: transparent; color: #fff; }
+  .btn.ghost:hover { background: #1c1c1c; color: #fff; }
+  .btn.light { background: #fff; color: #000; }
+  .small { font: 14px/1.5 var(--sans); color: var(--muted); }
+  .hero .small { color: #cfcac4; }
+  section { padding: 56px 0; }
+  section.alt { background: var(--bone); }
+  h2 { font-weight: 400; font-size: 32px; margin: 0 0 8px; color: #000; }
+  .lead { color: var(--muted); margin: 0 0 30px; max-width: 40em; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: #fff; border: 1px solid #e3ddd6; border-radius: 4px; padding: 20px; }
+  .card h3 { font-weight: 400; font-size: 22px; margin: 0 0 8px; color: #000; }
+  .card ul { margin: 10px 0 0; padding-left: 18px; font-size: 15.5px; }
+  .card li { margin: 4px 0; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; border: 1px solid var(--stone); border-radius: 4px; display: block; }
+  .shots figcaption { font: 14px var(--sans); color: var(--muted); margin-top: 8px; text-align: center; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 760px; }
+  ol.steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 60px; background: #fff; border: 1px solid #e3ddd6; border-radius: 4px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--gold);
+                        font: 700 15px/30px var(--sans); text-align: center; color: #000; }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bone); padding: 1px 6px; border-radius: 3px; }
+  .privacy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 30px; max-width: 900px; }
+  .privacy div { border-left: 4px solid var(--lime); padding: 4px 0 4px 14px; }
+  .privacy strong { display: block; color: #000; }
+  details { background: #fff; border: 1px solid #e3ddd6; border-radius: 4px; padding: 14px 16px; margin-bottom: 10px; max-width: 820px; }
+  summary { cursor: pointer; font-weight: 700; color: #000; }
+  details p { margin: 10px 0 0; }
+  footer { background: var(--black); color: #cfcac4; padding: 30px 0; font: 14px/1.6 var(--sans); }
+  footer a { color: #fff; font-weight: 600; }
+  @media (max-width: 820px) {
+    .hero .wrap, .grid3, .shots, .privacy { grid-template-columns: 1fr; }
+    header.top nav { display: none; }
+    .hero img { max-width: 300px; }
+  }
+</style>
+</head>
+<body>
+<div class="disclaimer"><div class="wrap"><strong>An unofficial student-made tool.</strong> Not affiliated with Minerva University. Always check official requirements at <a href="https://www.minerva.edu/">minerva.edu</a>.</div></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#f0b91e"/><path d="M5.8 10.4l2.7 2.7 5.7-6" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Application Buddy</a>
+    <nav aria-label="Sections"><a href="#features">Features</a><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="../index.html">Sourced home</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Know your next step on the Minerva application.</h1>
+        <p>A free Chrome side panel for applicants, especially if you're the first in your family to apply. It shows what to do next, fits the rest into your week, and answers "can I trust this?" with official sources.</p>
+        <a class="btn" href="../application-buddy-extension/test/run-fake-application.html">Try the live demo</a>
+        <a class="btn ghost" href="#install">Install in Chrome</a>
+        <p class="small">The demo runs a fake application next to the real panel. No sign-up, nothing to install.</p>
+      </div>
+      <img src="img/progress.png" alt="Application Buddy side panel: 3 of 16 steps done, about 3 h 35 min left, next step Math challenge with a list of what to have ready.">
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>What it does</h2>
+      <p class="lead">Built from Minerva's real application screens (16 required steps, the real order and lock rules) and checked against Minerva's own pages.</p>
+      <div class="grid3">
+        <div class="card"><h3>Your next step</h3>
+          <ul><li>Progress and time left for all 16 steps</li><li>The next step that fits the time you have right now</li><li>What to have ready: laptop, webcam, calculator, photo ID</li><li>Counselor email, plus a follow-up a week later</li><li>Accommodations reminder before timed challenges</li></ul></div>
+        <div class="card"><h3>A plan for your week</h3>
+          <ul><li>Pick minutes per day and the days you can work</li><li>Never more than 2 timed challenges in a day</li><li>See your finish date and spare days before the deadline</li><li>Add it to Google, Apple or Outlook calendar</li><li>Optional study-day reminders</li></ul></div>
+        <div class="card"><h3>Can I trust this?</h3>
+          <ul><li>15 straight answers: accreditation, fees, SAT, deadlines, binding…</li><li>Every answer links to its official source</li><li>Independent sources marked (like the accreditor's own directory)</li><li>Rechecked Nov 29, 2026</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>See it</h2>
+      <p class="lead">Three tabs in Chrome's side panel, next to the application.</p>
+      <div class="shots">
+        <figure><img src="img/progress.png" alt="Progress tab with the next step and today's plan" loading="lazy"><figcaption>Progress: what to do next</figcaption></figure>
+        <figure><img src="img/plan.png" alt="My plan tab: finish Fri Dec 4, 32 days before the deadline, with a day-by-day list" loading="lazy"><figcaption>My plan: your week, day by day</figcaption></figure>
+        <figure><img src="img/trust.png" alt="Can I trust this tab: accreditation answer with WSCUC and Minerva sources" loading="lazy"><figcaption>Can I trust this: answers with sources</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install it (about 2 minutes)</h2>
+      <p class="lead">Buddy isn't in the Chrome Web Store yet, so you install it in developer mode. It works in Chrome, Edge and Brave on a laptop or desktop.</p>
+      <ol class="steps">
+        <li>Download <strong>application-buddy-0.3.0.zip</strong> from the <a href="https://github.com/lilaibikesha/Sourced/releases">latest release</a> and unzip it.</li>
+        <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong> (top right).</li>
+        <li>Click <strong>Load unpacked</strong> and choose the unzipped folder.</li>
+        <li>Pin Buddy from the puzzle-piece menu, then click its icon (or press <code>Alt+Shift+B</code>) to open the side panel.</li>
+      </ol>
+      <p class="small" style="margin-top:16px">Developers: the source is in <a href="https://github.com/lilaibikesha/Sourced/tree/main/application-buddy-extension">application-buddy-extension/</a>, with tests and a packaging script.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="privacy">
+    <div class="wrap">
+      <h2>Private by design</h2>
+      <p class="lead">Applicants trust this with something important, so Buddy keeps almost nothing, and keeps it on your device.</p>
+      <div class="privacy">
+        <div><strong>Stays in your browser</strong>Ticks and settings are saved in Chrome's local storage. No account, no server.</div>
+        <div><strong>No network requests</strong>No analytics, ads or trackers. Links only open when you click them.</div>
+        <div><strong>Never stores your answers</strong>No names, answers, emails or accomplishment titles. The step detector runs only on local test pages, not on minerva.edu.</div>
+        <div><strong>Easy to erase</strong>"Reset my progress" or removing the extension deletes everything.</div>
+      </div>
+      <p class="small" style="margin-top:18px">Full policy: <a href="https://github.com/lilaibikesha/Sourced/blob/main/application-buddy-extension/PRIVACY.md">PRIVACY.md</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>Is this made by Minerva?</summary><p>No. It's an independent student project from the Minerva Admissions AI Research cohort on Human Shaped. It follows Minerva's public pages and real application screens, but Minerva doesn't run or endorse it. When in doubt, Minerva's site and <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a> win.</p></details>
+      <details><summary>Does it fill in my application?</summary><p>No. You do everything on Minerva's site. Buddy only tracks your progress and suggests what's next.</p></details>
+      <details><summary>Does it work on a phone?</summary><p>No. Chrome extensions need a laptop or desktop, and Minerva's challenges need one too.</p></details>
+      <details><summary>Something is wrong or out of date.</summary><p>Please <a href="https://github.com/lilaibikesha/Sourced/issues/new?title=Application%20Buddy%3A%20">open an issue</a>. Every fact has its source in the panel, so you can check it yourself.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Minerva Application Buddy v0.3.0 · Part of <a href="../index.html">Sourced</a> · <a href="https://github.com/lilaibikesha/Sourced">Source on GitHub</a> · <a href="#privacy">Privacy</a></p>
+    <p>Unofficial student project, not affiliated with Minerva University. Facts last checked Nov 29, 2026 against minerva.edu and wscuc.org.</p>
+  </div>
+</footer>
+</body>
+</html>
