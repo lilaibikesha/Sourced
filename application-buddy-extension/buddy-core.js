@@ -38,7 +38,8 @@
 
   /* =====================================================================
      2. STATE
-     done:      { stepId: true }          ticked by hand
+     done:      { stepId: true }          ticked by hand      doneOn: { stepId: YYYY-MM-DD } when
+     welcomed:  the first-run card was dismissed
      asked:     counselor asked?          askedOn: YYYY-MM-DD it was ticked (for follow-ups)
      time:      minutes free right now, or null
      round:     "rd1" | "rd2" | ... or null (= the next open round)
@@ -48,7 +49,7 @@
      Nothing here is a name, an answer or anything typed into the application.
      ===================================================================== */
   function freshState() {
-    return { done: {}, asked: false, askedOn: null, time: null, round: null, accomplishments: 0,
+    return { done: {}, doneOn: {}, welcomed: false, asked: false, askedOn: null, time: null, round: null, accomplishments: 0,
       plan: { minutes: 60, days: [false, true, true, true, true, true, true], finishEarly: true },
       reminder: { on: false, time: "17:00" } };
   }
@@ -57,6 +58,8 @@
     const clean = freshState();
     if (!raw || typeof raw !== "object") return clean;
     if (raw.done && typeof raw.done === "object") D.STEPS.forEach(s => { if (raw.done[s.id] === true) clean.done[s.id] = true; });
+    if (raw.doneOn && typeof raw.doneOn === "object") Object.keys(clean.done).forEach(id => { if (isISODate(raw.doneOn[id])) clean.doneOn[id] = raw.doneOn[id]; });
+    clean.welcomed = raw.welcomed === true;
     clean.asked = raw.asked === true;
     if (clean.asked && isISODate(raw.askedOn)) clean.askedOn = raw.askedOn;
     if (D.TIME_CHOICES.some(c => c.minutes === raw.time)) clean.time = raw.time;
@@ -88,8 +91,8 @@
 
   // State changes that keep related fields consistent. They return nothing and edit `state` in place.
   function setStepDone(state, auto, id, value, today) {
-    if (value) state.done[id] = true;
-    else { delete state.done[id]; delete auto[id]; }   // un-ticking also clears a detected tick
+    if (value) { state.done[id] = true; if (today && !state.doneOn[id]) state.doneOn[id] = today; }
+    else { delete state.done[id]; delete state.doneOn[id]; delete auto[id]; }   // un-ticking also clears a detected tick
     if (id === "academic" && value && !state.asked) { state.asked = true; state.askedOn = today || null; }
   }
   function setAsked(state, value, today) {
@@ -174,10 +177,17 @@
       return days >= 0 && days <= D.AID_WARNING_DAYS ? { days, round: r } : null;
     };
 
-    return { state, auto, today, isDone, isAuto, doneCount, isLocked, lockReason, openSteps, orderedOpenSteps,
+    // Steps finished in the last 7 days (ticked by hand or detected), for a little encouragement.
+    const weekCount = () => C_REQUIRED_IDS.filter(id => {
+      const when = state.doneOn[id] || (auto[id] && auto[id].at ? auto[id].at.slice(0, 10) : null);
+      return isDone(id) && isISODate(when) && daysBetween(when, today) >= 0 && daysBetween(when, today) < 7;
+    }).length;
+
+    return { state, auto, today, isDone, isAuto, doneCount, weekCount, isLocked, lockReason, openSteps, orderedOpenSteps,
       minutesLeft, round, roundChoiceExpired, nextStep, followUp, aidAlert, total: REQUIRED.length };
   }
 
+  const C_REQUIRED_IDS = REQUIRED.map(s => s.id);
   const neededMinutes = step => step.type === "timed" ? step.max + D.FOCUS_BUFFER : step.mid;
   const choiceLabel = min => (D.TIME_CHOICES.find(c => c.minutes === min) || {}).label || min + " min";
 
@@ -341,6 +351,27 @@
     return lines.join("\n");
   }
 
+  // Plain-text progress summary to share with a counselor, mentor or parent. Steps only, no answers.
+  function progressSummary(m) {
+    const r = m.round(), next = m.nextStep();
+    const done = REQUIRED.filter(s => m.isDone(s.id)).map(s => s.short);
+    const left = m.openSteps().map(s => s.short);
+    const nextText = next.kind === "done" ? "Submitted!" : next.kind === "counselor" ? "Email my counselor"
+      : next.kind === "step" ? next.step.name : "Getting ready for the next step";
+    return [
+      "My Minerva application progress (" + longDateYear(m.today) + ")",
+      "",
+      m.doneCount() + " of " + m.total + " steps done" + (r ? ". " + r.round + " deadline: " + longDateYear(r.admissions) + " (" + daysBetween(m.today, r.admissions) + " days left)." : "."),
+      "Next: " + nextText,
+      "",
+      "Done: " + (done.length ? done.join(", ") : "nothing yet"),
+      "Still to do: " + (left.length ? left.join(", ") : "nothing"),
+      "Counselor asked: " + (m.state.asked ? "yes" : "not yet"),
+      "",
+      "(From Application Buddy, an unofficial helper. Official info: " + D.SOURCES.apply + ")",
+    ].join("\n");
+  }
+
   function counselorEmail(r) {
     return [
       "Subject: Transcript request for my Minerva University application", "",
@@ -386,6 +417,6 @@
     todayISO, addDays, daysBetween, weekday, isISODate, longDate, longDateYear, shortDate, dayLabel,
     freshState, normalizeState, normalizeAuto, setStepDone, setAsked,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
-    formatMinutes, rangeText, itemTime, counselorEmail, followUpEmail, exportBackup, importBackup, badgeText,
+    formatMinutes, rangeText, itemTime, progressSummary, counselorEmail, followUpEmail, exportBackup, importBackup, badgeText,
   };
 })(typeof window !== "undefined" ? window : globalThis);

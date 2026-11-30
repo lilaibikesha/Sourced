@@ -16,7 +16,7 @@ All of this lives in `chrome.storage.local` on your computer:
 
 | What | Example | Why |
 |---|---|---|
-| Steps you ticked | `{ "part1": true }` | To show your progress |
+| Steps you ticked, and the day you ticked them | `{ "part1": true }`, `{ "part1": "2026-11-29" }` | To show your progress and "steps done this week" |
 | Whether you asked your counselor, and the date | `true`, `2026-11-29` | To remind you to follow up after 7 days |
 | Your choices | time available, round, plan days, minutes per day, reminder time | To build your next step and plan |
 | How many accomplishments you saved | `4` | For the Part 3 meter. A number only, never the titles |

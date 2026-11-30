@@ -82,6 +82,7 @@
      ===================================================================== */
   function renderProgressTab() {
     const m = M();
+    $("welcomeCard").hidden = state.welcomed || m.doneCount() > 0;
     renderProgress(m); renderTimeLeft(m); renderAid(m); renderCounselor(m); renderNext(m);
     renderMeter(m); renderChips(); renderDeadline(m); renderTodayLine(m);
   }
@@ -105,6 +106,9 @@
     const bar = $("progressBar");
     bar.setAttribute("aria-valuemax", total); bar.setAttribute("aria-valuenow", n);
     bar.setAttribute("aria-valuetext", n + " of " + total + " steps done");
+    const w = m.weekCount();
+    $("momentum").hidden = !w || n === total;
+    $("momentum").textContent = w === 1 ? "1 step done this week. Keep going!" : w + " steps done this week. Nice momentum!";
   }
 
   let shownMinutes = null, timeAnim = null;
@@ -464,6 +468,12 @@
     $("accPlus").addEventListener("click", () => { state.accomplishments = Math.min(6, state.accomplishments + 1); update(); });
 
     $("roundSelect").addEventListener("change", e => { state.round = e.target.value; update(); });
+
+    $("welcomeBtn").addEventListener("click", () => { state.welcomed = true; update(); });
+    $("shareBtn").addEventListener("click", async () => {
+      const ok = await copyText(C.progressSummary(M()));
+      $("toolsMsg").textContent = ok ? "Copied. Paste it in a message to your counselor, mentor or family." : "Couldn't copy. Try again.";
+    });
 
     // Backup / restore / reset
     $("exportBtn").addEventListener("click", () => {

@@ -28,7 +28,7 @@ What's new since the Nov 18 meeting (details in `application-buddy-extension/CHA
 - **My plan tab**: spreads the remaining steps over the days and minutes the applicant picks, max 2 timed challenges a day, with an .ics calendar export and opt-in study-day reminders.
 - **More precise content**: every fact and date rechecked on minerva.edu (apply, admissions, FAQ) and the WSCUC directory on Nov 29. The trust tab now has 19 sourced answers, including accommodations (disabilityservices@minerva.edu before timed challenges) and the 24-hour confirmation email.
 - **Accomplishments count** is detected on test pages (a number only, never titles). It is still localhost-only, as agreed.
-- **Ready to share**: landing page at `/application-buddy/`, privacy policy (`PRIVACY.md`), Chrome Web Store listing draft (`docs/application-buddy/STORE-LISTING.md`), packaged zip, and CI with 68 automated checks.
+- **Ready to share**: landing page at `/application-buddy/`, privacy policy (`PRIVACY.md`), Chrome Web Store listing draft (`docs/application-buddy/STORE-LISTING.md`), packaged zip, and CI with 72 automated checks.
 
 New questions for Ben:
 4. Is it OK to publish (Unlisted first) under the name "Minerva Application Buddy", or should it be renamed?

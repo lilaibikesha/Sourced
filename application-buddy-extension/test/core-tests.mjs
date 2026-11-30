@@ -184,6 +184,27 @@ test("submitted: never remind", () => {
   const m = C.model(doneAll(fresh()), {}, "2027-01-04"); eq(C.reminderMessage(m, C.buildPlan(m, { minutes: 60, days: everyday })), null);
 });
 
+console.log("Momentum and sharing");
+test("ticking a step records the day; un-ticking removes it", () => {
+  const s = fresh(); C.setStepDone(s, {}, "math", true, "2026-11-29"); eq(s.doneOn, { math: "2026-11-29" });
+  C.setStepDone(s, {}, "math", false, "2026-11-30"); eq(s.doneOn, {});
+});
+test("doneOn survives a reload only for steps that are still done", () => {
+  eq(C.normalizeState({ done: { math: true }, doneOn: { math: "2026-11-29", writing: "2026-11-29" } }).doneOn, { math: "2026-11-29" });
+});
+test("'this week' counts the last 7 days, hand-ticked or detected", () => {
+  const s = fresh(); s.done = { part1: true, math: true, writing: true };
+  s.doneOn = { part1: "2026-11-20", math: "2026-11-27" };
+  const m = C.model(s, { understanding: { at: "2026-11-29T10:00:00.000Z", signal: "x" } }, "2026-11-29");
+  eq(m.weekCount(), 2, "math + detected understanding (part1 is 9 days old, writing has no date)");
+});
+test("progress summary lists steps only, never anything typed", () => {
+  const s = fresh(); s.done.part1 = true; s.asked = true;
+  const t = C.progressSummary(C.model(s, {}, "2026-11-29"));
+  ok(t.includes("1 of 16 steps done. Regular Decision I deadline: January 5, 2027 (37 days left)."), t);
+  ok(t.includes("Next: Understanding challenge")); ok(t.includes("Counselor asked: yes"));
+});
+
 console.log("Calendar, text, backup");
 test(".ics has one event per study day plus 2 deadlines, CRLF line endings, folded lines", () => {
   const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: everyday });

@@ -353,3 +353,8 @@ body > .panel { height: 100vh; }
 .plan-day ul li label.locked { color: #9a958f; cursor: not-allowed; }
 .no-source { border-left: 4px solid var(--stone); background: var(--bone); border-color: var(--bone); }
 .no-source p + p { margin-top: 6px !important; }
+
+/* First-run welcome + weekly momentum */
+.welcome { border-top: 4px solid var(--goldenrod); background: var(--goldenrod-soft); border-color: var(--goldenrod-soft); }
+.welcome .btn { margin-top: 10px; }
+.momentum { margin-top: 6px !important; font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: var(--lime-text); }

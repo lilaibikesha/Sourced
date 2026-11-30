@@ -28,6 +28,14 @@
       <!-- ============ TAB 1: PROGRESS ============ -->
       <section class="tab-panel" id="tabProgress" role="tabpanel" aria-labelledby="tabBtnProgress">
 
+        <!-- First-run welcome (dismissed once) -->
+        <div class="card welcome" id="welcomeCard" hidden>
+          <p class="card-title">Hi, I'm Buddy.</p>
+          <p>I show your next step on the Minerva application, plan the rest around your week, and answer "can I trust this?" with official sources.</p>
+          <p class="card-small">Tick steps as you go. Everything stays in this browser.</p>
+          <button class="btn btn-small" id="welcomeBtn" type="button">Got it</button>
+        </div>
+
         <div class="block">
           <div class="progress-head">
             <span id="progressText">0 of 16 steps done</span>
@@ -36,6 +44,7 @@
           <div class="bar" id="progressBar" role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0">
             <div class="bar-fill" id="progressFill"></div>
           </div>
+          <p class="momentum" id="momentum" hidden></p>
         </div>
 
         <div class="block">
@@ -122,6 +131,7 @@
           <p class="check-note">Tap ⓘ for what each step needs. Steps marked "detected on page" were ticked from what the application page showed. Nothing leaves this browser.</p>
           <div class="checklist-items" id="checklistItems"></div>
           <div class="tools-row">
+            <button class="link-btn" id="shareBtn" type="button">Copy progress summary</button>
             <button class="link-btn" id="exportBtn" type="button">Download backup</button>
             <button class="link-btn" id="importBtn" type="button">Restore backup</button>
             <input type="file" id="importFile" accept="application/json,.json" hidden>

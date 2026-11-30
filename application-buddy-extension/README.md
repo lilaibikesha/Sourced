@@ -22,6 +22,8 @@ Independent student project. Not affiliated with Minerva University.
 - **Round picker** (Regular Decision I or II; closed rounds are greyed out) with a live countdown, aid deadline and decision date.
 - **Financial aid reminder** in the last 21 days before the aid deadline, if you haven't decided yet.
 - **Checklist** with an ⓘ per step, plus backup to a file, restore, and a two-click reset.
+- **Copy progress summary**: a plain-text list of done and remaining steps (no answers) to paste into a message to a counselor, mentor or family. A first-run welcome card and a "steps done this week" line keep it friendly.
+- **Undo** after every "Mark done", and steps can be ticked right in the plan.
 
 **My plan tab**
 - Pick minutes per day and which weekdays you can work. Buddy spreads the remaining steps over your study days in a valid order, never puts more than 2 timed challenges on one day, and splits Accomplishments into sittings.
@@ -68,7 +70,7 @@ Progress from v0.2 carries over: v0.3 uses the same storage key and adds new fie
 From the repo root:
 
 ```bash
-node application-buddy-extension/test/core-tests.mjs        # 46 checks: steps, locks, plan, reminders, calendar, backup
+node application-buddy-extension/test/core-tests.mjs        # 50 checks: steps, locks, plan, reminders, calendar, backup
 node application-buddy-extension/test/background-tests.mjs  # 8 checks: badge, alarms, notifications (fake chrome object)
 ```
 

@@ -15,6 +15,7 @@
 - **Can I trust this?** now has 19 searchable answers (including cost, aid for international students, the no-aid-after-decision rule and FAFSA), each with its official source, independent sources marked, and a "checked on" date. A Report-a-mistake link was added.
 - **Toolbar badge** with progress, and the Alt+Shift+B shortcut.
 - **Backup and restore** to a file, and a two-click reset.
+- **Welcome card** on first run, a **"steps done this week"** line, and **Copy progress summary** (steps only) to share with a counselor, mentor or family.
 - **Tick steps off right in the plan** (locked steps stay disabled), and **Undo** after any "Mark done".
 - When there is no sourced answer, search says so plainly instead of guessing, with a link to suggest the question.
 - Narrow side panels get a shorter third tab label so the tabs stay on one line.
@@ -27,7 +28,7 @@
 
 **Under the hood**
 - Logic moved out of the UI into `buddy-core.js` (rules) and `buddy-data.js` (content), so the same code runs in the panel, the service worker and Node tests.
-- 46 core tests, 8 service-worker tests, 14 detector cases. GitHub Actions runs them on every change and packages the zip.
+- 50 core tests, 8 service-worker tests, 14 detector cases. GitHub Actions runs them on every change and packages the zip.
 - Saved progress from v0.2 carries over.
 - `PRIVACY.md` and a Chrome Web Store listing draft (`docs/application-buddy/STORE-LISTING.md`).
 - `package.sh --store` builds a Web Store zip with no content script (no site access).
