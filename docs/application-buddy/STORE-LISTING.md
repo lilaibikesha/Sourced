@@ -4,7 +4,7 @@ Everything needed to publish Application Buddy, ready to paste into the Chrome W
 
 ## Package
 
-Run `bash application-buddy-extension/package.sh` (or download the zip from the latest GitHub Actions run). Upload `application-buddy-0.3.0.zip`.
+Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.3.0-store.zip`**. The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
 
 ## Store listing tab
 
@@ -63,7 +63,7 @@ Run `bash application-buddy-extension/package.sh` (or download the zip from the 
 | `sidePanel` | The whole interface is a side panel shown next to the application. |
 | `alarms` | Schedules the optional daily study reminder at the time the user picks. Off by default. |
 | `notifications` | Shows that optional study reminder. |
-| Host permission (content script on `http://localhost/*`, `http://127.0.0.1/*`) | Runs the progress detector only on local test pages. Remove this content script from the store build if reviewers object; nothing else depends on it. |
+| (no host permissions) | The store build has no content script. The localhost-only detector exists only in the developer zip. |
 
 **Remote code:** No, I am not using remote code.
 
@@ -74,6 +74,6 @@ Run `bash application-buddy-extension/package.sh` (or download the zip from the 
 ## Before publishing
 
 1. **Ask Minerva (Ben).** The name uses "Minerva" and the extension guides people through Minerva's process. Get written OK for the name and listing, or rename to something like "Application Buddy for Minerva applicants".
-2. **Decide on the content script.** For a public build, the localhost detector is harmless but reviewers may ask why it's there. Option: ship a store build without `content_scripts`.
+2. **Use the `-store` zip.** It leaves out the localhost detector, which keeps the review simple. If Minerva later approves detection on its site, add that origin to a store build and update PRIVACY.md first.
 3. **Recheck facts** in `buddy-data.js` on the day you submit, and bump `CHECKED_ON`.
 4. **Visibility:** start as **Unlisted** so only people with the link (the cohort, Minerva staff) can install it, then switch to Public after feedback.

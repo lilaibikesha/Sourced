@@ -29,6 +29,7 @@
 - 46 core tests, 8 service-worker tests, 14 detector cases. GitHub Actions runs them on every change and packages the zip.
 - Saved progress from v0.2 carries over.
 - `PRIVACY.md` and a Chrome Web Store listing draft (`docs/application-buddy/STORE-LISTING.md`).
+- `package.sh --store` builds a Web Store zip with no content script (no site access).
 
 ## 0.2.0 (Nov 17-18, 2026)
 

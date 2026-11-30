@@ -60,7 +60,7 @@ Progress from v0.2 carries over: v0.3 uses the same storage key and adds new fie
 | `background.js` | Service worker: opens the panel, badge, reminder alarm and notification. |
 | `detector.js`, `content.js` | Auto-detection prototype (local test pages only). |
 | `storage-shim.js` | Lets `panel.html` run as a normal web page for tests and the public demo. Does nothing inside the extension. |
-| `package.sh` | Builds `application-buddy-<version>.zip` with only the files Chrome needs. |
+| `package.sh` | Builds `application-buddy-<version>.zip` (developer build). `--store` builds `application-buddy-<version>-store.zip` for the Chrome Web Store, without the localhost detector. |
 | `test/` | Tests, the fake portal and the demo page. |
 
 ## Tests

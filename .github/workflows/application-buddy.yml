@@ -47,8 +47,10 @@ jobs:
             files.forEach(f => { if (!fs.existsSync("application-buddy-extension/" + f)) throw new Error("missing " + f); });
             console.log(m.name, m.version, "OK");'
 
-      - name: Package
-        run: bash application-buddy-extension/package.sh
+      - name: Package (developer zip + Chrome Web Store zip)
+        run: |
+          bash application-buddy-extension/package.sh
+          bash application-buddy-extension/package.sh --store
 
       - uses: actions/upload-artifact@v4
         with:
