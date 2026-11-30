@@ -26,7 +26,7 @@ v0.2 was built on the branch `buddy-real-flow-autodetect` and merged into `main`
 
 What's new since the Nov 18 meeting (details in `application-buddy-extension/CHANGELOG.md`):
 - **My plan tab**: spreads the remaining steps over the days and minutes the applicant picks, max 2 timed challenges a day, with an .ics calendar export and opt-in study-day reminders.
-- **More precise content**: every fact and date rechecked on minerva.edu (apply, admissions, FAQ) and the WSCUC directory on Nov 29. The trust tab now has 15 sourced answers, including accommodations (disabilityservices@minerva.edu before timed challenges) and the 24-hour confirmation email.
+- **More precise content**: every fact and date rechecked on minerva.edu (apply, admissions, FAQ) and the WSCUC directory on Nov 29. The trust tab now has 19 sourced answers, including accommodations (disabilityservices@minerva.edu before timed challenges) and the 24-hour confirmation email.
 - **Accomplishments count** is detected on test pages (a number only, never titles). It is still localhost-only, as agreed.
 - **Ready to share**: landing page at `/application-buddy/`, privacy policy (`PRIVACY.md`), Chrome Web Store listing draft (`docs/application-buddy/STORE-LISTING.md`), packaged zip, and CI with 68 automated checks.
 

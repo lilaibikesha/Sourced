@@ -30,7 +30,7 @@ Independent student project. Not affiliated with Minerva University.
 - **Remind me on study days** (opt-in): one notification at the time you pick, only on days with planned work and in the last 3 days before the deadline.
 
 **Can I trust this? tab**
-- 15 searchable answers (accreditation, fee, SAT/ACT, timing, deadlines, aid deadline time, confirmation email, accommodations, technical problems, Common App, binding, reapplying, counselors, free workshops). Every answer links to its source, and independent sources (like the accreditor's own directory) are marked. All were rechecked on Nov 29, 2026.
+- 19 searchable answers (accreditation, fee, SAT/ACT, timing, deadlines, cost, aid for international students, applying for aid late, FAFSA, aid deadline time, confirmation email, accommodations, technical problems, Common App, binding, reapplying, counselors, free workshops). Every answer links to its source, and independent sources (like the accreditor's own directory) are marked. All were rechecked on Nov 29, 2026.
 - Key dates table, contact links, and a "Report a mistake" link.
 
 **Toolbar**
@@ -43,7 +43,7 @@ Independent student project. Not affiliated with Minerva University.
 
 ## Install (developer mode)
 
-1. Download the zip from the latest [Application Buddy workflow run](https://github.com/lilaibikesha/Sourced/actions/workflows/application-buddy.yml) (Artifacts) and unzip it, or download the repo and use this folder.
+1. Download [application-buddy-0.3.0.zip](https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.3.0/application-buddy-0.3.0.zip) from the [latest release](https://github.com/lilaibikesha/Sourced/releases) and unzip it (or use this folder from a copy of the repo).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder (or this `application-buddy-extension` folder, not the repo root, which has its own unrelated `manifest.json`).
 4. Click the toolbar icon (pin it from the puzzle-piece menu) or press Alt+Shift+B.

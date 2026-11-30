@@ -351,3 +351,5 @@ body > .panel { height: 100vh; }
 .plan-name { padding-left: 24px; }
 .plan-day ul li span.plan-name { font-family: var(--serif); font-size: 14px; color: var(--text); white-space: normal; }
 .plan-day ul li label.locked { color: #9a958f; cursor: not-allowed; }
+.no-source { border-left: 4px solid var(--stone); background: var(--bone); border-color: var(--bone); }
+.no-source p + p { margin-top: 6px !important; }

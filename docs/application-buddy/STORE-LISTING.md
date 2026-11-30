@@ -32,7 +32,7 @@ Run `bash application-buddy-extension/package.sh --store` (or download it from t
 > • See the day you'll finish, add the plan to Google, Apple or Outlook calendar, and get optional study-day reminders
 >
 > CAN I TRUST THIS?
-> • Straight answers to common questions (Is Minerva accredited? Is there a fee? Do I need the SAT?) with a link to the official source for each one
+> • Straight answers to common questions (Is Minerva accredited? Is there a fee? What does it cost? Do I need the SAT?) with a link to the official source for each one
 > • Key dates for each round, including the financial aid deadline
 >
 > PRIVATE BY DESIGN

@@ -12,10 +12,11 @@
 - **Counselor follow-up** after 7 days, with a copyable follow-up email.
 - **Accomplishments meter** with the real Part 3 labels. On test pages the count is detected (a number only), and 3 or more saved ticks the step.
 - **Financial aid reminder** in the last 21 days before the aid deadline.
-- **Can I trust this?** now has 15 searchable answers, each with its official source, independent sources marked, and a "checked on" date. A Report-a-mistake link was added.
+- **Can I trust this?** now has 19 searchable answers (including cost, aid for international students, the no-aid-after-decision rule and FAFSA), each with its official source, independent sources marked, and a "checked on" date. A Report-a-mistake link was added.
 - **Toolbar badge** with progress, and the Alt+Shift+B shortcut.
 - **Backup and restore** to a file, and a two-click reset.
 - **Tick steps off right in the plan** (locked steps stay disabled), and **Undo** after any "Mark done".
+- When there is no sourced answer, search says so plainly instead of guessing, with a link to suggest the question.
 - Narrow side panels get a shorter third tab label so the tabs stay on one line.
 
 **More precise**

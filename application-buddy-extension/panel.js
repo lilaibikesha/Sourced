@@ -392,19 +392,21 @@
       f.sources.map(s => '<li><a class="text-link" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>" +
         (s.independent ? ' <span class="badge">Independent source</span>' : "") + "</li>").join("") +
       '</ul><p class="checked">Checked ' + esc(C.shortDate(D.CHECKED_ON)) + " on the official page</p></article>").join("") ||
-      '<p class="muted">No match. Try another word, or <a href="mailto:admissions@minerva.edu">email admissions</a>.</p>';
+      '<div class="card no-source"><p><strong>No sourced answer for that yet.</strong> Buddy only answers when an official page backs it up, so it won\'t guess.</p>' +
+      '<p class="card-small">Try another word, ask <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a>, or <a href="' + D.SOURCES.issues + encodeURIComponent(q) + '" target="_blank" rel="noopener">suggest this question</a>.</p></div>';
     $("factCount").textContent = q ? list.length + " of " + D.FACTS.length + " answers" : D.FACTS.length + " answers, each with its source";
   }
 
   function renderDatesTable() {
     const t = today();
+    const md = iso => C.shortDate(iso).replace(/, \d{4}$/, "");     // "Jan 5" (the year is in the card title)
     const rows = D.DEADLINES.map(r => {
       const closed = C.daysBetween(t, r.admissions) < 0;
       return "<tr" + (closed ? ' class="closed"' : "") + "><td>" + esc(r.short) + (r.note ? "<small>" + esc(r.note) + "</small>" : "") + "</td><td>" +
-        esc(C.shortDate(r.admissions)) + "</td><td>" + esc(C.shortDate(r.aid)) + "</td><td>" + esc(C.shortDate(r.decisions)) + "</td></tr>";
+        esc(md(r.admissions)) + "</td><td>" + esc(md(r.aid)) + "</td><td>" + esc(md(r.decisions)) + "</td></tr>";
     }).join("");
     $("datesTable").innerHTML = "<thead><tr><th scope='col'>Round</th><th scope='col'>Apply by</th><th scope='col'>Aid by</th><th scope='col'>Decision by</th></tr></thead><tbody>" + rows + "</tbody>";
-    $("datesNote").innerHTML = 'Aid is due by midnight US Pacific Time. Enrollment deadline: ' + esc(C.longDateYear(D.ENROLLMENT_DEADLINE)) +
+    $("datesNote").innerHTML = 'Early Action dates were in 2026, the rest are in 2027. Aid is due by midnight US Pacific Time. Enrollment deadline: ' + esc(C.longDateYear(D.ENROLLMENT_DEADLINE)) +
       '. <a class="text-link" href="' + D.SOURCES.apply + '" target="_blank" rel="noopener">Source: minerva.edu/apply</a>';
   }
 
