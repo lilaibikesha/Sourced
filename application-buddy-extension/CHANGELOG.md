@@ -1,5 +1,12 @@
 # Changelog: Minerva Application Buddy
 
+## 0.4.0 (Nov 29, 2026)
+
+- **Check a description before you paste it** (in the Accomplishments card): live 500-character counter (the real form's limit) and three rules of thumb from Minerva's own tips: says what you did, shows impact, no vague filler. The text is never saved and is gone when the panel closes.
+- **Dark mode** that follows your computer's setting.
+- **UI smoke test** (`test/panel-smoke-test.html`, 22 checks) clicks through the real panel like an applicant. CI now runs it and the detector cases in headless Chrome over http.
+- 57 core tests. 101 automated checks in total.
+
 ## 0.3.1 (Nov 29, 2026)
 
 - **4 more sourced answers** from Minerva's financial aid page: what a year costs ($59,600 estimate for 2027/28 and what's not included), aid for international students, no aid applications after the decision, and no FAFSA/Pell/federal loans. The fee answer now notes there are no CSS Profile fee waivers. 19 answers in total.

@@ -27,12 +27,18 @@ jobs:
       - name: Background worker tests (badge, reminders)
         run: node application-buddy-extension/test/background-tests.mjs
 
-      - name: Detector tests (headless Chrome)
+      - name: "Browser tests in headless Chrome: detector cases + panel UI smoke test"
         run: |
-          out=$(google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=3000 \
-                --dump-dom "file://$PWD/application-buddy-extension/test/detector-test.html")
-          echo "$out" | grep -o '<h2 id="summary">[^<]*' || true
-          echo "$out" | grep -q 'All [0-9]* cases pass'
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+          run() {
+            out=$(google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=15000 \
+                  --user-data-dir="$(mktemp -d)" --dump-dom "http://127.0.0.1:8765/application-buddy-extension/test/$1")
+            echo "$1: $(echo "$out" | grep -o '<h2 id="summary">[^<]*' | sed 's/<h2 id="summary">//')"
+            echo "$out" | grep -q "$2" || { echo "$out" | grep -o 'FAIL[^<]*' ; exit 1; }
+          }
+          run detector-test.html 'All [0-9]* cases pass'
+          run panel-smoke-test.html 'All [0-9]* UI checks pass'
 
       - name: Check manifest
         run: |

@@ -10,7 +10,7 @@ Independent student project. Not affiliated with Minerva University.
 - Try it without installing (fake application + real panel): https://lilaibikesha.github.io/Sourced/application-buddy-extension/test/run-fake-application.html
 - What changed: [CHANGELOG.md](CHANGELOG.md)
 
-## What it does (v0.3.1)
+## What it does (v0.4.0)
 
 **Progress tab**
 - Progress bar and "about X of work left" for the 16 required steps of the real Admission Center (Part 1, six challenges, Close Part 2, Accomplishments, Close Part 3, Academic Performance, Verify ID, Parent/Guardian, Disciplinary Record, Close This Section, Submit). Financial aid is optional and not counted.
@@ -19,6 +19,7 @@ Independent student project. Not affiliated with Minerva University.
 - **Accommodations reminder** before the first timed challenge (email disabilityservices@minerva.edu first, from Minerva's FAQ).
 - **Counselor**: copy a ready email, then a follow-up nudge with a second email after 7 days if Academic Performance isn't done.
 - **Accomplishments meter** with the same labels as the real Part 3 page (3 Minimum, 5 Excellent!, 6 Perfect!). On test pages the count is detected automatically.
+- **Check a description before you paste it**: a 500-character counter (the form's real limit) and three rules of thumb from Minerva's tips (says what you did, shows impact, no vague filler). Never saved.
 - **Round picker** (Regular Decision I or II; closed rounds are greyed out) with a live countdown, aid deadline and decision date.
 - **Financial aid reminder** in the last 21 days before the aid deadline, if you haven't decided yet.
 - **Checklist** with an ⓘ per step, plus backup to a file, restore, and a two-click reset.
@@ -35,6 +36,9 @@ Independent student project. Not affiliated with Minerva University.
 - 19 searchable answers (accreditation, fee, SAT/ACT, timing, deadlines, cost, aid for international students, applying for aid late, FAFSA, aid deadline time, confirmation email, accommodations, technical problems, Common App, binding, reapplying, counselors, free workshops). Every answer links to its source, and independent sources (like the accreditor's own directory) are marked. All were rechecked on Nov 29, 2026.
 - Key dates table, contact links, and a "Report a mistake" link.
 
+**Looks**
+- Minerva application style, with **dark mode** that follows your computer.
+
 **Toolbar**
 - The icon's badge shows progress ("5/16", then a check mark). Shortcut: **Alt+Shift+B** opens the panel (change it at `chrome://extensions/shortcuts`).
 
@@ -45,7 +49,7 @@ Independent student project. Not affiliated with Minerva University.
 
 ## Install (developer mode)
 
-1. Download [application-buddy-0.3.1.zip](https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.3.1/application-buddy-0.3.1.zip) from the [latest release](https://github.com/lilaibikesha/Sourced/releases) and unzip it (or use this folder from a copy of the repo).
+1. Download [application-buddy-0.4.0.zip](https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.4.0/application-buddy-0.4.0.zip) from the [latest release](https://github.com/lilaibikesha/Sourced/releases) and unzip it (or use this folder from a copy of the repo).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder (or this `application-buddy-extension` folder, not the repo root, which has its own unrelated `manifest.json`).
 4. Click the toolbar icon (pin it from the puzzle-piece menu) or press Alt+Shift+B.
@@ -70,11 +74,11 @@ Progress from v0.2 carries over: v0.3 uses the same storage key and adds new fie
 From the repo root:
 
 ```bash
-node application-buddy-extension/test/core-tests.mjs        # 50 checks: steps, locks, plan, reminders, calendar, backup
+node application-buddy-extension/test/core-tests.mjs        # 57 checks: steps, locks, plan, reminders, calendar, backup
 node application-buddy-extension/test/background-tests.mjs  # 8 checks: badge, alarms, notifications (fake chrome object)
 ```
 
-Detector checks run in a browser: serve the repo (`python3 -m http.server 8765`) and open `http://127.0.0.1:8765/application-buddy-extension/test/detector-test.html` (14 cases). The fake end-to-end run is `.../test/run-fake-application.html`. GitHub Actions runs all three suites on every change and attaches the packaged zip to the run.
+Browser checks: serve the repo (`python3 -m http.server 8765`) and open `http://127.0.0.1:8765/application-buddy-extension/test/detector-test.html` (14 detector cases) and `.../test/panel-smoke-test.html` (22 UI checks that click through the real panel). The fake end-to-end run is `.../test/run-fake-application.html`. GitHub Actions runs all four suites (101 checks) on every change and attaches both packaged zips to the run.
 
 ## Updating facts and dates
 

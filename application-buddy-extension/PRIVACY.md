@@ -1,6 +1,6 @@
 # Privacy policy: Minerva Application Buddy
 
-Last updated: November 29, 2026 (version 0.3.1)
+Last updated: November 29, 2026 (version 0.4.0)
 
 Application Buddy is an independent student project. It is not made by, affiliated with, or endorsed by Minerva University.
 
@@ -36,6 +36,10 @@ Buddy's page reader only runs on local test pages (`localhost` and `127.0.0.1`).
 | `notifications` | Showing that reminder |
 
 Buddy does not ask for access to your browsing history, tabs or any website (except local test pages for the detection prototype).
+
+## The description checker
+
+"Check a description before you paste it" reads only the text box inside the panel, to count characters and run its rules of thumb. That text is never stored, not even in your browser, and it disappears when the panel closes.
 
 ## Files you create
 

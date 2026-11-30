@@ -351,6 +351,27 @@
     return lines.join("\n");
   }
 
+  /* Accomplishment description check: plain rules of thumb, NOT Minerva's scoring.
+     The 500-character limit is the real form's limit (screen map). The other checks follow
+     the tips on Minerva's admissions page: "Be specific about your contributions and impact"
+     and "Use clear examples rather than general statements". The text is never stored. */
+  const ACTION_VERBS = /\b(i|we)\s+(?:\w+\s+)?(led|built|started|founded|created|designed|organi[sz]ed|ran|managed|coordinated|taught|tutored|coached|wrote|developed|launched|raised|planned|trained|directed|produced|researched|invented|programmed|coded|recruited|mentored|negotiated|volunteered|competed|won|published|performed|initiated|grew|helped|made|set up)\b/i;
+  const IMPACT = /(\d|\b(people|students|members|children|families|customers|users|volunteers|viewers|readers|participants|attendees|patients|residents)\b|\b(increased|reduced|raised|grew|reached|served|won|placed|awarded|improved|saved|doubled|tripled)\b|%|\$)/i;
+  const VAGUE = /\b(various|many things|lots of|a lot|stuff|things like|etc\.?|and so on|helped with|was involved in|responsible for|participated in)\b/gi;
+  function checkDescription(text) {
+    const t = String(text || "").trim();
+    const length = t.length;
+    const vague = [...new Set((t.match(VAGUE) || []).map(v => v.toLowerCase()))];
+    const checks = [
+      { id: "length", ok: length > 0 && length <= 500, hard: true,
+        label: length > 500 ? "Over the 500-character limit by " + (length - 500) : "Fits the 500-character limit" },
+      { id: "role", ok: ACTION_VERBS.test(t), label: "Says what you did (\"I led…\", \"I built…\")" },
+      { id: "impact", ok: IMPACT.test(t), label: "Shows impact (a number, who it helped, what changed)" },
+      { id: "specific", ok: vague.length === 0, label: vague.length ? "Vague words: " + vague.join(", ") : "No vague filler words" },
+    ];
+    return { length, left: 500 - length, checks, okCount: checks.filter(c => c.ok).length };
+  }
+
   // Plain-text progress summary to share with a counselor, mentor or parent. Steps only, no answers.
   function progressSummary(m) {
     const r = m.round(), next = m.nextStep();
@@ -417,6 +438,6 @@
     todayISO, addDays, daysBetween, weekday, isISODate, longDate, longDateYear, shortDate, dayLabel,
     freshState, normalizeState, normalizeAuto, setStepDone, setAsked,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
-    formatMinutes, rangeText, itemTime, progressSummary, counselorEmail, followUpEmail, exportBackup, importBackup, badgeText,
+    formatMinutes, rangeText, itemTime, progressSummary, checkDescription, counselorEmail, followUpEmail, exportBackup, importBackup, badgeText,
   };
 })(typeof window !== "undefined" ? window : globalThis);

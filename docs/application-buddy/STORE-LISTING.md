@@ -1,10 +1,10 @@
-# Chrome Web Store listing (draft for v0.3.1)
+# Chrome Web Store listing (draft for v0.4.0)
 
 Everything needed to publish Application Buddy, ready to paste into the Chrome Web Store developer dashboard. **Not submitted yet.** Publishing needs a developer account ($5 one-time fee) and, because the extension helps with Minerva's process, Minerva's OK first (see "Before publishing").
 
 ## Package
 
-Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.3.1-store.zip`**. The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
+Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.4.0-store.zip`**. The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
 
 ## Store listing tab
 
@@ -25,6 +25,7 @@ Run `bash application-buddy-extension/package.sh --store` (or download it from t
 > • The next step that fits the time you have right now, following the real order (for example, Verify ID before the Expression challenge)
 > • What to have ready before each step: laptop and webcam, a stand-alone calculator for Math, a photo ID for Verify ID
 > • A ready-to-send email for your school counselor, and a follow-up reminder a week later
+> • Check an accomplishment description against the 500-character limit before you paste it (never saved)
 >
 > A PLAN FOR YOUR WEEK
 > • Pick how many minutes a day and which days you can work

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>panel.html UI smoke test</title>
+<style> body { font: 14px system-ui, sans-serif; margin: 16px; } .pass { color: #15803d; } .fail { color: #b91c1c; font-weight: 700; }
+  iframe { width: 380px; height: 700px; border: 1px solid #ccc; float: right; } </style>
+</head>
+<body>
+<h1>panel.html UI smoke test</h1>
+<p>Clicks through the real panel (in the frame) like an applicant would. Serve the repo over http and open this page;
+CI runs it in headless Chrome. It erases this test origin's Buddy data first.</p>
+<iframe id="f" title="panel under test"></iframe>
+<div id="out"></div>
+<script>
+// Clear the shim's storage on this origin so every run starts fresh
+Object.keys(localStorage).filter(k => k.startsWith("buddyShim:")).forEach(k => localStorage.removeItem(k));
+
+const out = document.getElementById("out");
+const frame = document.getElementById("f");
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let failures = 0, total = 0;
+function check(name, cond, detail) {
+  total++; if (!cond) failures++;
+  out.insertAdjacentHTML("beforeend", `<p class="${cond ? "pass" : "fail"}">${cond ? "PASS" : "FAIL"} · ${name}${cond ? "" : "<br><small>" + String(detail) + "</small>"}</p>`);
+}
+
+frame.onload = async () => {
+  const w = frame.contentWindow, d = frame.contentDocument, $ = id => d.getElementById(id);
+  const text = id => $(id).textContent;
+  const click = el => { el.click(); return wait(120); };
+  try {
+    await wait(300);
+    check("starts at 0 of 16 with Part 1 next", /0 of 16/.test(text("progressText")) && /Part 1/.test(text("nextTitle")), text("nextTitle"));
+    check("first-run welcome card is shown", !$("welcomeCard").hidden);
+
+    await click($("nextBtn"));
+    check("Mark done ticks Part 1, then suggests the counselor email", /1 of 16/.test(text("progressText")) && /counselor/i.test(text("nextTitle")), text("nextTitle"));
+    check("an Undo toast appears", !$("toast").hidden && /Undo/.test(text("toast")), text("toast"));
+    await click($("toast").querySelector("button"));
+    check("Undo puts Part 1 back", /0 of 16/.test(text("progressText")), text("progressText"));
+    await click($("nextBtn"));
+    await click($("nextBtn"));
+    check("after the counselor, the first challenge comes with the accommodations note",
+      /Understanding/.test(text("nextTitle")) && /disabilityservices@minerva\.edu/.test(text("nextNote")), text("nextTitle") + " / " + text("nextNote"));
+    check("'what to have ready' lists at least 4 items", d.querySelectorAll("#nextPrepList li").length >= 4);
+    check("'steps done this week' shows", !$("momentum").hidden && /this week/.test(text("momentum")), text("momentum"));
+
+    // Round picker
+    const sel = $("roundSelect");
+    sel.value = "rd2"; sel.dispatchEvent(new Event("change", { bubbles: true })); await wait(120);
+    check("picking RD II updates the countdown", /Regular Decision II/.test(text("deadlineMain")), text("deadlineMain"));
+    sel.value = "rd1"; sel.dispatchEvent(new Event("change", { bubbles: true })); await wait(120);
+
+    // Plan tab
+    await click($("tabBtnPlan"));
+    check("plan tab shows study days", d.querySelectorAll("#planList > li").length > 0 && /finish/i.test(text("planSummary")), text("planSummary"));
+    await click(d.querySelector('#planMinutes .chip[data-minutes="15"]'));
+    const days15 = d.querySelectorAll("#planList > li").length;
+    await click(d.querySelector('#planMinutes .chip[data-minutes="120"]'));
+    check("more minutes per day = fewer study days", d.querySelectorAll("#planList > li").length < days15, days15);
+    check("locked steps can't be ticked in the plan", !!d.querySelector('#planList input[data-plan-step="submit"][disabled]'));
+    const box = d.querySelector('#planList input[data-plan-step]:not([disabled])');
+    box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); await wait(150);
+    check("ticking a plan item marks the step done", /2 of 16/.test(text("progressText")), text("progressText"));
+
+    // Trust tab
+    await click($("tabBtnTrust"));
+    check("all facts render with sources", d.querySelectorAll("#factList .fact").length === w.BuddyData.FACTS.length &&
+      [...d.querySelectorAll("#factList .fact")].every(f => f.querySelector(".sources a")));
+    const search = $("factSearch");
+    search.value = "fafsa"; search.dispatchEvent(new Event("input")); await wait(80);
+    check("search finds the FAFSA answer", d.querySelectorAll("#factList .fact").length === 1, text("factCount"));
+    search.value = "dorm roommates"; search.dispatchEvent(new Event("input")); await wait(80);
+    check("no match says there's no sourced answer (doesn't guess)", !!d.querySelector("#factList .no-source"));
+    check("dates table has 3 rounds", d.querySelectorAll("#datesTable tbody tr").length === 3);
+
+    // Description check
+    await click($("tabBtnProgress"));
+    $("descText").value = "I founded a robotics club and recruited 18 members."; $("descText").dispatchEvent(new Event("input")); await wait(80);
+    check("description check shows 4 results", d.querySelectorAll("#descResults li").length === 4);
+    check("description text is never saved", !JSON.stringify(localStorage).includes("robotics"));
+
+    // Accomplishments meter
+    await click($("accPlus"));
+    check("accomplishments meter counts up", /1 Achievement/.test(text("accLabel")) || /detected/.test(text("accDetected")), text("accLabel"));
+
+    // Reset needs two clicks
+    await click($("resetBtn"));
+    check("first reset click only asks to confirm", !/0 of 16/.test(text("progressText")) && /again/.test(text("resetBtn")), text("resetBtn"));
+    await click($("resetBtn"));
+    check("second click resets", /0 of 16/.test(text("progressText")), text("progressText"));
+  } catch (e) {
+    check("no errors while clicking through", false, e && e.stack || e);
+  }
+  out.insertAdjacentHTML("afterbegin", `<h2 id="summary">${failures ? failures + " of " + total + " UI checks failing" : "All " + total + " UI checks pass"}</h2>`);
+};
+frame.src = "../panel.html?smoke=" + Date.now();
+</script>
+</body>
+</html>

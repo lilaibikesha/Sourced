@@ -205,6 +205,24 @@ test("progress summary lists steps only, never anything typed", () => {
   ok(t.includes("Next: Understanding challenge")); ok(t.includes("Counselor asked: yes"));
 });
 
+console.log("Description check");
+const byId = (r, id) => r.checks.find(c => c.id === id).ok;
+test("a strong description passes all four checks", () => {
+  const r = C.checkDescription("I founded a coding club at my school and taught 25 students Python. Three of them won the regional hackathon.");
+  eq(r.okCount, 4, JSON.stringify(r.checks));
+});
+test("over 500 characters fails the hard limit and says by how much", () => {
+  const r = C.checkDescription("I led ".padEnd(520, "x")); eq(byId(r, "length"), false); ok(/by 20/.test(r.checks[0].label), r.checks[0].label);
+});
+test("no 'I did' sentence: role check fails", () => { eq(byId(C.checkDescription("The club grew to 40 members."), "role"), false); });
+test("no number or outcome: impact check fails", () => { eq(byId(C.checkDescription("I organized meetings for the club."), "impact"), false); });
+test("'at my school' is not impact by itself", () => { eq(byId(C.checkDescription("I organized events at my school with my team."), "impact"), false); });
+test("vague filler is named", () => {
+  const r = C.checkDescription("I was involved in various activities, helped with events, etc.");
+  eq(byId(r, "specific"), false); ok(/various/.test(r.checks[3].label) && /helped with/.test(r.checks[3].label), r.checks[3].label);
+});
+test("empty text fails length (nothing to save yet)", () => { eq(byId(C.checkDescription("   "), "length"), false); });
+
 console.log("Calendar, text, backup");
 test(".ics has one event per study day plus 2 deadlines, CRLF line endings, folded lines", () => {
   const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: everyday });

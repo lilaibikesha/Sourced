@@ -105,6 +105,15 @@
           </div>
           <p class="meter-label"><span id="accLabel">None yet</span> <em class="auto-tag" id="accDetected" hidden>· detected on page</em></p>
           <p class="card-small" id="accTip">Minerva needs at least 3 and recommends 6. Draft your strongest three first.</p>
+          <details class="desc-check" id="descCheck">
+            <summary>Check a description before you paste it</summary>
+            <label class="sr-only" for="descText">Accomplishment description</label>
+            <textarea id="descText" rows="5" placeholder="Paste or draft one description here…" autocomplete="off"></textarea>
+            <p class="desc-count" id="descCount">0 / 500 characters</p>
+            <ul class="desc-results" id="descResults" aria-live="polite"></ul>
+            <p class="card-small muted">Not saved anywhere: it's gone when you close the panel. Rules of thumb based on <a class="text-link" href="https://www.minerva.edu/undergraduate/admissions/" target="_blank" rel="noopener">Minerva's tips</a> ("be specific about your contributions and impact"), not Minerva's scoring.</p>
+            <button class="link-btn" id="descClear" type="button">Clear</button>
+          </details>
         </div>
 
         <div class="block" id="timeBlock">

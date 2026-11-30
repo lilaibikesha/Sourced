@@ -358,3 +358,49 @@ body > .panel { height: 100vh; }
 .welcome { border-top: 4px solid var(--goldenrod); background: var(--goldenrod-soft); border-color: var(--goldenrod-soft); }
 .welcome .btn { margin-top: 10px; }
 .momentum { margin-top: 6px !important; font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: var(--lime-text); }
+
+/* Accomplishment description check */
+.desc-check { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; font-family: var(--sans); }
+.desc-check summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--tangerine-text); }
+.desc-check textarea { width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--stone); border-radius: var(--radius); font: 14px/1.45 var(--serif); color: var(--text); resize: vertical; }
+.desc-check textarea:focus { outline: 3px solid var(--goldenrod-soft); border-color: var(--goldenrod); }
+.desc-count { margin: 4px 0 0 !important; font-size: 12px !important; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.desc-count.over { color: #b91c1c; font-weight: 700; }
+.desc-results { list-style: none; margin: 6px 0 8px; padding: 0; font-size: 13px; }
+.desc-results li { padding: 2px 0; }
+.desc-results li.ok { color: var(--lime-text); }
+.desc-results li.warn { color: var(--tangerine-text); }
+.desc-results li.bad { color: #b91c1c; font-weight: 700; }
+.desc-check .link-btn { margin: 6px 0 0; }
+
+/* ---------- Dark mode (follows the computer's setting) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #ece7e1; --muted: #b3ada6; --graphite: #a8a29b; --border: #34312d; --stone: #4a4642; --bone: #24221f; --bg: #161514;
+    --goldenrod-soft: #3a3016; --lime-soft: #232a0c; --lime-text: #c8e04a; --tangerine-text: #f5a04d;
+  }
+  body, .panel { background: var(--bg); color: var(--text); }
+  a { color: var(--text); }
+  a:hover { color: var(--goldenrod); }
+  .card, .plan-day, .search input, .round-pick select, .remind-time input, .desc-check textarea { background: #1e1c1a; color: var(--text); border-color: var(--border); }
+  .card-amber, .card-calm, .check-info, .no-source { background: var(--bone); border-color: var(--bone); color: var(--text); }
+  .card-amber .card-title, .card-q, .section-title, .q, .time-big, .deadline-main strong, .checklist summary, .card-title { color: #fff; }
+  .card-alert, .plan-summary.warn { background: #2d1f10; border-color: #5a3a17; }
+  .plan-summary.ok { background: var(--lime-soft); border-color: var(--lime-soft); }
+  .welcome, .today-line { background: var(--goldenrod-soft); border-color: #6b5520; color: var(--text); }
+  .today-line:hover { background: #4a3c19; }
+  .btn-secondary, .btn-amber, .chip, .round-btn, .inline-btn { background: transparent; color: var(--text); }
+  .btn-secondary:hover, .btn-amber:hover, .chip:hover, .round-btn:hover:not(:disabled) { background: var(--goldenrod-soft); }
+  .chip[aria-pressed="true"], .inline-btn { background: var(--goldenrod); color: #000; }
+  .btn:disabled, .btn:disabled:hover { background: #2a2826; border-color: #34312d; color: #6e6964; }
+  .next { background: #0b0b0b; box-shadow: 0 0 0 1px #2b2926; }
+  .tabs { border-bottom-color: var(--border); }
+  .tab:hover, .tab[aria-selected="true"] { color: #fff; }
+  .panel-bar { border-bottom: 1px solid #2b2926; }
+  .meter .seg { background: #34312d; }
+  .meter .seg.min::after { background: #fff; }
+  .check-row.locked .check, .plan-day ul li label.locked, .dates tr.closed td { color: #6e6964; }
+  .toast { background: #2a2826; }
+  .desc-count.over, .desc-results li.bad, .link-btn.danger.confirm { color: #f87171; border-bottom-color: #f87171; }
+  .badge { background: var(--lime-soft); }
+}

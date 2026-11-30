@@ -478,6 +478,17 @@
 
     $("roundSelect").addEventListener("change", e => { state.round = e.target.value; update(); });
 
+    // Description check: reads the textarea only, never saves it
+    const runCheck = () => {
+      const r = C.checkDescription($("descText").value);
+      $("descCount").textContent = r.length + " / 500 characters";
+      $("descCount").classList.toggle("over", r.left < 0);
+      $("descResults").innerHTML = r.length ? r.checks.map(c =>
+        '<li class="' + (c.ok ? "ok" : c.hard ? "bad" : "warn") + '">' + (c.ok ? "✓ " : c.hard ? "✗ " : "• ") + esc(c.label) + "</li>").join("") : "";
+    };
+    $("descText").addEventListener("input", runCheck);
+    $("descClear").addEventListener("click", () => { $("descText").value = ""; runCheck(); $("descText").focus(); });
+
     $("welcomeBtn").addEventListener("click", () => { state.welcomed = true; update(); });
     $("shareBtn").addEventListener("click", async () => {
       const ok = await copyText(C.progressSummary(M()));
