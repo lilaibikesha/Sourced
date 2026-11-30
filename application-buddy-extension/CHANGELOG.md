@@ -1,5 +1,16 @@
 # Changelog: Minerva Application Buddy
 
+## 0.3.1 (Nov 29, 2026)
+
+- **4 more sourced answers** from Minerva's financial aid page: what a year costs ($59,600 estimate for 2027/28 and what's not included), aid for international students, no aid applications after the decision, and no FAFSA/Pell/federal loans. The fee answer now notes there are no CSS Profile fee waivers. 19 answers in total.
+- When there is no sourced answer, search says so plainly instead of guessing, with a link to suggest the question.
+- **Welcome card** on first run, a **"steps done this week"** line, and **Copy progress summary** (steps only) to share with a counselor, mentor or family.
+- Financial aid prep and reminder mention the 12 months of bank statements, starting several weeks early, and newstudentaid@minerva.edu.
+- Compact key-dates table.
+- After you submit, the panel shows "Submitted for <round>" and the decision date instead of a countdown, and hides the time picker.
+- Chrome Web Store screenshots (1280×800) and promo tile in `docs/application-buddy/store/`.
+- 50 core tests (72 checks in total).
+
 ## 0.3.0 (Nov 29, 2026)
 
 **New**
@@ -12,12 +23,10 @@
 - **Counselor follow-up** after 7 days, with a copyable follow-up email.
 - **Accomplishments meter** with the real Part 3 labels. On test pages the count is detected (a number only), and 3 or more saved ticks the step.
 - **Financial aid reminder** in the last 21 days before the aid deadline.
-- **Can I trust this?** now has 19 searchable answers (including cost, aid for international students, the no-aid-after-decision rule and FAFSA), each with its official source, independent sources marked, and a "checked on" date. A Report-a-mistake link was added.
+- **Can I trust this?** now has 15 searchable answers, each with its official source, independent sources marked, and a "checked on" date. A Report-a-mistake link was added.
 - **Toolbar badge** with progress, and the Alt+Shift+B shortcut.
 - **Backup and restore** to a file, and a two-click reset.
-- **Welcome card** on first run, a **"steps done this week"** line, and **Copy progress summary** (steps only) to share with a counselor, mentor or family.
 - **Tick steps off right in the plan** (locked steps stay disabled), and **Undo** after any "Mark done".
-- When there is no sourced answer, search says so plainly instead of guessing, with a link to suggest the question.
 - Narrow side panels get a shorter third tab label so the tabs stay on one line.
 
 **More precise**
@@ -28,7 +37,7 @@
 
 **Under the hood**
 - Logic moved out of the UI into `buddy-core.js` (rules) and `buddy-data.js` (content), so the same code runs in the panel, the service worker and Node tests.
-- 50 core tests, 8 service-worker tests, 14 detector cases. GitHub Actions runs them on every change and packages the zip.
+- 46 core tests, 8 service-worker tests, 14 detector cases. GitHub Actions runs them on every change and packages the zip.
 - Saved progress from v0.2 carries over.
 - `PRIVACY.md` and a Chrome Web Store listing draft (`docs/application-buddy/STORE-LISTING.md`).
 - `package.sh --store` builds a Web Store zip with no content script (no site access).

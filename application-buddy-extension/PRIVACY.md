@@ -1,6 +1,6 @@
 # Privacy policy: Minerva Application Buddy
 
-Last updated: November 29, 2026 (version 0.3.0)
+Last updated: November 29, 2026 (version 0.3.1)
 
 Application Buddy is an independent student project. It is not made by, affiliated with, or endorsed by Minerva University.
 

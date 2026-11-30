@@ -10,7 +10,7 @@ Independent student project. Not affiliated with Minerva University.
 - Try it without installing (fake application + real panel): https://lilaibikesha.github.io/Sourced/application-buddy-extension/test/run-fake-application.html
 - What changed: [CHANGELOG.md](CHANGELOG.md)
 
-## What it does (v0.3)
+## What it does (v0.3.1)
 
 **Progress tab**
 - Progress bar and "about X of work left" for the 16 required steps of the real Admission Center (Part 1, six challenges, Close Part 2, Accomplishments, Close Part 3, Academic Performance, Verify ID, Parent/Guardian, Disciplinary Record, Close This Section, Submit). Financial aid is optional and not counted.
@@ -45,7 +45,7 @@ Independent student project. Not affiliated with Minerva University.
 
 ## Install (developer mode)
 
-1. Download [application-buddy-0.3.0.zip](https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.3.0/application-buddy-0.3.0.zip) from the [latest release](https://github.com/lilaibikesha/Sourced/releases) and unzip it (or use this folder from a copy of the repo).
+1. Download [application-buddy-0.3.1.zip](https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.3.1/application-buddy-0.3.1.zip) from the [latest release](https://github.com/lilaibikesha/Sourced/releases) and unzip it (or use this folder from a copy of the repo).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder (or this `application-buddy-extension` folder, not the repo root, which has its own unrelated `manifest.json`).
 4. Click the toolbar icon (pin it from the puzzle-piece menu) or press Alt+Shift+B.

@@ -259,6 +259,15 @@
       $("deadlineSub").textContent = "Check minerva.edu/apply for next year's dates.";
       return;
     }
+    $("timeBlock").hidden = m.isDone("submit");
+    sel.closest("label").hidden = m.isDone("submit");
+    $("workshopLink").hidden = m.isDone("submit");
+    if (m.isDone("submit")) {
+      $("deadlineMain").innerHTML = "Submitted for <strong>" + esc(r.round) + "</strong>.";
+      $("deadlineSub").textContent = "Decision by " + C.longDate(r.decisions) + "." +
+        (m.isDone("financialAid") ? "" : " Applying for aid? It's due " + C.longDate(r.aid) + " (midnight Pacific).");
+      return;
+    }
     const d = C.daysBetween(m.today, r.admissions);
     const left = d === 0 ? "due today" : d + (d === 1 ? " day" : " days") + " left";
     $("deadlineMain").innerHTML = esc(r.round) + ": <strong>" + left + "</strong> (" + esc(C.longDate(r.admissions)) + ")";

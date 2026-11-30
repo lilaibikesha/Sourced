@@ -8,7 +8,7 @@ Independent student project from the Minerva Admissions AI Research team on [Hum
 
 | What | Where | Status |
 |---|---|---|
-| **Application Buddy**: Chrome side panel with your next step, a day-by-day plan, reminders and sourced answers | [`application-buddy-extension/`](application-buddy-extension/) · [landing page](https://lilaibikesha.github.io/Sourced/application-buddy/) · [live demo](https://lilaibikesha.github.io/Sourced/application-buddy-extension/test/run-fake-application.html) | v0.3.0 |
+| **Application Buddy**: Chrome side panel with your next step, a day-by-day plan, reminders and sourced answers | [`application-buddy-extension/`](application-buddy-extension/) · [landing page](https://lilaibikesha.github.io/Sourced/application-buddy/) · [live demo](https://lilaibikesha.github.io/Sourced/application-buddy-extension/test/run-fake-application.html) | v0.3.1 |
 | **Application Planner**: pick your school type, get a step plan, a busy-days calendar and a guide | [`planner.html`](planner.html), [`data.json`](data.json) | live |
 | **Check the facts**: answers about Minerva with status labels and official sources | [`verify.html`](verify.html), [`verify.json`](verify.json), [`VERIFY_NOTES.md`](VERIFY_NOTES.md) | live |
 

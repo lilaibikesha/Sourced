@@ -1,10 +1,10 @@
-# Chrome Web Store listing (draft for v0.3.0)
+# Chrome Web Store listing (draft for v0.3.1)
 
 Everything needed to publish Application Buddy, ready to paste into the Chrome Web Store developer dashboard. **Not submitted yet.** Publishing needs a developer account ($5 one-time fee) and, because the extension helps with Minerva's process, Minerva's OK first (see "Before publishing").
 
 ## Package
 
-Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.3.0-store.zip`**. The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
+Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.3.1-store.zip`**. The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
 
 ## Store listing tab
 
@@ -41,14 +41,13 @@ Run `bash application-buddy-extension/package.sh --store` (or download it from t
 >
 > Application Buddy is an independent student project. It is not affiliated with or endorsed by Minerva University. Always confirm requirements on minerva.edu.
 
-**Screenshots** (1280×800 or 640×400): take them from `test/run-fake-application.html` with a TEST applicant:
-1. Progress tab next to the fake Admission Center (next step + "What to have ready" open)
-2. My plan tab with a finish date and the day list
-3. Can I trust this? tab with the accreditation answer and its sources
-4. Checklist open with an ⓘ panel
-5. The submitted state with the celebration check
+**Screenshots** (ready, 1280×800, in [`store/`](store/)): taken from `test/run-fake-application.html` with a TEST applicant, so no real application or person appears.
+1. `screenshot-1-next-step.png`: Progress tab next to the fake Admission Center (next step, accommodations note, what to have ready)
+2. `screenshot-2-my-plan.png`: My plan tab with the finish date and day list
+3. `screenshot-3-can-i-trust-this.png`: sourced answers with the independent WSCUC source
+4. `screenshot-4-checklist.png`: checklist with lock reasons
 
-**Small promo tile** (440×280): black background, goldenrod check-mark logo, "Application Buddy" in serif.
+**Small promo tile** (ready, 440×280): [`store/promo-tile-440x280.png`](store/promo-tile-440x280.png).
 
 ## Privacy practices tab
 

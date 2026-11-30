@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Minerva Application Buddy",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Unofficial helper for the Minerva application: next step, day-by-day plan and sourced facts. Your progress stays on your device.",
   "minimum_chrome_version": "116",
   "permissions": [
