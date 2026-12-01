@@ -26,6 +26,27 @@
   .web-side p { margin: 6px 0; }
   .web-side ol { margin: 8px 0 0; padding-left: 20px; }
   .web-side .btn { margin-top: 8px; }
+  .web-side .web-checklist { margin: 0 0 16px; border-top: 4px solid var(--goldenrod); }
+  .web-side .web-checklist > summary { pointer-events: none; list-style: none; font: 400 21px var(--serif); }
+  .web-side .web-checklist > summary::-webkit-details-marker { display: none; }
+  .web-side .web-checklist > summary::after { display: none; }
+  .web-side { max-height: calc(100vh - 32px); overflow-y: auto; }
+  .web-links { font-size: 14px; margin-top: 8px !important; }
+  .box-help h2 { font-size: 18px !important; }
+  .box-help ol { font-size: 14px; }
+  .view-banner { max-width: 1100px; margin: 18px auto 0; padding: 12px 16px; background: var(--lime-soft); border-left: 4px solid var(--lime);
+    border-radius: 4px; font: 15px/1.5 var(--sans); width: calc(100% - 32px); }
+  body.viewing .tools-row, body.viewing .tools-msg, body.viewing .box-help { display: none; }
+  .print-btn { margin-top: 10px; }
+  @media print {
+    .web-disclaimer, .web-top, .web-foot, .box-help, #buddyMount, .view-banner, .tools-row, .info-btn, .check-note { display: none !important; }
+    body.web { background: #fff; }
+    .web-main { display: block; padding: 0; }
+    .web-side { position: static; max-height: none; overflow: visible; }
+    .web-side .web-checklist { border: 0; box-shadow: none; }
+    .print-head { display: block !important; font: 14px var(--sans); margin: 0 0 8px; }
+  }
+  .print-head { display: none; }
   .loading { padding: 40px; text-align: center; font-family: var(--sans); color: var(--muted); }
   .web-note { font: 13px var(--sans); color: var(--muted); }
   .web-foot { text-align: center; font: 13px/1.6 var(--sans); color: var(--muted); padding: 18px 16px 26px; }
@@ -33,7 +54,8 @@
   body.embed .web-disclaimer, body.embed .web-top, body.embed .web-side, body.embed .web-foot { display: none; }
   body.embed .web-main { display: block; padding: 0; max-width: none; }
   body.embed .web-main #buddyMount .panel { border: 0; box-shadow: none; border-radius: 0; }
-  @media (max-width: 860px) { .web-main { grid-template-columns: 1fr; } .web-side { position: static; } .web-top nav a:not(.get) { display: none; } }
+  @media (max-width: 520px) { .web-top .long { display: none; } .web-top .brand { font-size: 17px; } .web-disclaimer { font-size: 12px; } }
+  @media (max-width: 860px) { .web-main { grid-template-columns: 1fr; } .web-side { position: static; max-height: none; overflow: visible; } .web-top nav a:not(.get) { display: none; } }
   @media (prefers-color-scheme: dark) { body.web { background: #0f0e0d; } .web-disclaimer { background: #24221f; } }
 </style>
 </head>
@@ -42,35 +64,38 @@
 <div class="web-disclaimer"><strong>Unofficial student-made tool.</strong> Not affiliated with Minerva University. Official requirements are always at <a href="https://www.minerva.edu/apply/" target="_blank" rel="noopener">minerva.edu/apply</a>.</div>
 <header class="web-top"><div class="in">
   <a class="brand" href="../"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#f0b91e"/><path d="M5.8 10.4l2.7 2.7 5.7-6" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Application Buddy</a>
-  <nav aria-label="Site"><a href="../">About</a><a href="../#privacy">Privacy</a><a class="get" href="../#install">Get the Chrome extension</a></nav>
+  <nav aria-label="Site"><a href="../">About</a><a href="../#privacy">Privacy</a><a class="get" href="../#install">Get the <span class="long">Chrome </span>extension</a></nav>
 </div></header>
 
 <main class="web-main">
   <div id="buddyMount"><p class="loading">Loading your buddy…</p></div>
-  <aside class="web-side" aria-label="How to use this page">
-    <div class="box">
-      <h2>How to use it</h2>
+  <aside class="web-side" aria-label="Your checklist and help">
+    <div id="checklistSlot"></div>
+    <div class="box box-help">
+      <h2>How it works</h2>
       <ol>
         <li>Open the <a href="https://www.minerva.edu/apply/" target="_blank" rel="noopener">real application</a> in another tab.</li>
-        <li>When you finish a step there, tick it here.</li>
-        <li>Pick how much time you have. Buddy shows what fits.</li>
+        <li>Finish a step there, then tick it here.</li>
+        <li>Buddy shows what's next and plans the rest.</li>
       </ol>
-      <p class="web-note">Your ticks are saved in this browser only. No account, nothing sent anywhere.</p>
-    </div>
-    <div class="box">
-      <h2>Want it next to the application?</h2>
-      <p>The Chrome extension shows the same Buddy in a side panel beside the application, with study-day reminders.</p>
-      <a class="btn" href="../#install">Get the extension</a>
-    </div>
-    <div class="box">
-      <h2>Just looking?</h2>
-      <p>Try Buddy on a <a href="../../application-buddy-extension/test/run-fake-application.html">practice application</a> that is already filled in.</p>
+      <p class="web-note">Saved in this browser only. No account, nothing sent anywhere.</p>
+      <p class="web-links"><a href="../#install">Get the Chrome extension</a> · <a href="../../application-buddy-extension/test/run-fake-application.html">Practice run</a></p>
+      <button class="btn btn-secondary btn-small print-btn" type="button" onclick="printChecklist()">Print my checklist</button>
     </div>
   </aside>
 </main>
 <footer class="web-foot">Minerva Application Buddy · part of <a href="../../">Sourced</a> · <a href="https://github.com/lilaibikesha/Sourced/issues/new?title=Application%20Buddy%3A%20">Report a mistake</a></footer>
 
 <script>
+function printChecklist() {
+  // A paper copy for family or a counselor: progress line + the checklist with ticks.
+  const slot = document.getElementById("checklistSlot");
+  let head = slot.querySelector(".print-head");
+  if (!head) { head = document.createElement("p"); head.className = "print-head"; slot.prepend(head); }
+  const prog = document.getElementById("progressText"), dl = document.getElementById("deadlineMain");
+  head.textContent = "Minerva application checklist · " + (prog ? prog.textContent : "") + (dl ? " · " + dl.textContent : "") + " · printed " + new Date().toLocaleDateString();
+  window.print();
+}
 /* The website and the Chrome extension share one panel: this page loads
    application-buddy-extension/panel.html, mounts its markup here, then runs the
    same scripts. storage-shim.js saves progress in this site's localStorage. */
@@ -88,9 +113,36 @@
       rc.querySelectorAll("label").forEach(l => l.hidden = true);
       rc.insertAdjacentHTML("beforeend", '<p class="web-note" style="margin:0">Study-day reminders come with the <a href="../#install">Chrome extension</a>. Here, use <strong>Add to my calendar</strong> instead.</p>');
     }
-    for (const src of ["storage-shim.js", "buddy-data.js", "buddy-core.js", "panel.js"]) {
-      await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = base + src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+    // Wide screens: the checklist lives in the right column, always open.
+    if (!document.body.classList.contains("embed")) {
+      const cl = mount.querySelector("#checklist");
+      if (cl) {
+        cl.open = true; cl.classList.add("web-checklist");
+        cl.querySelector("summary").textContent = "Your checklist";
+        document.getElementById("checklistSlot").appendChild(cl);
+      }
     }
+    const load = src => new Promise((ok, fail) => { const s = document.createElement("script"); s.src = base + src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+    const viewCode = (location.hash.match(/^#view=([A-Za-z0-9_-]+)/) || [])[1];
+    if (viewCode) {
+      // View-only: someone shared their progress. Show it from memory; never touch this browser's own saved progress.
+      await load("buddy-data.js"); await load("buddy-core.js");
+      const shared = window.BuddyCore.readShareCode(viewCode);
+      if (shared) {
+        const mem = { "minervaBuddy.v2": shared.state };
+        window.chrome = { storage: { local: {
+          async get(keys) { const out = {}; [].concat(keys || Object.keys(mem)).forEach(k => { if (k in mem) out[k] = mem[k]; }); return out; },
+          async set(items) { Object.assign(mem, items); }, async clear() {} }, onChanged: { addListener() {} } } };
+        document.body.classList.add("viewing");
+        const when = shared.date ? new Date(shared.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "the day it was shared";
+        document.querySelector(".web-main").insertAdjacentHTML("beforebegin",
+          '<div class="view-banner" role="status"><strong>You\'re looking at someone\'s shared progress</strong> (as of ' + when + '). ' +
+          'It\'s view-only: nothing you click here is saved. <a href="./">Start your own plan</a></div>');
+        await load("panel.js");
+        return;
+      }
+    }
+    for (const src of ["storage-shim.js", "buddy-data.js", "buddy-core.js", "panel.js"]) await load(src);
   } catch (e) {
     mount.innerHTML = '<p class="loading">Buddy could not load. Please refresh the page.</p>';
     console.error(e);

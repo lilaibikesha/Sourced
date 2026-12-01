@@ -1,5 +1,26 @@
 # Changelog: Minerva Application Buddy
 
+## 0.5.0 (Dec 1, 2026): clearer, more accurate, shareable
+
+**Clearer**
+- The deadline and your round now sit right under your progress, not at the bottom.
+- The next-step card says "Your next step" with the step name and a time badge, instead of "Next: Part 1: Basic Information (10–15 min)".
+- The counselor reminder moved below the next step, so the most important thing comes first.
+- "Can I trust this?" has topics (Is it legit?, Applying, Cost & aid, Deadlines) and answers open when you tap the question, instead of 19 long cards in a row.
+- Website: your full checklist is always visible in the right-hand column.
+
+**New**
+- **Copy view-only link**: share exactly which steps are done with a parent, counselor or mentor (or Parent Hub). The progress travels inside the link; nothing is stored on a server, and opening it never changes the viewer's own progress.
+- **Print my checklist** on the website, for family who prefer paper.
+- 2 new sourced answers: minimum age (over 16) and whether you can apply on a phone (challenges need a laptop or desktop). 21 in total.
+
+**More accurate** (all facts rechecked on Dec 1, 2026; all 8 source pages load)
+- Accomplishments: "at least 3, up to 6". Minerva's own tips suggest 3 or 4 strong ones, so Buddy no longer says "6 recommended".
+- Parent/Guardian: removed "Minerva contacts them only if you are admitted" (not what Minerva says). Now: required if you're under 18; if 18+ you may leave it out, but they may miss important information.
+- Timed challenges must be finished in one sitting (from Minerva's FAQ), now in "What to have ready" and the "how long" answer.
+- Binding answer mentions the $500 enrollment deposit. Counselor answer covers Parchment/Scoir transcripts.
+- Workshop answer lists the workshops on Minerva's events page before the Jan 5 deadline.
+
 ## 0.4.1 (Dec 1, 2026): fireworks
 
 - **Fireworks when you finish something.** A small show for each step you tick or mark done (or that Buddy detects), a bigger one for closing a part, and the full show when you submit. They're drawn on a see-through layer that never blocks clicks, and they're off if your computer is set to reduce motion. Restoring a backup doesn't set them off.

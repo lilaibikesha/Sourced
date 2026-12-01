@@ -373,6 +373,30 @@
   }
 
   // Plain-text progress summary to share with a counselor, mentor or parent. Steps only, no answers.
+  /* View-only share links: the progress is packed into the link itself (after "#view="),
+     so nothing is stored on a server. Only step ids, the round and the date go in. */
+  function shareCode(state, today) {
+    const d = STEP_IDS().filter(id => state.done[id]);
+    const json = JSON.stringify({ v: 1, d, a: !!state.asked, r: state.round || null, t: today || null });
+    const b64 = typeof btoa === "function" ? btoa(json) : Buffer.from(json, "utf8").toString("base64");
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function readShareCode(code) {
+    try {
+      const b64 = String(code).replace(/-/g, "+").replace(/_/g, "/");
+      const json = typeof atob === "function" ? atob(b64) : Buffer.from(b64, "base64").toString("utf8");
+      const o = JSON.parse(json);
+      if (!o || o.v !== 1 || !Array.isArray(o.d)) return null;
+      const state = freshState();
+      o.d.forEach(id => { if (STEP_IDS().includes(id)) state.done[id] = true; });
+      state.asked = o.a === true || !!state.done.academic;
+      if (D.DEADLINES.some(r => r.id === o.r)) state.round = o.r;
+      state.welcomed = true;
+      return { state, date: isISODate(o.t) ? o.t : null };
+    } catch (e) { return null; }
+  }
+  function STEP_IDS() { return D.STEPS.map(s => s.id); }
+
   function progressSummary(m) {
     const r = m.round(), next = m.nextStep();
     const done = REQUIRED.filter(s => m.isDone(s.id)).map(s => s.short);
@@ -438,6 +462,6 @@
     todayISO, addDays, daysBetween, weekday, isISODate, longDate, longDateYear, shortDate, dayLabel,
     freshState, normalizeState, normalizeAuto, setStepDone, setAsked,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
-    formatMinutes, rangeText, itemTime, progressSummary, checkDescription, counselorEmail, followUpEmail, exportBackup, importBackup, badgeText,
+    formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, counselorEmail, followUpEmail, exportBackup, importBackup, badgeText,
   };
 })(typeof window !== "undefined" ? window : globalThis);

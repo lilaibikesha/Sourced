@@ -43,6 +43,12 @@ test("every fact has at least one https source", () => {
   D.FACTS.forEach(f => { ok(f.sources.length > 0, f.id); f.sources.forEach(s => ok(/^https:\/\//.test(s.url), f.id + " " + s.url)); });
 });
 
+test("every fact sits in exactly one topic, and every topic id is a real fact", () => {
+  const all = D.FACT_TOPICS.flatMap(t => t.ids);
+  eq(all.length, new Set(all).size, "a fact is in two topics");
+  eq([...all].sort().join(","), D.FACTS.map(f => f.id).sort().join(","), "topics and facts differ");
+});
+
 console.log("State");
 test("garbage in storage becomes a clean fresh state", () => {
   eq(C.normalizeState("nope"), fresh()); eq(C.normalizeState({ done: { hack: true, part1: "yes" } }).done, {});
@@ -247,6 +253,14 @@ test("backup round-trips and rejects other files", () => {
   const back = C.importBackup(C.exportBackup(s, { math: { at: "t", signal: "x" } }));
   eq(back.state.done, { part1: true }); eq(back.state.accomplishments, 4); eq(Object.keys(back.auto), ["math"]);
   let threw = false; try { C.importBackup("{\"a\":1}"); } catch (e) { threw = true; } ok(threw);
+});
+test("view-only share code round-trips steps, round and date, and rejects junk", () => {
+  const s = fresh(); C.setStepDone(s, {}, "part1", true, TODAY); C.setStepDone(s, {}, "math", true, TODAY); s.round = "rd2"; s.asked = true;
+  const code = C.shareCode(s, TODAY);
+  ok(/^[A-Za-z0-9_-]+$/.test(code), "url-safe");
+  const back = C.readShareCode(code);
+  eq(Object.keys(back.state.done).sort().join(","), "math,part1"); eq(back.state.round, "rd2"); eq(back.state.asked, true); eq(back.date, TODAY);
+  eq(C.readShareCode("not-a-code"), null); eq(C.readShareCode(""), null);
 });
 test("badge text", () => {
   eq(C.badgeText(C.model(fresh(), {}, TODAY)), ""); const s = fresh(); s.done.part1 = true;

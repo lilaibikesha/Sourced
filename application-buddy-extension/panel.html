@@ -51,6 +51,17 @@
           <p class="time-big" id="timeLeft">About 3 h of work left</p>
           <p class="time-range" id="timeRange"></p>
         </div>
+        <div class="block deadline">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8h15M6.5 2.5v3M13.5 2.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <div>
+            <p class="deadline-main" id="deadlineMain"></p>
+            <p class="deadline-sub" id="deadlineSub"></p>
+            <label class="round-pick">I'm applying in
+              <select id="roundSelect"></select>
+            </label>
+          </div>
+        </div>
+
 
         <!-- Financial aid reminder (only near the aid deadline, only if aid isn't decided) -->
         <div class="card card-alert" id="aidCard" hidden role="status">
@@ -62,6 +73,22 @@
           </div>
         </div>
 
+        <!-- Next step (most important element) -->
+        <div class="next" id="nextCard" tabindex="-1" aria-live="polite">
+          <svg class="check-anim" id="celebrateArt" viewBox="0 0 52 52" aria-hidden="true" hidden><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37.5 19"/></svg>
+          <p class="next-eyebrow" id="nextEyebrow">Your next step</p>
+          <h2 class="next-title"><span id="nextTitle">…</span> <span class="next-time" id="nextTime"></span></h2>
+          <p class="next-why" id="nextWhy"></p>
+          <p class="next-hint" id="nextNote" hidden></p>
+          <details class="prep" id="nextPrep" hidden>
+            <summary>What to have ready</summary>
+            <ul id="nextPrepList"></ul>
+          </details>
+          <button class="btn btn-light" id="nextBtn" type="button">Mark done</button>
+          <a class="next-open" id="nextOpen" href="https://www.minerva.edu/application/1/" target="_blank" rel="noopener">Open Minerva's application</a>
+        </div>
+
+        <button class="today-line" id="todayLine" type="button" hidden></button>
         <!-- Waiting on others -->
         <div class="card card-amber" id="counselorCard">
           <p class="card-title">Ask your counselor today.</p>
@@ -79,21 +106,6 @@
           <span id="counselorNoteText">Counselor asked. Follow up if nothing arrives.</span>
         </div>
 
-        <!-- Next step (most important element) -->
-        <div class="next" id="nextCard" tabindex="-1" aria-live="polite">
-          <svg class="check-anim" id="celebrateArt" viewBox="0 0 52 52" aria-hidden="true" hidden><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37.5 19"/></svg>
-          <h2 class="next-title" id="nextTitle">Next: …</h2>
-          <p class="next-why" id="nextWhy"></p>
-          <p class="next-hint" id="nextNote" hidden></p>
-          <details class="prep" id="nextPrep" hidden>
-            <summary>What to have ready</summary>
-            <ul id="nextPrepList"></ul>
-          </details>
-          <button class="btn btn-light" id="nextBtn" type="button">Mark done</button>
-          <a class="next-open" id="nextOpen" href="https://www.minerva.edu/application/1/" target="_blank" rel="noopener">Open Minerva's application</a>
-        </div>
-
-        <button class="today-line" id="todayLine" type="button" hidden></button>
 
         <!-- Accomplishments meter (same labels as the real Part 3 page) -->
         <div class="card meter-card" id="meterCard" hidden>
@@ -104,7 +116,7 @@
             <button class="round-btn" id="accPlus" type="button" aria-label="One more accomplishment">+</button>
           </div>
           <p class="meter-label"><span id="accLabel">None yet</span> <em class="auto-tag" id="accDetected" hidden>· detected on page</em></p>
-          <p class="card-small" id="accTip">Minerva needs at least 3 and recommends 6. Draft your strongest three first.</p>
+          <p class="card-small" id="accTip">Minerva needs at least 3 (up to 6). Its tips suggest 3 or 4 strong ones. Draft your strongest three first.</p>
           <details class="desc-check" id="descCheck">
             <summary>Check a description before you paste it</summary>
             <label class="sr-only" for="descText">Accomplishment description</label>
@@ -122,24 +134,14 @@
           <p class="assume" id="timeAssume">No choice yet, so I'm planning for 1 hour.</p>
         </div>
 
-        <div class="block deadline">
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8h15M6.5 2.5v3M13.5 2.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <div>
-            <p class="deadline-main" id="deadlineMain"></p>
-            <p class="deadline-sub" id="deadlineSub"></p>
-            <label class="round-pick">I'm applying in
-              <select id="roundSelect"></select>
-            </label>
-          </div>
-        </div>
-
         <a class="small-link" id="workshopLink" href="https://www.minerva.edu/events/" target="_blank" rel="noopener">Join a free application workshop. Minerva says attendees are 6× more likely to finish.</a>
 
         <details class="card checklist" id="checklist">
           <summary>Update my checklist</summary>
-          <p class="check-note">Tap ⓘ for what each step needs. Steps marked "detected on page" were ticked from what the application page showed. Nothing leaves this browser.</p>
+          <p class="check-note">Tick a step when it's done on Minerva's site. Tap ⓘ to see what it needs. Nothing leaves this browser.</p>
           <div class="checklist-items" id="checklistItems"></div>
           <div class="tools-row">
+            <button class="link-btn" id="shareLinkBtn" type="button">Copy view-only link</button>
             <button class="link-btn" id="shareBtn" type="button">Copy progress summary</button>
             <button class="link-btn" id="exportBtn" type="button">Download backup</button>
             <button class="link-btn" id="importBtn" type="button">Restore backup</button>
@@ -190,6 +192,7 @@
             <span class="sr-only">Search questions</span>
             <input type="search" id="factSearch" placeholder="Search: fee, SAT, deadline, binding…" autocomplete="off">
           </label>
+          <div class="chips topic-chips" id="factTopics" role="group" aria-label="Topics"></div>
           <p class="muted small" id="factCount"></p>
         </div>
 

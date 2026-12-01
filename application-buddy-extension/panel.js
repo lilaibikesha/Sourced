@@ -221,6 +221,7 @@
     let key, prep = [];
     card.classList.remove("celebrate");
     $("celebrateArt").setAttribute("hidden", "");
+    $("nextEyebrow").textContent = "Your next step"; $("nextTime").textContent = "";
     note.hidden = true; btn.hidden = false; $("nextOpen").hidden = false;
 
     if (next.kind === "done") {
@@ -228,6 +229,7 @@
       const r = m.round();
       card.classList.add("celebrate");
       $("celebrateArt").removeAttribute("hidden");
+      $("nextEyebrow").textContent = "All done";
       title.textContent = "Application submitted!";
       why.textContent = "Minerva emails a confirmation within 24 hours. Not there? Check spam, then email admissions@minerva.edu from the address you applied with.";
       if (!m.isDone("financialAid") && r) {
@@ -237,14 +239,16 @@
       btn.hidden = true; $("nextOpen").hidden = true;
     } else if (next.kind === "counselor") {
       key = "counselor";
-      title.textContent = "Next: Email your counselor (5 min)";
-      why.textContent = next.why + " Use \"Copy email to counselor\" above.";
+      title.textContent = "Email your counselor";
+      $("nextTime").textContent = "5 min";
+      why.textContent = next.why + " Use \"Copy email to counselor\" below.";
       btn.textContent = "I emailed my counselor";
       btn.setAttribute("aria-label", "Mark counselor email done");
       $("nextOpen").hidden = true;
     } else if (next.kind === "step") {
       key = "step-" + next.step.id;
-      title.textContent = "Next: " + next.step.name + " (" + (next.step.max >= 60 ? C.formatMinutes(next.step.min) + "–" + C.formatMinutes(next.step.max) : C.rangeText(next.step)) + ")";
+      title.textContent = next.step.name;
+      $("nextTime").textContent = next.step.max >= 60 ? C.formatMinutes(next.step.min) + "–" + C.formatMinutes(next.step.max) : C.rangeText(next.step);
       why.textContent = next.why + " " + next.step.desc;
       if (next.note) { note.textContent = next.note; note.hidden = false; }
       prep = (next.step.type === "timed" ? D.PREP.timed : []).concat(D.PREP[next.step.id] || D.PREP[next.step.type === "verify" ? "verify" : ""] || []);
@@ -252,6 +256,7 @@
       btn.setAttribute("aria-label", "Mark " + next.step.name + " done");
     } else {
       key = "none";
+      $("nextEyebrow").textContent = "With the time you have";
       title.textContent = "Not enough time for a full step.";
       why.textContent = m.isDone("accomplishments")
         ? "Use it to review what you've already finished."
@@ -297,8 +302,8 @@
     $("accMeter").setAttribute("aria-valuetext", D.ACCOMPLISHMENT_LABELS[n]);
     $("accLabel").textContent = D.ACCOMPLISHMENT_LABELS[n];
     $("accMinus").disabled = n === 0; $("accPlus").disabled = n === 6;
-    $("accTip").textContent = n < 3 ? "Minerva needs at least 3 and recommends 6. Draft your strongest three first."
-      : n < 6 ? (m.isDone("accomplishments") ? "Enough to close Part 3. Minerva recommends 6 if you have them." : "You have the minimum. Tick Accomplishments when you're happy, or add more (6 recommended).")
+    $("accTip").textContent = n < 3 ? "Minerva needs at least 3 (up to 6). Its tips suggest 3 or 4 strong ones. Draft your strongest three first."
+      : n < 6 ? (m.isDone("accomplishments") ? "Enough to close Part 3. Add more only if they are strong (up to 6)." : "You have the minimum. Minerva's tips suggest 3 or 4 strong ones; you can add up to 6.")
       : "Perfect. Read them over once more, then close Part 3.";
   }
 
@@ -455,21 +460,27 @@
   /* =====================================================================
      5. TRUST TAB
      ===================================================================== */
+  let factTopic = "all";
   function renderFacts(query) {
     const q = (query || "").trim().toLowerCase();
     const words = q.split(/\s+/).filter(Boolean);
+    const topic = D.FACT_TOPICS.find(t => t.id === factTopic);
     const list = D.FACTS.filter(f => {
+      if (!q && topic && !topic.ids.includes(f.id)) return false;     // a search looks through every topic
       const hay = (f.q + " " + f.a + " " + f.tags).toLowerCase();
       return words.every(w => hay.includes(w));
     });
+    const open = q ? list.length <= 3 : false;                         // a narrow search opens its answers
     $("factList").innerHTML = list.map(f =>
-      '<article class="card fact"><h3 class="card-q">' + esc(f.q) + "</h3><p>" + esc(f.a) + '</p><ul class="sources">' +
+      '<details class="card fact"' + (open ? " open" : "") + '><summary class="card-q">' + esc(f.q) + "</summary><p>" + esc(f.a) + '</p><ul class="sources">' +
       f.sources.map(s => '<li><a class="text-link" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>" +
         (s.independent ? ' <span class="badge">Independent source</span>' : "") + "</li>").join("") +
-      '</ul><p class="checked">Checked ' + esc(C.shortDate(D.CHECKED_ON)) + " on the official page</p></article>").join("") ||
+      '</ul><p class="checked">Checked ' + esc(C.shortDate(D.CHECKED_ON)) + " on the official page</p></details>").join("") ||
       '<div class="card no-source"><p><strong>No sourced answer for that yet.</strong> Buddy only answers when an official page backs it up, so it won\'t guess.</p>' +
       '<p class="card-small">Try another word, ask <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a>, or <a href="' + D.SOURCES.issues + encodeURIComponent(q) + '" target="_blank" rel="noopener">suggest this question</a>.</p></div>';
-    $("factCount").textContent = q ? list.length + " of " + D.FACTS.length + " answers" : D.FACTS.length + " answers, each with its source";
+    $("factCount").textContent = q ? list.length + " of " + D.FACTS.length + " answers"
+      : (topic ? list.length + " answers about " + topic.label.toLowerCase().replace("?", "") : D.FACTS.length + " answers, each with its official source") + ". Tap a question to see the answer.";
+    $("factTopics").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(!q && c.dataset.topic === factTopic)));
   }
 
   function renderDatesTable() {
@@ -552,6 +563,11 @@
     $("descClear").addEventListener("click", () => { $("descText").value = ""; runCheck(); $("descText").focus(); });
 
     $("welcomeBtn").addEventListener("click", () => { state.welcomed = true; update(); });
+    $("shareLinkBtn").addEventListener("click", async () => {
+      const url = D.SOURCES.webApp + "#view=" + C.shareCode(state, today());
+      const ok = await copyText(url);
+      $("toolsMsg").textContent = ok ? "Link copied. Anyone with it sees which steps are done (nothing else), as of today." : "Couldn't copy. Try again.";
+    });
     $("shareBtn").addEventListener("click", async () => {
       const ok = await copyText(C.progressSummary(M()));
       $("toolsMsg").textContent = ok ? "Copied. Paste it in a message to your counselor, mentor or family." : "Couldn't copy. Try again.";
@@ -626,6 +642,12 @@
 
     // Trust tab
     $("factSearch").addEventListener("input", e => renderFacts(e.target.value));
+    $("factTopics").innerHTML = [{ id: "all", label: "All" }].concat(D.FACT_TOPICS).map(t =>
+      '<button class="chip" type="button" aria-pressed="false" data-topic="' + t.id + '">' + esc(t.label) + "</button>").join("");
+    $("factTopics").addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      factTopic = c.dataset.topic; $("factSearch").value = ""; renderFacts("");
+    });
     $("reportLink").href = D.SOURCES.issues;
     renderFacts("");
     renderDatesTable();

@@ -13,7 +13,7 @@
 (function (root) {
   "use strict";
 
-  const CHECKED_ON = "2026-11-29";   // date the facts below were last rechecked
+  const CHECKED_ON = "2026-12-01";   // date the facts below were last rechecked
 
   const SOURCES = {
     application: "https://www.minerva.edu/application/1/",
@@ -24,6 +24,7 @@
     accreditation: "https://www.minerva.edu/accreditation/",
     wscuc: "https://www.wscuc.org/institutions/minerva-university/",
     events: "https://www.minerva.edu/events/",
+    webApp: "https://lilaibikesha.github.io/Sourced/application-buddy/app/",
     issues: "https://github.com/lilaibikesha/Sourced/issues/new?title=Application%20Buddy%3A%20",
   };
 
@@ -34,7 +35,7 @@
   const PREP = {
     timed: [
       "A laptop or desktop with a stable internet connection (not a phone).",
-      "A quiet room where nobody will interrupt you.",
+      "A quiet room where nobody will interrupt you. Once you start a timed challenge you must finish it in one sitting.",
       "Webcam and microphone working. The setup step asks you to share your screen and turn on your webcam.",
       "Do the practice round first if the challenge offers one. The graded round is the one that counts.",
     ],
@@ -88,9 +89,9 @@
       needs: CHALLENGES,
       desc: "Click \"Close Part 2\" in the Admission Center once all six challenges say Challenge Complete." },
 
-    { id: "accomplishments", group: "Part 3", name: "Accomplishments (3 minimum, 6 recommended)", short: "Accomplishments", type: "writing",
+    { id: "accomplishments", group: "Part 3", name: "Accomplishments (at least 3, up to 6)", short: "Accomplishments", type: "writing",
       min: 120, max: 180, mid: 120, approx: true,
-      desc: "Set aside 2–3 hours. List up to six possible achievements, draft your strongest three first, then refine them and add up to three more. Make your role, actions, and impact clear. Minerva grades all entries and uses your three highest scores." },
+      desc: "Set aside 2–3 hours. You need at least 3 and can add up to 6; Minerva's tips suggest 3 or 4 strong ones. List up to six possible achievements, draft your strongest three first, then refine them and add more if they are strong. Make your role, actions, and impact clear. Minerva grades all entries and uses your three highest scores." },
     { id: "closePart3", group: "Part 3", name: "Close Part 3", short: "Close Part 3", type: "action", min: 1, max: 1, mid: 1,
       needs: ["accomplishments"],
       desc: "You can edit accomplishments until you close Part 3." },
@@ -105,7 +106,7 @@
       desc: "Webcam photo of your face and of a government photo ID. Needed before the Expression challenge." },
     { id: "parentGuardian", group: "Official Documents", name: "Parent/Guardian contact information", short: "Parent/Guardian", type: "form",
       min: 2, max: 3, mid: 2,
-      desc: "Contact details only. Minerva contacts them only if you are admitted." },
+      desc: "Contact details for a parent or guardian. Required if you are under 18. If you are 18 or older you can leave them out, but Minerva notes they may then miss important information about your application." },
     { id: "disciplinary", group: "Official Documents", name: "Disciplinary Record", short: "Disciplinary Record", type: "form", min: 2, max: 5, mid: 3,
       desc: "One yes/no question plus the certification checkbox." },
     { id: "closeDocs", group: "Official Documents", name: "Close Official Documents section", short: "Close Documents", type: "action",
@@ -152,9 +153,9 @@
                 { label: "Minerva FAQ: how long the application takes", url: SOURCES.faqs }],
       tags: "study prepare practice challenges time how long" },
     { id: "time", q: "How long does the whole application take?",
-      a: "Part One takes about 5–10 minutes (FAQ) or 10–15 minutes (admissions page). The challenges take about 2 hours. Accomplishments are listed at about 60 minutes, though Buddy plans 2–3 hours so you can draft and refine. You can save and come back any time.",
+      a: "Part One takes about 5–10 minutes (FAQ) or 10–15 minutes (admissions page). The challenges take about 2 hours. Accomplishments are listed at about 60 minutes, though Buddy plans 2–3 hours so you can draft and refine. You can save and come back any time, but once you start a timed challenge you must finish it in one sitting.",
       sources: [{ label: "Minerva FAQ", url: SOURCES.faqs }, { label: "Admissions page", url: SOURCES.admissions }],
-      tags: "time long hours minutes save return" },
+      tags: "time long hours minutes save return sitting pause break" },
     { id: "deadlines", q: "When are the deadlines?",
       a: "Early Action: Nov 1 (aid Nov 8, decision by Dec 18). Regular Decision I: Jan 5 (aid Jan 12, decision by Feb 26). Regular Decision II: Mar 2 (aid Mar 9, decision by Apr 12). If admitted, the enrollment deadline is May 1.",
       sources: [{ label: "Apply page: Know Your Timeline", url: SOURCES.apply }, { label: "Minerva FAQ: enrollment deadline", url: SOURCES.faqs }],
@@ -196,21 +197,29 @@
       sources: [{ label: "Minerva FAQ: Common Application", url: SOURCES.faqs }, { label: "Admissions page", url: SOURCES.admissions }],
       tags: "common app commonapp" },
     { id: "binding", q: "What does \"binding\" mean?",
-      a: "Binding is only offered in Early Action. If admitted, you must enroll and withdraw other applications within 10 days. Binding applicants must also finish the financial aid application within 5 days of submitting. Regular Decision is never binding.",
+      a: "Binding is only offered in Early Action. If admitted, you must enroll (paying the $500 enrollment deposit) and withdraw other applications within 10 days. Binding applicants must also finish the financial aid application within 5 days of submitting. Regular Decision is never binding.",
       sources: [{ label: "Admissions page: Binding Admission", url: SOURCES.admissions }, { label: "Minerva FAQ: Binding Enrollment", url: SOURCES.faqs }],
-      tags: "binding early action enroll commit" },
+      tags: "binding early action enroll commit deposit" },
     { id: "once", q: "Can I apply more than once?",
       a: "Only once per admissions year. If you are not admitted, you can reapply in a future year and complete the full process again.",
       sources: [{ label: "Admissions page: Application Policies", url: SOURCES.admissions }, { label: "Minerva FAQ", url: SOURCES.faqs }],
       tags: "reapply again twice once" },
     { id: "counselor", q: "Why does Minerva need my counselor?",
-      a: "Minerva reviews your most recent three years of academic records, and a counselor or other school official has to verify them. That depends on someone else, so ask early.",
+      a: "Minerva reviews your most recent three years of academic records, and a counselor or other school official has to verify them. That depends on someone else, so ask early. If your school sends transcripts through Parchment, Scoir or a similar service, have them sent to admissions@minerva.edu; a school official must still complete Minerva's academic form.",
       sources: [{ label: "Admissions page: Your Academic Background", url: SOURCES.admissions }, { label: "Minerva FAQ: counselor", url: SOURCES.faqs }],
-      tags: "counselor transcript records school official grades" },
+      tags: "counselor transcript records school official grades parchment scoir" },
     { id: "workshops", q: "Is there free help with the application?",
-      a: "Yes. Minerva runs application workshops and live Q&A sessions. Minerva says attendees are 6× more likely to complete their application, and 2 in 3 attendees completed every challenge.",
+      a: "Yes, and it's free. Minerva runs application workshops and live Q&A sessions. Minerva says attendees are 6× more likely to complete their application, and 2 in 3 attendees completed every challenge. As of Dec 1, 2026 the events page lists a Challenges workshop (Dec 23), Accomplishments workshops (Dec 29 and Jan 3) and a last-minute Q&A (Jan 4) before the Regular Decision I deadline.",
       sources: [{ label: "Minerva events", url: SOURCES.events }, { label: "Admissions page: Get Support", url: SOURCES.admissions }],
-      tags: "help workshop support question q&a" },
+      tags: "help workshop support question q&a event webinar" },
+    { id: "age", q: "Is there a minimum age to apply?",
+      a: "Yes. Minerva's FAQ says applicants must be over the age of 16. Applicants under 18 also give a parent or guardian's contact details.",
+      sources: [{ label: "Minerva FAQ", url: SOURCES.faqs }, { label: "Admissions page", url: SOURCES.admissions }],
+      tags: "age old young minimum 16 17 18 under parent" },
+    { id: "device", q: "Can I do the application on my phone?",
+      a: "Not the challenges. Minerva asks for a desktop or laptop computer (no tablets or phones) and a quiet space. Buddy's website works on a phone, so you can check your plan anywhere.",
+      sources: [{ label: "Admissions page: What to expect", url: SOURCES.admissions }],
+      tags: "phone mobile tablet ipad laptop computer device webcam" },
   ];
 
   const TYPE_LABEL = { form: "Form", timed: "Timed", writing: "Writing", verify: "Webcam", action: "Button", decision: "Optional" };
@@ -223,12 +232,20 @@
   // Plan tab: minutes per study day
   const PLAN_CHOICES = [15, 30, 45, 60, 90, 120, 180];
 
+  // Topics for the "Can I trust this?" tab. Every fact id appears in exactly one topic (a core test checks this).
+  const FACT_TOPICS = [
+    { id: "legit",    label: "Is it legit?",  ids: ["accredited", "fee", "commonApp", "binding", "once", "age"] },
+    { id: "applying", label: "Applying",      ids: ["tests", "prepare", "time", "device", "counselor", "received", "accommodations", "techIssues", "workshops"] },
+    { id: "money",    label: "Cost & aid",    ids: ["cost", "aidWho", "aidLate", "fafsa", "aidTime"] },
+    { id: "dates",    label: "Deadlines",     ids: ["deadlines"] },
+  ];
+
   // Accomplishments meter labels, copied from the real Part 3 page
   const ACCOMPLISHMENT_LABELS = ["None yet", "1 Achievement", "2 Achievements", "3 Achievements Minimum",
     "4 Achievements", "5 Achievements Excellent!", "6 Achievements Perfect!"];
 
   root.BuddyData = {
-    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS,
+    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS, FACT_TOPICS,
     TYPE_LABEL, TIME_CHOICES, PLAN_CHOICES, ACCOMPLISHMENT_LABELS,
     DEFAULT_MINUTES: 60,     // "right now" time when none is picked
     FOCUS_BUFFER: 5,         // timed steps need their max time + 5 min
