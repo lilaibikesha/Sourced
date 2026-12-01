@@ -1,5 +1,12 @@
 # Changelog: Minerva Application Buddy
 
+## Unreleased (on the website now; next extension zip)
+
+- **Accessibility pass** with axe-core on the website, landing page, share page, panel and practice application, in light and dark mode: fixed low-contrast text (counselor card note, closed rounds in the dates table, practice-application labels), heading order in the trust tab, and added landmarks and a page heading. All pages now report 0 violations.
+- **Install walkthrough** on the landing page: each step has a small picture of what to click in Chrome (Developer mode, Load unpacked, the puzzle piece and pin), plus "Something didn't work?" fixes for the 3 most common problems.
+- `docs/application-buddy/SHARE-FORMAT.md`: how Parent Hub (or any app) can read a view-only link, with the step ids.
+- Chrome Web Store screenshots retaken for the current design, and the listing text updated.
+
 ## 0.6.0 (Dec 1, 2026): help with accomplishments, deadline urgency
 
 - **"Not sure what counts?"** in the Accomplishments card: what Minerva counts (jobs, family work, leadership without a title, projects, competitions, research, art, volunteering, programs, overcoming obstacles), what to skip (regular classwork), questions that make an entry strong, good vs. weak evidence, and the contact-person rule. Every line comes from Minerva's two official blog posts on accomplishments, linked in the card.

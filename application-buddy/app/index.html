@@ -61,13 +61,14 @@
 </head>
 <body class="web">
 <script>if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed");</script>
-<div class="web-disclaimer"><strong>Unofficial student-made tool.</strong> Not affiliated with Minerva University. Official requirements are always at <a href="https://www.minerva.edu/apply/" target="_blank" rel="noopener">minerva.edu/apply</a>.</div>
+<aside class="web-disclaimer" aria-label="Disclaimer"><strong>Unofficial student-made tool.</strong> Not affiliated with Minerva University. Official requirements are always at <a href="https://www.minerva.edu/apply/" target="_blank" rel="noopener">minerva.edu/apply</a>.</aside>
 <header class="web-top"><div class="in">
   <a class="brand" href="../"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#f0b91e"/><path d="M5.8 10.4l2.7 2.7 5.7-6" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Application Buddy</a>
   <nav aria-label="Site"><a href="../">About</a><a href="../#privacy">Privacy</a><a class="get" href="../#install">Get the <span class="long">Chrome </span>extension</a></nav>
 </div></header>
 
 <main class="web-main">
+  <h1 class="sr-only">Application Buddy: plan your Minerva application</h1>
   <div id="buddyMount"><p class="loading">Loading your buddy…</p></div>
   <aside class="web-side" aria-label="Your checklist and help">
     <div id="checklistSlot"></div>

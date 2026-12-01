@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="panel.css">
 </head>
 <body>
+<main>
+  <h1 class="sr-only">Application Buddy</h1>
   <aside class="panel" id="buddyPanel" aria-label="Application Buddy">
     <!-- Thin top bar, like Chrome's side panel -->
     <div class="panel-bar">
@@ -204,13 +206,13 @@
         <div id="factList" class="facts"></div>
 
         <article class="card">
-          <h3 class="card-q">Key dates (Fall 2027 entry)</h3>
+          <h2 class="card-q">Key dates (Fall 2027 entry)</h2>
           <table class="dates" id="datesTable"></table>
           <p class="card-small muted" id="datesNote"></p>
         </article>
 
         <article class="card">
-          <h3 class="card-q">Talk to a real person</h3>
+          <h2 class="card-q">Talk to a real person</h2>
           <div class="card-actions">
             <a class="btn" href="mailto:admissions@minerva.edu">Email admissions</a>
             <a class="btn btn-secondary" href="https://www.minerva.edu/events/" target="_blank" rel="noopener">Workshops &amp; live Q&amp;A</a>
@@ -224,6 +226,7 @@
   </aside>
 
 <!-- storage-shim.js only does something when the panel is opened as a plain web page (tests, demo). -->
+</main>
 <script src="storage-shim.js"></script>
 <script src="buddy-data.js"></script>
 <script src="buddy-core.js"></script>

@@ -1,10 +1,10 @@
-# Chrome Web Store listing (draft for v0.4.0)
+# Chrome Web Store listing (draft for v0.6.0)
 
 Everything needed to publish Application Buddy, ready to paste into the Chrome Web Store developer dashboard. **Not submitted yet.** Publishing needs a developer account ($5 one-time fee) and, because the extension helps with Minerva's process, Minerva's OK first (see "Before publishing").
 
 ## Package
 
-Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.4.0-store.zip`**. The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
+Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.6.0-store.zip`** (also attached to the [v0.6.0 release](https://github.com/lilaibikesha/Sourced/releases/tag/buddy-v0.6.0)). The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
 
 ## Store listing tab
 
@@ -25,7 +25,9 @@ Run `bash application-buddy-extension/package.sh --store` (or download it from t
 > • The next step that fits the time you have right now, following the real order (for example, Verify ID before the Expression challenge)
 > • What to have ready before each step: laptop and webcam, a stand-alone calculator for Math, a photo ID for Verify ID
 > • A ready-to-send email for your school counselor, and a follow-up reminder a week later
-> • Check an accomplishment description against the 500-character limit before you paste it (never saved)
+> • What counts as an accomplishment, good vs. weak evidence, and a checker for your description, all based on Minerva's own advice (never saved)
+> • Share a view-only link of your progress with a parent, counselor or mentor
+> • Fireworks when you finish a step
 >
 > A PLAN FOR YOUR WEEK
 > • Pick how many minutes a day and which days you can work
@@ -33,7 +35,7 @@ Run `bash application-buddy-extension/package.sh --store` (or download it from t
 > • See the day you'll finish, add the plan to Google, Apple or Outlook calendar, and get optional study-day reminders
 >
 > CAN I TRUST THIS?
-> • Straight answers to common questions (Is Minerva accredited? Is there a fee? What does it cost? Do I need the SAT?) with a link to the official source for each one
+> • 23 straight answers in 4 topics (Is Minerva accredited? Is there a fee? What does it cost? Do I need the SAT? What counts as an accomplishment?) with a link to the official source for each one
 > • Key dates for each round, including the financial aid deadline
 >
 > PRIVATE BY DESIGN
@@ -42,11 +44,11 @@ Run `bash application-buddy-extension/package.sh --store` (or download it from t
 >
 > Application Buddy is an independent student project. It is not affiliated with or endorsed by Minerva University. Always confirm requirements on minerva.edu.
 
-**Screenshots** (ready, 1280×800, in [`store/`](store/)): taken from `test/run-fake-application.html` with a TEST applicant, so no real application or person appears.
-1. `screenshot-1-next-step.png`: Progress tab next to the fake Admission Center (next step, accommodations note, what to have ready)
+**Screenshots** (ready, 1280×800, in [`store/`](store/)): retaken Dec 1, 2026 for v0.6.0 from `test/run-fake-application.html` (the practice application with a made-up "Sample Student"), so no real application or person appears.
+1. `screenshot-1-next-step.png`: Progress tab next to the practice Admission Center (deadline, your next step, today's plan)
 2. `screenshot-2-my-plan.png`: My plan tab with the finish date and day list
 3. `screenshot-3-can-i-trust-this.png`: sourced answers with the independent WSCUC source
-4. `screenshot-4-checklist.png`: checklist with lock reasons
+4. `screenshot-4-checklist.png`: the accomplishments helper ("Not sure what counts?")
 
 **Small promo tile** (ready, 440×280): [`store/promo-tile-440x280.png`](store/promo-tile-440x280.png).
 

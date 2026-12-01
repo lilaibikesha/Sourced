@@ -124,7 +124,7 @@ a.btn:hover { color: var(--black); }
 /* 3. Waiting on others: bone card with a tangerine edge */
 .card-amber { background: var(--bone); border-color: var(--bone); border-left: 4px solid var(--tangerine); color: var(--text); }
 .card-amber .card-title { color: var(--black); }
-.card-amber .card-small { color: var(--tangerine-text); }
+.card-amber .card-small { color: var(--tangerine-text); opacity: 1; }
 .btn-amber { margin-top: 12px; background: #fff; color: var(--black); border-color: var(--goldenrod); border-radius: var(--radius); }
 .btn-amber:hover { background: var(--goldenrod-soft); border-color: var(--goldenrod); }
 .btn-amber.copied { background: var(--lime-soft); color: var(--lime-text); border-color: var(--lime); }
@@ -438,3 +438,6 @@ details.fact > ul.sources { margin: 10px 16px 0; }
 .deadline.urgent { background: #fdebd9; border-left: 4px solid var(--tangerine); }
 .deadline-urgent { margin: 6px 0 0; font: 600 13px/1.45 var(--sans); color: var(--tangerine-text); }
 @media (prefers-color-scheme: dark) { .deadline.urgent { background: #2d1f10; } }
+
+/* a11y: closed rounds stay readable (4.5:1) */
+.dates tr.closed td, .dates tr.closed td small { color: var(--graphite) !important; opacity: 1 !important; }
