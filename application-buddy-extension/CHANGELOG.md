@@ -1,5 +1,15 @@
 # Changelog: Minerva Application Buddy
 
+## 0.5.0 (Dec 1, 2026): Buddy is a website too
+
+- **Use Buddy in any browser, no install:** `application-buddy/app/`. Same panel, same rules and facts as the extension (it loads the extension's own `panel.html` and scripts, so there is one copy to maintain). Wide layout on a laptop, works on a phone. Progress is saved in that browser only.
+- **Add Buddy to any website:** `application-buddy/share.html` has copy-and-paste code for a card, a single button, the full Buddy in an iframe, or a plain link. `application-buddy/embed.js` draws inside a shadow root, so it can't clash with the host page's styles, and it sets no cookies.
+- **Simpler practice run:** the practice application is pre-filled with a sample applicant (no more "name must contain TEST" or special email rules). Click "Submit Part One" and go.
+- **Financial aid "Skip for now" has a way back** in the practice application ("I changed my mind"), as flagged in team feedback. In Buddy itself you can untick the aid step or use Undo.
+- Landing page leads with "Open Buddy in your browser"; the extension is the second option.
+- Publishing guide: `docs/application-buddy/PUBLISHING.md`.
+- The extension itself is unchanged (still v0.4.0 zip).
+
 ## 0.4.0 (Nov 29, 2026)
 
 - **Check a description before you paste it** (in the Accomplishments card): live 500-character counter (the real form's limit) and three rules of thumb from Minerva's own tips: says what you did, shows impact, no vague filler. The text is never saved and is gone when the panel closes.

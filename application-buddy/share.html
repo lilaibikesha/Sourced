@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Application Buddy to a website</title>
+<meta name="description" content="Copy-and-paste code to put Application Buddy on any web page: a card, a button, the full widget, or a plain link.">
+<style>
+  :root { --gold:#f0b91e; --gold-dark:#d9a510; --tan:#f0871e; --bone:#f0ebe6; --text:#1f2937; --muted:#6b665f; --line:#e3ddd6;
+          --serif: ui-serif, Georgia, Cambria, "Times New Roman", serif; --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 var(--sans); color: var(--text); background: var(--bone); }
+  a { color: var(--text); font-weight: 700; text-decoration: underline 2px var(--tan); text-underline-offset: 4px; }
+  header { background: #000; color: #fff; }
+  header .in, main { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header .in { height: 58px; display: flex; align-items: center; gap: 16px; }
+  header a { color: #fff; text-decoration-color: var(--gold); font-size: 14px; }
+  header .brand { font: 400 20px var(--serif); text-decoration: none; display: flex; gap: 10px; align-items: center; }
+  header nav { margin-left: auto; display: flex; gap: 16px; }
+  h1 { font: 400 38px/1.15 var(--serif); color: #000; margin: 36px 0 8px; }
+  .lead { color: var(--muted); max-width: 44em; margin: 0 0 26px; }
+  .opt { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; margin: 0 0 22px; }
+  .opt h2 { font: 400 24px var(--serif); margin: 0 0 4px; color: #000; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .tag { font: 700 12px var(--sans); background: var(--gold); color: #000; padding: 2px 8px; border-radius: 99px; }
+  .opt p { margin: 4px 0 12px; }
+  .when { color: var(--muted); font-size: 14.5px; }
+  pre { background: #111; color: #f5f0e8; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; white-space: pre-wrap; word-break: break-all; }
+  .codebar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px; font-size: 13px; color: var(--muted); }
+  .copy { background: var(--gold); border: 0; border-radius: 8px; padding: 7px 14px; font: 700 14px var(--sans); cursor: pointer; }
+  .copy:hover { background: var(--gold-dark); }
+  .preview { border: 1px dashed #c9c2ba; border-radius: 6px; padding: 16px; background: #faf8f5; margin-top: 12px; }
+  .preview .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  ol { padding-left: 22px; } li { margin: 5px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 20px 40px; }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="./"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#f0b91e"/><path d="M5.8 10.4l2.7 2.7 5.7-6" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Application Buddy</a>
+  <nav><a href="./">About</a><a href="app/">Open Buddy</a></nav>
+</div></header>
+<main>
+  <h1>Add Buddy to a website</h1>
+  <p class="lead">Pick one option, copy the code, and paste it into the page (in most website editors this is an "HTML" or "Embed code" block). Nothing to install, no account, no tracking. Every option opens the same free Buddy.</p>
+
+  <section class="opt" id="card">
+    <h2>1. Card <span class="tag">Recommended</span></h2>
+    <p class="when">Best for an admissions or "How to apply" page. Shows a short description and two buttons: open Buddy, or get the Chrome extension.</p>
+    <div class="codebar"><span>HTML</span><button class="copy" data-copy="code-card">Copy code</button></div>
+    <pre id="code-card"></pre>
+    <div class="preview"><p class="lbl">Preview</p><div data-application-buddy></div></div>
+  </section>
+
+  <section class="opt" id="button">
+    <h2>2. One button</h2>
+    <p class="when">Best for a short spot, like a sidebar or a checklist of applicant resources.</p>
+    <div class="codebar"><span>HTML</span><button class="copy" data-copy="code-button">Copy code</button></div>
+    <pre id="code-button"></pre>
+    <div class="preview"><p class="lbl">Preview</p><div data-application-buddy data-style="button"></div></div>
+  </section>
+
+  <section class="opt" id="widget">
+    <h2>3. Full Buddy on the page</h2>
+    <p class="when">Applicants use Buddy without leaving the page. Needs about 760 px of height. Progress is saved in the applicant's own browser.</p>
+    <div class="codebar"><span>HTML</span><button class="copy" data-copy="code-widget">Copy code</button></div>
+    <pre id="code-widget"></pre>
+    <details class="preview"><summary>Show preview</summary><div style="margin-top:12px" data-application-buddy data-style="widget" data-height="620"></div></details>
+  </section>
+
+  <section class="opt" id="link">
+    <h2>4. Plain link (no script)</h2>
+    <p class="when">For pages or emails that don't allow scripts or iframes. Works everywhere.</p>
+    <div class="codebar"><span>HTML</span><button class="copy" data-copy="code-link">Copy code</button></div>
+    <pre id="code-link"></pre>
+    <div class="codebar"><span>Or just the address</span><button class="copy" data-copy="code-url">Copy link</button></div>
+    <pre id="code-url"></pre>
+  </section>
+
+  <section class="opt">
+    <h2>Before you publish</h2>
+    <ol>
+      <li>Get approval from whoever owns the page (on minerva.edu, the admissions or web team).</li>
+      <li>Some site editors strip <code>&lt;script&gt;</code> tags. If the card doesn't appear, use option 4.</li>
+      <li>Buddy is a student-made tool and says so on every screen. Keep that note if you change the text.</li>
+    </ol>
+  </section>
+</main>
+<footer>Application Buddy · part of <a href="../">Sourced</a> · <a href="https://github.com/lilaibikesha/Sourced/issues/new?title=Application%20Buddy%20embed%3A%20">Questions or problems</a></footer>
+
+<script src="embed.js"></script>
+<script>
+  const SITE = "https://lilaibikesha.github.io/Sourced/application-buddy/";
+  const SCRIPT = '<script src="' + SITE + 'embed.js" async><\/script>';
+  const codes = {
+    "code-card": '<div data-application-buddy></div>\n' + SCRIPT,
+    "code-button": '<div data-application-buddy data-style="button"></div>\n' + SCRIPT,
+    "code-widget": '<iframe src="' + SITE + 'app/?embed=1" width="100%" height="760" style="border:1px solid #e3ddd6;border-radius:6px" title="Application Buddy: plan your Minerva application" loading="lazy"></iframe>',
+    "code-link": '<a href="' + SITE + 'app/" target="_blank" rel="noopener">Plan your Minerva application with Application Buddy</a>',
+    "code-url": SITE + "app/",
+  };
+  for (const [id, text] of Object.entries(codes)) document.getElementById(id).textContent = text;
+  document.addEventListener("click", async e => {
+    const b = e.target.closest(".copy"); if (!b) return;
+    try { await navigator.clipboard.writeText(codes[b.dataset.copy]); b.textContent = "Copied!"; }
+    catch { b.textContent = "Select and copy"; }
+    setTimeout(() => b.textContent = b.dataset.copy === "code-url" ? "Copy link" : "Copy code", 1800);
+  });
+</script>
+</body>
+</html>

@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FAKE Minerva application (local test fixture)</title>
+<title>Practice application (not Minerva's site)</title>
 <!--
-  LOCAL TEST FIXTURE. Not Minerva's site and not connected to it.
+  PRACTICE APPLICATION. Not Minerva's site and not connected to it.
   It copies the screen order and status wording of the real Admission Center
   (from Ben's screenshot set) so the extension's auto-detection can be tested
   end to end without touching the official application or any real data.
-  Only invented "TEST" applicants are accepted. Nothing is sent anywhere;
+  The form is pre-filled with a sample applicant, so you can click straight through. Nothing is sent anywhere;
   state lives in this page's localStorage ("fakePortal.v1").
 -->
 <style>
   body { font: 15px/1.45 system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #faf8f3; }
-  .fixture-banner { background: #b91c1c; color: #fff; padding: 6px 12px; font-weight: 700; font-size: 13px; }
+  .fixture-banner { background: #000; color: #f0b91e; padding: 6px 12px; font-weight: 700; font-size: 13px; }
   main { max-width: 900px; margin: 0 auto; padding: 16px; }
   h1 { font-family: Georgia, serif; font-weight: 400; margin: 8px 0 12px; }
   h2 { font-family: Georgia, serif; font-weight: 400; margin: 24px 0 8px; }
@@ -37,7 +37,7 @@
 </style>
 </head>
 <body>
-<div class="fixture-banner">LOCAL TEST FIXTURE: fake application, invented data only. Not connected to Minerva.</div>
+<div class="fixture-banner">Practice application: a copy of the real steps so you can try Buddy. Not Minerva's site, and nothing is sent anywhere.</div>
 <main id="app"></main>
 <script>
 const KEY = "fakePortal.v1";
@@ -71,20 +71,19 @@ const views = {
     if (S.applicant) return go("hub");
     $app.innerHTML = `<h1>Start Your Application</h1>
       <p class="stepper"><span>Contact Details</span><span>Address</span><span>Important Details</span><span>Agreements</span><span>Admission Center Unlocked!</span></p>
-      <p>Complete Part One to progress to the Admission Center</p>
+      <p>Complete Part One to progress to the Admission Center. <strong>The sample applicant is already filled in: just click "Submit Part One".</strong></p>
       <h2>Personal Information</h2>
-      <label for="fn">First name *</label><input id="fn" type="text">
-      <label for="ln">Last or family name *</label><input id="ln" type="text">
-      <label for="em">Email address *</label><input id="em" type="email">
-      <label><input id="agree" type="checkbox"> I have read and agree to the Minerva University Terms of Use and Privacy Policy</label>
-      <label><input id="cert" type="checkbox"> I have read, understand, and agree to be bound by the Minerva Admissions and Enrollment Certification</label>
+      <label for="fn">First name *</label><input id="fn" type="text" value="Sample">
+      <label for="ln">Last or family name *</label><input id="ln" type="text" value="Student">
+      <label for="em">Email address *</label><input id="em" type="email" value="sample@example.com">
+      <label><input id="agree" type="checkbox" checked> I have read and agree to the Minerva University Terms of Use and Privacy Policy</label>
+      <label><input id="cert" type="checkbox" checked> I have read, understand, and agree to be bound by the Minerva Admissions and Enrollment Certification</label>
       <p id="err" class="err"></p>
       <button id="submitPart1">Submit Part One</button>`;
     document.getElementById("submitPart1").onclick = () => {
       const fn = document.getElementById("fn").value.trim(), ln = document.getElementById("ln").value.trim(), em = document.getElementById("em").value.trim();
       const err = document.getElementById("err");
-      if (!/TEST/.test(fn) || !/TEST/.test(ln)) return err.textContent = "Fixture rule: first and last name must contain TEST.";
-      if (!/@(example\.(com|org|net)|[a-z0-9-]+\.test)$/i.test(em)) return err.textContent = "Fixture rule: use a reserved test email domain (example.com or *.test).";
+      if (!fn || !ln || !em) return err.textContent = "Please fill in your name and email (any made-up values work).";
       if (!document.getElementById("agree").checked || !document.getElementById("cert").checked) return err.textContent = "Please accept both agreements.";
       S.applicant = { fn, ln, em }; S.log.push(["part1", new Date().toISOString()]); save(); go("hub");
     };
@@ -114,7 +113,7 @@ const views = {
       <h2>Official Documents and Information</h2>
       ${docRow("Academic Performance", S.school ? esc(S.school) : "Add the schools you attended.", !!S.school, `<button data-go="#school">Add Another School</button>`)}
       ${S.fa === "declined"
-        ? `<div class="doc"><div><h3 style="margin:0">Financial Aid Application</h3><p style="margin:2px 0;font-size:13px">You indicated that you do not need Financial Aid. This means that you will not be allowed to apply for aid if admitted.</p></div></div>`
+        ? `<div class="doc"><div><h3 style="margin:0">Financial Aid Application</h3><p style="margin:2px 0;font-size:13px">You indicated that you do not need Financial Aid. This means that you will not be allowed to apply for aid if admitted.</p></div><div>${S.submitted ? "" : `<button class="grey" id="undoFa">I changed my mind</button>`}</div></div>`
         : docRow("Financial Aid Application", "The Financial Aid Application deadline is September 08, 2026.", false, `<button class="grey" id="skipFa">Skip for now</button><button data-go="#fa">Financial Aid Center</button>`)}
       ${docRow("Verify your ID", "We need to verify your identity as part of your application. Please use valid government-issued photo identification.", S.verified, `<button data-go="#verify">Verify Your ID</button>`)}
       ${docRow("Parent/Guardian Contact Information", "Please provide contact information for your parent or guardian.", S.parent, `<button data-go="#parent">Add Contact</button>`)}
@@ -125,6 +124,7 @@ const views = {
     on("closeP3", () => { S.closed.p3 = true; save(); render(); });
     on("closeDocs", () => { S.closed.docs = true; save(); render(); });
     on("skipFa", () => { S.fa = "declined"; save(); render(); });
+    on("undoFa", () => { S.fa = null; save(); render(); });
     on("submitApp", () => S.fa === "declined" ? faConfirm() : markComplete());
   },
   lobby() { go("hub"); },
