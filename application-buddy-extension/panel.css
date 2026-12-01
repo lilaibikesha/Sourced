@@ -207,11 +207,14 @@ a[target="_blank"].text-link::after, a[target="_blank"].small-link::after { cont
 .dates td:first-child { font-weight: 700; }
 .footnote { margin: 0; font-size: 13px; font-style: italic; color: var(--muted); text-align: center; }
 
+/* Fireworks overlay (panel.js fireworks()) */
+.fireworks { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+
 /* Respect "reduce motion" settings */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .check-anim circle, .check-anim path { stroke-dashoffset: 0; }
-  .confetti { display: none; }
+  .confetti, .fireworks { display: none; }
 }
 
 /* ---------- Extension-only layout ---------- */

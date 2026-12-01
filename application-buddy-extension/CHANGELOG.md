@@ -1,5 +1,10 @@
 # Changelog: Minerva Application Buddy
 
+## 0.4.1 (Dec 1, 2026): fireworks
+
+- **Fireworks when you finish something.** A small show for each step you tick or mark done (or that Buddy detects), a bigger one for closing a part, and the full show when you submit. They're drawn on a see-through layer that never blocks clicks, and they're off if your computer is set to reduce motion. Restoring a backup doesn't set them off.
+- Website and extension both have it.
+
 ## 0.5.0 (Dec 1, 2026): Buddy is a website too
 
 - **Use Buddy in any browser, no install:** `application-buddy/app/`. Same panel, same rules and facts as the extension (it loads the extension's own `panel.html` and scripts, so there is one copy to maintain). Wide layout on a laptop, works on a phone. Progress is saved in that browser only.

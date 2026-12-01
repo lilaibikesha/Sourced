@@ -40,7 +40,69 @@
 
   // Call after ANY change: save, then redraw everything.
   function update() { save(); renderAll(); }
-  function renderAll() { renderProgressTab(); renderChecklist(); renderPlan(); }
+  function renderAll() { renderProgressTab(); renderChecklist(); renderPlan(); celebrateNewSteps(); }
+
+  /* Fireworks when a step gets done (ticked, "Mark done", the plan, or detected on the page).
+     Small show for a step, bigger for closing a part, the full show when you submit.
+     Skipped for "reduce motion", on the first render, and for big jumps (restoring a backup). */
+  let doneBefore = null;
+  function celebrateNewSteps() {
+    const m = M();
+    const now = new Set(C.REQUIRED.filter(st => m.isDone(st.id)).map(st => st.id));
+    const fresh = doneBefore ? [...now].filter(id => !doneBefore.has(id)) : [];
+    doneBefore = now;
+    if (!fresh.length || fresh.length > 3) return;
+    if (fresh.includes("submit") || now.size === C.REQUIRED.length) fireworks(9);
+    else if (fresh.some(id => /^close/.test(id))) fireworks(5);
+    else fireworks(3);
+  }
+
+  function fireworks(rockets) {
+    if (reduceMotion) return;
+    const cv = document.createElement("canvas");
+    cv.className = "fireworks"; cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    const dpr = window.devicePixelRatio || 1;
+    const W = window.innerWidth, H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+    const colors = ["#f0b91e", "#f0871e", "#8fb000", "#e8590c", "#d9a510", "#ff9f43"];
+    const shells = [], sparks = [];
+    for (let i = 0; i < rockets; i++) {
+      shells.push({ x: W * (0.15 + Math.random() * 0.7), y: H, vy: -(H * 0.016 + Math.random() * H * 0.006),
+                    peak: H * (0.15 + Math.random() * 0.3), color: colors[i % colors.length], wait: i * 14 + Math.random() * 8 });
+    }
+    function explode(sh) {
+      const n = 64;
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n, sp = 2.5 + Math.random() * 3.5;
+        sparks.push({ x: sh.x, y: sh.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1,
+                      decay: 0.010 + Math.random() * 0.010, color: Math.random() < 0.2 ? "#f0b91e" : sh.color });
+      }
+    }
+    let frames = 0;
+    (function tick() {
+      frames++;
+      ctx.clearRect(0, 0, W, H);
+      shells.forEach(sh => {
+        if (sh.done) return;
+        if (sh.wait > 0) { sh.wait--; return; }
+        sh.y += sh.vy; sh.vy *= 0.985;
+        ctx.fillStyle = sh.color; ctx.beginPath(); ctx.arc(sh.x, sh.y, 3, 0, Math.PI * 2); ctx.fill();
+        if (sh.y <= sh.peak || sh.vy > -1.5) { sh.done = true; explode(sh); }
+      });
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.06; p.life -= p.decay;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if ((shells.some(sh => !sh.done) || sparks.length) && frames < 600) requestAnimationFrame(tick);
+      else cv.remove();
+    })();
+  }
 
   async function copyText(text) {
     try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back */ }
