@@ -56,6 +56,7 @@
           <div>
             <p class="deadline-main" id="deadlineMain"></p>
             <p class="deadline-sub" id="deadlineSub"></p>
+            <p class="deadline-urgent" id="deadlineUrgent" hidden></p>
             <label class="round-pick">I'm applying in
               <select id="roundSelect"></select>
             </label>
@@ -117,6 +118,10 @@
           </div>
           <p class="meter-label"><span id="accLabel">None yet</span> <em class="auto-tag" id="accDetected" hidden>· detected on page</em></p>
           <p class="card-small" id="accTip">Minerva needs at least 3 (up to 6). Its tips suggest 3 or 4 strong ones. Draft your strongest three first.</p>
+          <details class="desc-check" id="accGuide">
+            <summary>Not sure what counts?</summary>
+            <div id="accGuideBody"></div>
+          </details>
           <details class="desc-check" id="descCheck">
             <summary>Check a description before you paste it</summary>
             <label class="sr-only" for="descText">Accomplishment description</label>

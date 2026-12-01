@@ -78,7 +78,8 @@ frame.onload = async () => {
     // Description check
     await click($("tabBtnProgress"));
     $("descText").value = "I founded a robotics club and recruited 18 members."; $("descText").dispatchEvent(new Event("input")); await wait(80);
-    check("description check shows 4 results", d.querySelectorAll("#descResults li").length === 4);
+    check("description check shows 5 results", d.querySelectorAll("#descResults li").length === 5);
+    check("accomplishments guide lists what counts", d.querySelectorAll("#accGuideBody .guide-list li").length >= 8);
     check("description text is never saved", !JSON.stringify(localStorage).includes("robotics"));
 
     // Accomplishments meter

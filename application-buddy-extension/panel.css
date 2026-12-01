@@ -425,3 +425,16 @@ details.fact > :not(summary) { margin-left: 16px; margin-right: 16px; }
 details.fact > p:first-of-type { margin-top: 0; }
 details.fact > .checked { margin-bottom: 14px; }
 details.fact > ul.sources { margin: 10px 16px 0; }
+
+/* Accomplishments helper */
+#accGuideBody { font-size: 13.5px; line-height: 1.5; }
+#accGuideBody p { margin: 6px 0; }
+.guide-h { margin: 12px 0 4px !important; font-weight: 700; color: var(--text); }
+.guide-list { margin: 0; padding-left: 18px; }
+.guide-list li { margin: 2px 0; }
+.guide-no { background: var(--bone); padding: 8px 10px; border-radius: var(--radius); }
+
+/* Deadline under a week away */
+.deadline.urgent { background: #fdebd9; border-left: 4px solid var(--tangerine); }
+.deadline-urgent { margin: 6px 0 0; font: 600 13px/1.45 var(--sans); color: var(--tangerine-text); }
+@media (prefers-color-scheme: dark) { .deadline.urgent { background: #2d1f10; } }

@@ -213,12 +213,20 @@ test("progress summary lists steps only, never anything typed", () => {
 
 console.log("Description check");
 const byId = (r, id) => r.checks.find(c => c.id === id).ok;
-test("a strong description passes all four checks", () => {
+test("a strong description passes all five checks", () => {
   const r = C.checkDescription("I founded a coding club at my school and taught 25 students Python. Three of them won the regional hackathon.");
-  eq(r.okCount, 4, JSON.stringify(r.checks));
+  eq(r.okCount, 5, JSON.stringify(r.checks));
 });
 test("over 500 characters fails the hard limit and says by how much", () => {
   const r = C.checkDescription("I led ".padEnd(520, "x")); eq(byId(r, "length"), false); ok(/by 20/.test(r.checks[0].label), r.checks[0].label);
+});
+test("classwork (valedictorian, grades) is flagged; a real project is not", () => {
+  eq(byId(C.checkDescription("I was valedictorian with a 4.0 GPA."), "classwork"), false);
+  eq(byId(C.checkDescription("I scored 100% in Physics and got a medal."), "classwork"), false);
+  eq(byId(C.checkDescription("I founded a coding club and taught 25 students Python."), "classwork"), true);
+});
+test("every accomplishments-guide line is non-empty text", () => {
+  const G = D.ACC_GUIDE; ok(G.counts.length >= 8 && G.ask.length >= 3); ok([G.notCounts, G.evidenceGood, G.evidenceWeak, G.contact].every(x => typeof x === "string" && x.length > 20));
 });
 test("no 'I did' sentence: role check fails", () => { eq(byId(C.checkDescription("The club grew to 40 members."), "role"), false); });
 test("no number or outcome: impact check fails", () => { eq(byId(C.checkDescription("I organized meetings for the club."), "impact"), false); });

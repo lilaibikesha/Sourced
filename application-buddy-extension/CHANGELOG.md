@@ -1,5 +1,15 @@
 # Changelog: Minerva Application Buddy
 
+## 0.6.0 (Dec 1, 2026): help with accomplishments, deadline urgency
+
+- **"Not sure what counts?"** in the Accomplishments card: what Minerva counts (jobs, family work, leadership without a title, projects, competitions, research, art, volunteering, programs, overcoming obstacles), what to skip (regular classwork), questions that make an entry strong, good vs. weak evidence, and the contact-person rule. Every line comes from Minerva's two official blog posts on accomplishments, linked in the card.
+- The description checker has a 5th check: it flags classwork (valedictorian, GPA, exam scores), which Minerva asks you not to list.
+- 2 new sourced answers: what counts as an accomplishment, and what evidence to attach. 23 in total.
+- **Last week before the deadline**: the deadline box turns orange with a short "don't leave it to the last evening" note.
+- The counselor email now covers schools that send transcripts through Parchment or Scoir (to admissions@minerva.edu, plus Minerva's academic form).
+- Landing page: new screenshots of the current design, and a "For families, counselors and schools" section.
+- 61 core tests.
+
 ## 0.5.0 (Dec 1, 2026): clearer, more accurate, shareable
 
 **Clearer**

@@ -358,6 +358,8 @@
   const ACTION_VERBS = /\b(i|we)\s+(?:\w+\s+)?(led|built|started|founded|created|designed|organi[sz]ed|ran|managed|coordinated|taught|tutored|coached|wrote|developed|launched|raised|planned|trained|directed|produced|researched|invented|programmed|coded|recruited|mentored|negotiated|volunteered|competed|won|published|performed|initiated|grew|helped|made|set up)\b/i;
   const IMPACT = /(\d|\b(people|students|members|children|families|customers|users|volunteers|viewers|readers|participants|attendees|patients|residents)\b|\b(increased|reduced|raised|grew|reached|served|won|placed|awarded|improved|saved|doubled|tripled)\b|%|\$)/i;
   const VAGUE = /\b(various|many things|lots of|a lot|stuff|things like|etc\.?|and so on|helped with|was involved in|responsible for|participated in)\b/gi;
+  // Minerva asks applicants not to list regular classwork (official blog: "how to present your accomplishments").
+  const CLASSWORK = /\b(valedictorian|salutatorian|gpa|grade point|straight a'?s|top of (my|the) class|class rank|honou?r roll|(high|good|top|full) (marks|grades|scores)|exam (score|result)s?|scored \d+ ?%)/i;
   function checkDescription(text) {
     const t = String(text || "").trim();
     const length = t.length;
@@ -368,11 +370,11 @@
       { id: "role", ok: ACTION_VERBS.test(t), label: "Says what you did (\"I led…\", \"I built…\")" },
       { id: "impact", ok: IMPACT.test(t), label: "Shows impact (a number, who it helped, what changed)" },
       { id: "specific", ok: vague.length === 0, label: vague.length ? "Vague words: " + vague.join(", ") : "No vague filler words" },
+      { id: "classwork", ok: !CLASSWORK.test(t), label: CLASSWORK.test(t) ? "Sounds like classwork (grades, valedictorian, exam scores). Minerva sees that in your transcript" : "Not regular classwork" },
     ];
     return { length, left: 500 - length, checks, okCount: checks.filter(c => c.ok).length };
   }
 
-  // Plain-text progress summary to share with a counselor, mentor or parent. Steps only, no answers.
   /* View-only share links: the progress is packed into the link itself (after "#view="),
      so nothing is stored on a server. Only step ids, the round and the date go in. */
   function shareCode(state, today) {
@@ -397,6 +399,7 @@
   }
   function STEP_IDS() { return D.STEPS.map(s => s.id); }
 
+  // Plain-text progress summary to share with a counselor, mentor or parent. Steps only, no answers.
   function progressSummary(m) {
     const r = m.round(), next = m.nextStep();
     const done = REQUIRED.filter(s => m.isDone(s.id)).map(s => s.short);
@@ -423,7 +426,8 @@
       "Hi [Counselor's name],", "",
       "I'm applying to Minerva University" + (r ? " (" + r.round + ", deadline " + longDateYear(r.admissions) + ")" : "") + ".",
       "Minerva reviews my most recent three years of academic records, and a counselor or school official needs to verify them.",
-      "Could you please send my records and complete the verification when Minerva contacts you?", "",
+      "Could you please send my records and complete the verification when Minerva contacts you?",
+      "If our school sends transcripts through Parchment, Scoir or a similar service, they go to admissions@minerva.edu, and Minerva still needs a school official to complete its academic form.", "",
       "Thank you so much for your help!", "", "Best,", "[Your name]",
     ].join("\n");
   }

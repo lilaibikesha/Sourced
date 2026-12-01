@@ -321,6 +321,7 @@
       return '<option value="' + x.id + '"' + (closed ? " disabled" : "") + (r && r.id === x.id ? " selected" : "") + ">" +
         esc(x.round + " (" + C.shortDate(x.admissions).replace(/, \d{4}$/, "") + ")" + (closed ? ", closed" : "")) + "</option>";
     }).join("");
+    document.querySelector(".deadline").classList.remove("urgent"); $("deadlineUrgent").hidden = true;
     if (!r) {
       $("deadlineMain").textContent = "All application deadlines for this cycle have passed.";
       $("deadlineSub").textContent = "Check minerva.edu/apply for next year's dates.";
@@ -337,6 +338,11 @@
     }
     const d = C.daysBetween(m.today, r.admissions);
     const left = d === 0 ? "due today" : d + (d === 1 ? " day" : " days") + " left";
+    const urgent = d <= 7;
+    document.querySelector(".deadline").classList.toggle("urgent", urgent);
+    $("deadlineUrgent").hidden = !urgent;
+    if (urgent) $("deadlineUrgent").textContent = (d <= 1 ? "Final stretch. " : "Less than a week left. ") +
+      "Try not to leave everything to the last evening, in case your computer or internet has a problem.";
     $("deadlineMain").innerHTML = esc(r.round) + ": <strong>" + left + "</strong> (" + esc(C.longDate(r.admissions)) + ")";
     $("deadlineSub").textContent = "Financial aid due " + C.longDate(r.aid) + " (midnight Pacific). Decision by " + C.longDate(r.decisions) + "." +
       (m.roundChoiceExpired() ? " Your earlier round has closed, so I moved you to this one." : "");
@@ -641,6 +647,14 @@
     $("copyPlanBtn").addEventListener("click", async e => { if (currentPlan) flash(e.currentTarget, "Copied!", await copyText(C.planToText(currentPlan))); });
 
     // Trust tab
+    const G = D.ACC_GUIDE;
+    $("accGuideBody").innerHTML =
+      '<p class="guide-h">What counts</p><ul class="guide-list">' + G.counts.map(c => "<li>" + esc(c) + "</li>").join("") + "</ul>" +
+      '<p class="guide-no"><strong>Skip:</strong> ' + esc(G.notCounts) + "</p>" +
+      '<p class="guide-h">Make it strong: answer these</p><ul class="guide-list">' + G.ask.map(c => "<li>" + esc(c) + "</li>").join("") + "</ul>" +
+      '<p class="guide-h">Evidence</p><p><strong>Good:</strong> ' + esc(G.evidenceGood) + "</p><p><strong>Weak:</strong> " + esc(G.evidenceWeak) + "</p><p>" + esc(G.contact) + "</p>" +
+      '<p class="card-small muted">From Minerva\'s own advice: <a class="text-link" href="' + D.SOURCES.accTips + '" target="_blank" rel="noopener">4 tips</a> · ' +
+      '<a class="text-link" href="' + D.SOURCES.accExamples + '" target="_blank" rel="noopener">good vs. weak examples</a></p>';
     $("factSearch").addEventListener("input", e => renderFacts(e.target.value));
     $("factTopics").innerHTML = [{ id: "all", label: "All" }].concat(D.FACT_TOPICS).map(t =>
       '<button class="chip" type="button" aria-pressed="false" data-topic="' + t.id + '">' + esc(t.label) + "</button>").join("");

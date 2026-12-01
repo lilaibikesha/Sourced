@@ -25,6 +25,8 @@
     wscuc: "https://www.wscuc.org/institutions/minerva-university/",
     events: "https://www.minerva.edu/events/",
     webApp: "https://lilaibikesha.github.io/Sourced/application-buddy/app/",
+    accTips: "https://www.minerva.edu/blog/application-advice-4-tips-for-your-accomplishments/",
+    accExamples: "https://www.minerva.edu/blog/application-advice---how-to-best-present-your-accomplishments/",
     issues: "https://github.com/lilaibikesha/Sourced/issues/new?title=Application%20Buddy%3A%20",
   };
 
@@ -220,6 +222,14 @@
       a: "Not the challenges. Minerva asks for a desktop or laptop computer (no tablets or phones) and a quiet space. Buddy's website works on a phone, so you can check your plan anywhere.",
       sources: [{ label: "Admissions page: What to expect", url: SOURCES.admissions }],
       tags: "phone mobile tablet ipad laptop computer device webcam" },
+    { id: "accWhat", q: "What counts as an accomplishment?",
+      a: "More than awards. Minerva lists work experience, leadership (with or without a title), personal projects, competitions like Olympiads or Model UN, research, art, volunteering, summer programs and overcoming obstacles. Don't list regular classwork like being valedictorian or high exam marks: Minerva sees that in your transcript. You need at least 3 and can add up to 6; Minerva suggests at least 3 or 4.",
+      sources: [{ label: "Minerva blog: 4 tips for your accomplishments", url: SOURCES.accTips }, { label: "Minerva blog: how to present your accomplishments", url: SOURCES.accExamples }],
+      tags: "accomplishment achievement count what activities extracurricular job work family award classwork valedictorian" },
+    { id: "accEvidence", q: "What evidence do I attach to an accomplishment?",
+      a: "Something that proves your role and the numbers: a certificate, news article, website or video link, or a letter from someone close to the project. Photos of you taking part or slides are weak evidence. You also name a contact person who can confirm it, who can't be a family member or friend.",
+      sources: [{ label: "Minerva blog: how to present your accomplishments", url: SOURCES.accExamples }, { label: "Minerva blog: 4 tips", url: SOURCES.accTips }],
+      tags: "evidence proof attach certificate contact reference letter photo accomplishment" },
   ];
 
   const TYPE_LABEL = { form: "Form", timed: "Timed", writing: "Writing", verify: "Webcam", action: "Button", decision: "Optional" };
@@ -232,10 +242,24 @@
   // Plan tab: minutes per study day
   const PLAN_CHOICES = [15, 30, 45, 60, 90, 120, 180];
 
+  // Accomplishments helper. Every line is from Minerva's two official blog posts (SOURCES.accTips, SOURCES.accExamples).
+  const ACC_GUIDE = {
+    counts: ["Work experience, including a job you do to help your family", "Leading something, with or without a formal title",
+      "Personal projects, a startup, or something you created", "Competitions like Olympiads or Model UN", "Original research",
+      "Awards or honors", "Art, music, writing or performance", "Volunteering and community projects",
+      "Summer programs, exchanges, or courses you took on your own (like an online course)", "Overcoming a significant obstacle"],
+    notCounts: "Regular classwork, like being valedictorian or high marks on school or admissions exams. Minerva sees those in your transcript.",
+    ask: ["How many people did you compete against, lead, or help?", "How much money did you raise or manage?",
+      "What exactly was your role?", "What changed because of you?"],
+    evidenceGood: "A certificate, a news article, a website or video link, or a letter from someone close to the project that confirms your role and numbers.",
+    evidenceWeak: "Photos of you taking part, slides, or a certificate with only your name on it.",
+    contact: "You also give a contact person who can confirm it. Not a family member or a friend.",
+  };
+
   // Topics for the "Can I trust this?" tab. Every fact id appears in exactly one topic (a core test checks this).
   const FACT_TOPICS = [
     { id: "legit",    label: "Is it legit?",  ids: ["accredited", "fee", "commonApp", "binding", "once", "age"] },
-    { id: "applying", label: "Applying",      ids: ["tests", "prepare", "time", "device", "counselor", "received", "accommodations", "techIssues", "workshops"] },
+    { id: "applying", label: "Applying",      ids: ["tests", "prepare", "time", "device", "accWhat", "accEvidence", "counselor", "received", "accommodations", "techIssues", "workshops"] },
     { id: "money",    label: "Cost & aid",    ids: ["cost", "aidWho", "aidLate", "fafsa", "aidTime"] },
     { id: "dates",    label: "Deadlines",     ids: ["deadlines"] },
   ];
@@ -245,7 +269,7 @@
     "4 Achievements", "5 Achievements Excellent!", "6 Achievements Perfect!"];
 
   root.BuddyData = {
-    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS, FACT_TOPICS,
+    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS, FACT_TOPICS, ACC_GUIDE,
     TYPE_LABEL, TIME_CHOICES, PLAN_CHOICES, ACCOMPLISHMENT_LABELS,
     DEFAULT_MINUTES: 60,     // "right now" time when none is picked
     FOCUS_BUFFER: 5,         // timed steps need their max time + 5 min

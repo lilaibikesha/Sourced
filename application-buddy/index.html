@@ -25,7 +25,7 @@
   .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
   .hero h1 { font-weight: 400; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; margin: 0 0 16px; }
   .hero p { font-size: 19px; opacity: .92; margin: 0 0 26px; max-width: 34em; }
-  .hero img { width: 100%; max-width: 360px; justify-self: center; border-radius: 6px; border-top: 4px solid var(--gold); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .hero img { width: 100%; max-width: 360px; max-height: 600px; object-fit: cover; object-position: top; justify-self: center; border-radius: 6px; border-top: 4px solid var(--gold); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 8px; border: 1px solid var(--gold); background: var(--gold); color: #000;
          font: 700 15px var(--sans); text-decoration: none; margin: 0 10px 10px 0; }
   .btn:hover { background: var(--gold-dark); color: #000; }
@@ -86,7 +86,7 @@
         <a class="btn ghost" href="#install">Get the Chrome extension</a>
         <p class="small">No sign-up, nothing to install. Just looking? <a href="../application-buddy-extension/test/run-fake-application.html" style="color:#fff">Try it on a practice application</a>.</p>
       </div>
-      <img src="img/progress.png" alt="Application Buddy side panel: 3 of 16 steps done, about 3 h 35 min left, next step Math challenge with a list of what to have ready.">
+      <img src="img/progress.png" alt="Application Buddy: 3 of 16 steps done, 35 days left for Regular Decision I, and the next step, the Math challenge (8 min).">
     </div>
   </div>
 
@@ -96,11 +96,11 @@
       <p class="lead">Built from Minerva's real application screens (16 required steps, the real order and lock rules) and checked against Minerva's own pages.</p>
       <div class="grid3">
         <div class="card"><h3>Your next step</h3>
-          <ul><li>Progress and time left for all 16 steps, with fireworks when you finish one</li><li>The next step that fits the time you have right now</li><li>What to have ready: laptop, webcam, calculator, photo ID</li><li>Counselor email, plus a follow-up a week later</li><li>Share a view-only link with family or a counselor</li><li>Accommodations reminder before timed challenges</li><li>Check an accomplishment description against the 500-character limit and Minerva's tips (never saved)</li></ul></div>
+          <ul><li>Progress and time left for all 16 steps, with fireworks when you finish one</li><li>The next step that fits the time you have right now</li><li>What to have ready: laptop, webcam, calculator, photo ID</li><li>Counselor email, plus a follow-up a week later</li><li>Share a view-only link with family or a counselor</li><li>Accommodations reminder before timed challenges</li><li>What counts as an accomplishment, and a description checker based on Minerva's own tips (never saved)</li></ul></div>
         <div class="card"><h3>A plan for your week</h3>
           <ul><li>Pick minutes per day and the days you can work</li><li>Never more than 2 timed challenges in a day</li><li>See your finish date and spare days before the deadline</li><li>Add it to Google, Apple or Outlook calendar</li><li>Optional study-day reminders</li></ul></div>
         <div class="card"><h3>Can I trust this?</h3>
-          <ul><li>21 straight answers: accreditation, cost, aid, SAT, deadlines, binding…</li><li>Every answer links to its official source</li><li>Independent sources marked (like the accreditor's own directory)</li><li>Rechecked Dec 1, 2026</li></ul></div>
+          <ul><li>23 straight answers in 4 topics: accreditation, cost, aid, SAT, deadlines, what counts as an accomplishment…</li><li>Every answer links to its official source</li><li>Independent sources marked (like the accreditor's own directory)</li><li>Rechecked Dec 1, 2026</li></ul></div>
       </div>
     </div>
   </section>
@@ -122,7 +122,7 @@
       <h2>Get the Chrome extension (about 2 minutes)</h2>
       <p class="lead">The extension puts the same Buddy in Chrome's side panel, right next to the application, and adds study-day reminders. It isn't in the Chrome Web Store yet, so you install it in developer mode. It works in Chrome, Edge and Brave on a laptop or desktop. Don't want to install anything? <a href="app/">Use Buddy in your browser</a>.</p>
       <ol class="steps">
-        <li><a href="https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.5.0/application-buddy-0.5.0.zip">Download application-buddy-0.5.0.zip</a> and unzip it. (All versions: <a href="https://github.com/lilaibikesha/Sourced/releases">releases</a>.)</li>
+        <li><a href="https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.6.0/application-buddy-0.6.0.zip">Download application-buddy-0.6.0.zip</a> and unzip it. (All versions: <a href="https://github.com/lilaibikesha/Sourced/releases">releases</a>.)</li>
         <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong> (top right).</li>
         <li>Click <strong>Load unpacked</strong> and choose the unzipped folder.</li>
         <li>Pin Buddy from the puzzle-piece menu, then click its icon (or press <code>Alt+Shift+B</code>) to open the side panel.</li>
@@ -131,7 +131,19 @@
     </div>
   </section>
 
-  <section class="alt" id="privacy">
+  <section class="alt" id="others">
+    <div class="wrap">
+      <h2>For families, counselors and schools</h2>
+      <p class="lead">Applying is easier with someone in your corner. Buddy makes it simple to bring them in, without accounts.</p>
+      <div class="grid3">
+        <div class="card"><h3>Share your progress</h3><p>In your checklist, tap <strong>Copy view-only link</strong> and send it to a parent, counselor or mentor. They see which steps are done, and nothing else.</p></div>
+        <div class="card"><h3>Print a checklist</h3><p>On the <a href="app/">website</a>, <strong>Print my checklist</strong> gives a one-page list with your ticks and deadline, for family who prefer paper.</p></div>
+        <div class="card"><h3>Add Buddy to your site</h3><p>Schools and programs can <a href="share.html">paste a card, a button or the full Buddy</a> into any web page. Free, no tracking.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
     <div class="wrap">
       <h2>Private by design</h2>
       <p class="lead">Applicants trust this with something important, so Buddy keeps almost nothing, and keeps it on your device.</p>
@@ -159,7 +171,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Minerva Application Buddy · v0.5.0 · Part of <a href="../index.html">Sourced</a> · <a href="share.html">Add Buddy to your site</a> · <a href="https://github.com/lilaibikesha/Sourced">Source on GitHub</a> · <a href="#privacy">Privacy</a></p>
+    <p>Minerva Application Buddy · v0.6.0 · Part of <a href="../index.html">Sourced</a> · <a href="share.html">Add Buddy to your site</a> · <a href="https://github.com/lilaibikesha/Sourced">Source on GitHub</a> · <a href="#privacy">Privacy</a></p>
     <p>Unofficial student project, not affiliated with Minerva University. Facts last checked Dec 1, 2026 against minerva.edu and wscuc.org.</p>
   </div>
 </footer>
