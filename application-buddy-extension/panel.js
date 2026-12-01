@@ -146,7 +146,7 @@
     const m = M();
     $("welcomeCard").hidden = state.welcomed || m.doneCount() > 0;
     renderProgress(m); renderTimeLeft(m); renderAid(m); renderCounselor(m); renderNext(m);
-    renderMeter(m); renderChips(); renderDeadline(m); renderTodayLine(m);
+    renderMeter(m); renderChips(); renderDeadline(m); renderTodayLine(m); renderAidSteps(m);
   }
 
   // "Today's plan: Math + Reasoning (40 min)" under the next-step card, linking to the Plan tab.
@@ -288,6 +288,15 @@
     }
   }
 
+  function renderAidSteps(m) {
+    const card = $("aidSteps");
+    card.hidden = m.isDone("submit") && m.isDone("financialAid");
+    const r = m.round();
+    const n = D.AID_STEPS.filter(a => state.aidSteps[a.id]).length;
+    $("aidCount").textContent = n ? n + " of 3" : (r ? "due " + C.longDate(r.aid) : "");
+    D.AID_STEPS.forEach(a => { const box = document.querySelector('[data-aid="' + a.id + '"]'); if (box) box.checked = !!state.aidSteps[a.id]; });
+  }
+
   function renderMeter(m) {
     const show = m.isDone("part1") && !m.isDone("closePart3");
     $("meterCard").hidden = !show;
@@ -414,6 +423,13 @@
 
   function planOpts() { return { minutes: state.plan.minutes, days: state.plan.days, finishEarly: state.plan.finishEarly }; }
 
+  function renderPlanAidNote(m) {
+    const r = m.round(), show = !!r && !m.isDone("financialAid") && C.daysBetween(m.today, r.aid) >= 0;
+    $("planAidNote").hidden = !show;
+    if (show) $("planAidNote").innerHTML = "<strong>Applying for financial aid?</strong> It isn't in this plan. Do its 3 steps by " + esc(C.longDate(r.aid)) +
+      ' (midnight Pacific). <button class="link-btn" type="button" id="planAidLink">See the steps</button>';
+  }
+
   function renderPlan() {
     document.querySelectorAll("#planMinutes .chip").forEach(c => c.setAttribute("aria-pressed", String(Number(c.dataset.minutes) === state.plan.minutes)));
     document.querySelectorAll("#planDays .chip").forEach(c => c.setAttribute("aria-pressed", String(!!state.plan.days[Number(c.dataset.day)])));
@@ -421,6 +437,7 @@
     $("remindOn").checked = state.reminder.on;
     $("remindTime").value = state.reminder.time;
     $("remindTimeRow").classList.toggle("off", !state.reminder.on);
+    renderPlanAidNote(M());
 
     const m = M();
     const plan = currentPlan = C.buildPlan(m, planOpts());
@@ -630,6 +647,11 @@
       if (/^\d{2}:\d{2}$/.test(e.target.value)) { state.reminder.time = e.target.value; update(); }
     });
     $("todayLine").addEventListener("click", () => window.showTab("tabBtnPlan"));
+    $("planAidNote").addEventListener("click", e => {
+      if (!e.target.closest("#planAidLink")) return;
+      window.showTab("tabBtnProgress"); $("aidSteps").open = true;
+      $("aidSteps").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
     $("planList").addEventListener("change", e => {
       const id = e.target.dataset.planStep; if (!id) return;
       const before = JSON.stringify(state);
@@ -647,6 +669,16 @@
     $("copyPlanBtn").addEventListener("click", async e => { if (currentPlan) flash(e.currentTarget, "Copied!", await copyText(C.planToText(currentPlan))); });
 
     // Trust tab
+    $("aidList").innerHTML = D.AID_STEPS.map(a =>
+      '<li><label class="check"><input type="checkbox" data-aid="' + a.id + '"> <span><strong>' + esc(a.name) + "</strong><br><small>" + esc(a.detail) +
+      ' <a class="text-link" href="' + esc(a.link.url) + '" target="_blank" rel="noopener">' + esc(a.link.label) + "</a></small></span></label></li>").join("");
+    $("aidList").addEventListener("change", e => {
+      const id = e.target.dataset.aid; if (!id) return;
+      if (e.target.checked) state.aidSteps[id] = true; else delete state.aidSteps[id];
+      const all = D.AID_STEPS.every(a => state.aidSteps[a.id]);
+      if (all && !M().isDone("financialAid")) { C.setStepDone(state, auto, "financialAid", true, today()); toast("Financial aid application done. Well done!"); }
+      update();
+    });
     const G = D.ACC_GUIDE;
     $("accGuideBody").innerHTML =
       '<p class="guide-h">What counts</p><ul class="guide-list">' + G.counts.map(c => "<li>" + esc(c) + "</li>").join("") + "</ul>" +

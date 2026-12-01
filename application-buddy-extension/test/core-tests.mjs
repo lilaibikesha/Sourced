@@ -270,6 +270,10 @@ test("view-only share code round-trips steps, round and date, and rejects junk",
   eq(Object.keys(back.state.done).sort().join(","), "math,part1"); eq(back.state.round, "rd2"); eq(back.state.asked, true); eq(back.date, TODAY);
   eq(C.readShareCode("not-a-code"), null); eq(C.readShareCode(""), null);
 });
+test("financial aid sub-steps: known ids kept, junk dropped, and every step has an https link", () => {
+  eq(Object.keys(C.normalizeState({ aidSteps: { css: true, documents: true, hack: true, questionnaire: "yes" } }).aidSteps).sort().join(","), "css,documents");
+  eq(D.AID_STEPS.length, 3); ok(D.AID_STEPS.every(a => /^https:\/\//.test(a.link.url)));
+});
 test("badge text", () => {
   eq(C.badgeText(C.model(fresh(), {}, TODAY)), ""); const s = fresh(); s.done.part1 = true;
   eq(C.badgeText(C.model(s, {}, TODAY)), "1/16"); eq(C.badgeText(C.model(doneAll(fresh()), {}, TODAY)), "✓");

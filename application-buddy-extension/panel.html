@@ -111,6 +111,12 @@
 
 
         <!-- Accomplishments meter (same labels as the real Part 3 page) -->
+        <details class="card aid-steps" id="aidSteps">
+          <summary><span class="card-title">Applying for financial aid?</span> <span class="aid-count" id="aidCount"></span></summary>
+          <p class="card-small muted">Optional. Do all 3 by your round's aid deadline, before your admissions decision. You can't apply after it, and there are no extensions.</p>
+          <ol class="aid-list" id="aidList"></ol>
+          <p class="card-small muted">Questions: <a class="text-link" href="mailto:newstudentaid@minerva.edu">newstudentaid@minerva.edu</a> · <a class="text-link" href="https://www.minerva.edu/undergraduate/financial-aid/" target="_blank" rel="noopener">Source: Minerva's financial aid page</a></p>
+        </details>
         <div class="card meter-card" id="meterCard" hidden>
           <p class="card-title">Accomplishments saved in Part 3</p>
           <div class="meter-row">
@@ -177,6 +183,7 @@
         <label class="check plain"><input type="checkbox" id="planEarly"> <span>Finish 2 days before the deadline, just in case</span></label>
 
         <div class="card plan-summary" id="planSummary" role="status"></div>
+        <p class="plan-aid-note" id="planAidNote" hidden></p>
         <ol class="plan-days" id="planList"></ol>
 
         <div class="card reminder-card">

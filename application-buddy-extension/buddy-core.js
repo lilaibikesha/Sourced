@@ -51,7 +51,7 @@
   function freshState() {
     return { done: {}, doneOn: {}, welcomed: false, asked: false, askedOn: null, time: null, round: null, accomplishments: 0,
       plan: { minutes: 60, days: [false, true, true, true, true, true, true], finishEarly: true },
-      reminder: { on: false, time: "17:00" } };
+      reminder: { on: false, time: "17:00" }, aidSteps: {} };
   }
 
   function normalizeState(raw) {
@@ -70,6 +70,7 @@
       if (Array.isArray(raw.plan.days) && raw.plan.days.length === 7) clean.plan.days = raw.plan.days.map(Boolean);
       if (typeof raw.plan.finishEarly === "boolean") clean.plan.finishEarly = raw.plan.finishEarly;
     }
+    if (raw.aidSteps && typeof raw.aidSteps === "object") D.AID_STEPS.forEach(a => { if (raw.aidSteps[a.id] === true) clean.aidSteps[a.id] = true; });
     if (raw.reminder && typeof raw.reminder === "object") {
       clean.reminder.on = raw.reminder.on === true;
       if (/^([01]\d|2[0-3]):[0-5]\d$/.test(raw.reminder.time)) clean.reminder.time = raw.reminder.time;

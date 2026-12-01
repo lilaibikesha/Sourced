@@ -230,6 +230,26 @@
       a: "Something that proves your role and the numbers: a certificate, news article, website or video link, or a letter from someone close to the project. Photos of you taking part or slides are weak evidence. You also name a contact person who can confirm it, who can't be a family member or friend.",
       sources: [{ label: "Minerva blog: how to present your accomplishments", url: SOURCES.accExamples }, { label: "Minerva blog: 4 tips", url: SOURCES.accTips }],
       tags: "evidence proof attach certificate contact reference letter photo accomplishment" },
+    { id: "wCss", q: "What is the CSS Profile?",
+      a: "A financial aid form run by the College Board (not by Minerva). Every Minerva aid applicant fills it in, as a dependent, using Minerva's school code 6033. It has a fee, and Minerva offers no fee waivers for it.",
+      sources: [{ label: "Financial aid page: Step 1", url: SOURCES.aid }],
+      tags: "css profile college board form what is word meaning 6033 code" },
+    { id: "wTranscript", q: "What are \"academic records\" or a transcript?",
+      a: "The official list of your courses and grades from school. Minerva reviews your most recent three years, and a counselor or other school official verifies them.",
+      sources: [{ label: "Admissions page: Your Academic Background", url: SOURCES.admissions }],
+      tags: "transcript records grades marks report card what is word meaning" },
+    { id: "wRounds", q: "What are Early Action and Regular Decision?",
+      a: "They are application rounds, each with its own deadlines. Early Action (Nov 1) has an optional binding choice; Regular Decision I (Jan 5) and II (Mar 2) are never binding. Pick any open round: you only apply once a year.",
+      sources: [{ label: "Apply page: Know Your Timeline", url: SOURCES.apply }, { label: "Admissions page", url: SOURCES.admissions }],
+      tags: "early action regular decision round cycle what is word meaning ea rd" },
+    { id: "wNeedAware", q: "What does \"need-aware\" mean?",
+      a: "Minerva says financial aid availability may be considered in admissions decisions. Aid is need-based, limited, and there are no full-ride packages; every family is expected to contribute something.",
+      sources: [{ label: "Financial aid page: Minerva's Approach", url: SOURCES.aid }],
+      tags: "need aware need-blind admissions aid what is word meaning efc contribution" },
+    { id: "wWorkStudy", q: "What is work-study?",
+      a: "A part of some aid packages where you work while studying. Minerva says students can earn up to about $5,000 a year this way. Packages can also include scholarships (not repaid) and low-interest loans.",
+      sources: [{ label: "Financial aid page: Types of support", url: SOURCES.aid }],
+      tags: "work study job earn scholarship loan what is word meaning package" },
   ];
 
   const TYPE_LABEL = { form: "Form", timed: "Timed", writing: "Writing", verify: "Webcam", action: "Button", decision: "Optional" };
@@ -241,6 +261,19 @@
   ];
   // Plan tab: minutes per study day
   const PLAN_CHOICES = [15, 30, 45, 60, 90, 120, 180];
+
+  // Financial aid, step by step. Everything here is from minerva.edu/undergraduate/financial-aid (checked Dec 1, 2026).
+  const AID_STEPS = [
+    { id: "css", name: "Complete the CSS Profile",
+      detail: "On the College Board site, as a dependent, with Minerva's school code 6033. It has a fee and Minerva offers no fee waivers. Minerva can't process your aid application until it's submitted and paid.",
+      link: { label: "CSS Profile", url: "https://cssprofile.collegeboard.org/" } },
+    { id: "questionnaire", name: "Fill in Minerva's Financial Aid Questionnaire",
+      detail: "In the Financial Aid Center, after the CSS Profile. It asks more about your family's finances.",
+      link: { label: "Financial Aid Center", url: "https://www.minerva.edu/application/login/?next=/financial-aid-center/" } },
+    { id: "documents", name: "Upload your documents",
+      detail: "Income statements (tax returns, W-2s or your country's equivalent) and parent or guardian bank statements for the last 12 months (checking, savings and investments). Start several weeks early: banks and offices can be slow.",
+      link: { label: "Financial Aid Handbook", url: "https://drive.google.com/file/d/1o1NJJUs-hBQ_ZvZ1ijMXBvwQLkllYQfs/view?usp=sharing" } },
+  ];
 
   // Accomplishments helper. Every line is from Minerva's two official blog posts (SOURCES.accTips, SOURCES.accExamples).
   const ACC_GUIDE = {
@@ -262,6 +295,7 @@
     { id: "applying", label: "Applying",      ids: ["tests", "prepare", "time", "device", "accWhat", "accEvidence", "counselor", "received", "accommodations", "techIssues", "workshops"] },
     { id: "money",    label: "Cost & aid",    ids: ["cost", "aidWho", "aidLate", "fafsa", "aidTime"] },
     { id: "dates",    label: "Deadlines",     ids: ["deadlines"] },
+    { id: "words",    label: "Words to know", ids: ["wCss", "wTranscript", "wRounds", "wNeedAware", "wWorkStudy"] },
   ];
 
   // Accomplishments meter labels, copied from the real Part 3 page
@@ -269,7 +303,7 @@
     "4 Achievements", "5 Achievements Excellent!", "6 Achievements Perfect!"];
 
   root.BuddyData = {
-    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS, FACT_TOPICS, ACC_GUIDE,
+    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS, FACT_TOPICS, ACC_GUIDE, AID_STEPS,
     TYPE_LABEL, TIME_CHOICES, PLAN_CHOICES, ACCOMPLISHMENT_LABELS,
     DEFAULT_MINUTES: 60,     // "right now" time when none is picked
     FOCUS_BUFFER: 5,         // timed steps need their max time + 5 min

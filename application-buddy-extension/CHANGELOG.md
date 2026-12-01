@@ -2,6 +2,10 @@
 
 ## Unreleased (on the website now; next extension zip)
 
+- **Financial aid in 3 steps** ("Applying for financial aid?" card): CSS Profile (school code 6033, fee, no waivers), Minerva's Financial Aid Questionnaire, then income statements and 12 months of parent/guardian bank statements. Tick each one; finishing all 3 ticks the financial aid step. From Minerva's financial aid page, with links to the CSS Profile, Financial Aid Center and Financial Aid Handbook.
+- **"Words to know"** topic in "Can I trust this?": CSS Profile, transcript, Early Action vs. Regular Decision, need-aware, work-study. 28 sourced answers in 5 topics.
+- My plan reminds you that financial aid isn't in the plan, with its deadline and a link to the 3 steps.
+
 - **Accessibility pass** with axe-core on the website, landing page, share page, panel and practice application, in light and dark mode: fixed low-contrast text (counselor card note, closed rounds in the dates table, practice-application labels), heading order in the trust tab, and added landmarks and a page heading. All pages now report 0 violations.
 - **Install walkthrough** on the landing page: each step has a small picture of what to click in Chrome (Developer mode, Load unpacked, the puzzle piece and pin), plus "Something didn't work?" fixes for the 3 most common problems.
 - `docs/application-buddy/SHARE-FORMAT.md`: how Parent Hub (or any app) can read a view-only link, with the step ids.
