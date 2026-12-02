@@ -471,9 +471,8 @@
       sum.innerHTML = "<strong>" + plan.days.length + " study days</strong>, finishing " + esc(C.dayLabel(plan.finish)) + ". No open deadline this cycle.";
     } else if (plan.fits) {
       sum.classList.add("ok");
-      sum.innerHTML = "<strong>You'll finish " + esc(C.dayLabel(plan.finish)) + "</strong>, " + plan.spareDays + " day" + (plan.spareDays === 1 ? "" : "s") +
-        " before the " + esc(plan.round.round) + " deadline (" + esc(C.longDate(plan.round.admissions)) + "). " +
-        plan.days.length + " study days, about " + esc(C.formatMinutes(plan.totalMinutes)) + " in total.";
+      sum.innerHTML = "<strong>Done by " + esc(C.dayLabel(plan.finish)) + "</strong><br><span class=\"plan-sum-sub\">" + plan.days.length + " study days · " +
+        plan.spareDays + " day" + (plan.spareDays === 1 ? "" : "s") + " before the " + esc(C.longDate(plan.round.admissions)) + " deadline</span>";
     } else {
       sum.classList.add("warn");
       const sug = C.suggestMinutes(m, planOpts());
@@ -499,7 +498,21 @@
         }).join("") + "</ul></li>";
     }).join("");
     $("planActions").hidden = !plan.days.length;
+    // Keep the tab short: the next 3 study days, the rest behind "Show all".
+    const extra = plan.days.length - 3;
+    $("planList").classList.toggle("all", planShowAll);
+    $("planMore").hidden = extra <= 0;
+    if (extra > 0) $("planMore").textContent = planShowAll ? "Show less" : "Show all " + plan.days.length + " days";
+    // "Mon–Sat" instead of "Mon, Tue, Wed, Thu, Fri, Sat"
+    const runs = []; DAY_ORDER.forEach((d, i) => { if (!state.plan.days[d]) return;
+      const last = runs[runs.length - 1]; if (last && last.end === i - 1) last.end = i; else runs.push({ start: i, end: i }); });
+    const on = runs.map(r => r.end - r.start >= 2 ? DAY_NAMES[DAY_ORDER[r.start]] + "–" + DAY_NAMES[DAY_ORDER[r.end]]
+      : DAY_ORDER.slice(r.start, r.end + 1).map(d => DAY_NAMES[d]).join(", "));
+    const offN = state.plan.offDates.filter(d => d >= today()).length;
+    $("planSettingsSum").textContent = C.formatMinutes(state.plan.minutes) + " a day · " + (state.plan.days.every(Boolean) ? "every day" : on.join(", ")) +
+      (offN ? " · " + offN + " day" + (offN === 1 ? "" : "s") + " off" : "") + (state.reminder.on ? " · reminder " + state.reminder.time : "");
   }
+  let planShowAll = false;
 
   /* =====================================================================
      5. TRUST TAB
@@ -693,6 +706,7 @@
       update();
       toast("Nice. " + (id === "counselor" ? "Counselor email" : C.stepById(id).short) + " done.", () => { state = C.normalizeState(JSON.parse(before)); update(); });
     });
+    $("planMore").addEventListener("click", () => { planShowAll = !planShowAll; renderPlan(); });
     $("planSummary").addEventListener("click", e => {
       const b = e.target.closest("[data-suggest]"); if (!b) return;
       state.plan.minutes = Number(b.dataset.suggest); update();

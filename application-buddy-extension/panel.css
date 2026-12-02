@@ -473,3 +473,18 @@ details.fact > ul.sources { margin: 10px 16px 0; }
 .email-lang { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 10px; font: 12.5px var(--sans); color: var(--muted); }
 .email-lang button { font: 600 12.5px var(--sans); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--goldenrod); background: var(--bg); color: var(--text); }
 .email-lang button[aria-pressed="true"] { background: var(--goldenrod); color: #000; }
+
+/* My plan, short: next 3 days, settings folded */
+#planList:not(.all) > li:nth-child(n+4) { display: none; }
+.plan-more { display: inline-block; margin: 2px 0 14px; font-size: 13.5px; }
+.plan-settings { padding: 0; margin-top: 4px; }
+.plan-settings > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+  font: 700 14px var(--sans); color: var(--text); }
+.plan-settings > summary::-webkit-details-marker { display: none; }
+.plan-settings > summary::after { content: "+"; margin-left: auto; color: var(--tangerine); font-size: 18px; }
+.plan-settings[open] > summary::after { content: "\2212"; }
+.plan-settings-sum { font-weight: 400; font-size: 13px; color: var(--muted); }
+.plan-settings > :not(summary) { margin-left: 16px; margin-right: 16px; }
+.plan-settings > :last-child { margin-bottom: 14px; }
+.plan-settings .reminder-card { margin: 10px 16px; }
+.plan-sum-sub { font: 13.5px var(--sans); color: var(--muted); }

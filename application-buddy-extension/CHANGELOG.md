@@ -1,5 +1,9 @@
 # Changelog: Minerva Application Buddy
 
+## Unreleased (on the website now; next extension zip)
+
+- **Shorter My plan**: it opens with "Done by <date>" and the next 3 study days ("Show all" for the rest). Time per day, days, days off, "finish early" and reminders are folded into **Change my schedule**, with a one-line summary like "1 h a day · Mon–Sat". The long explanation is now one small line inside it.
+
 ## 0.9.0 (Dec 1, 2026): days off in your plan, dates on done steps, practice financial aid
 
 - **Days off** in My plan: add up to 10 specific dates (exams, travel, a family event) on top of the weekday chips. The plan skips them, and so do the daily reminders. Each one has a Remove button; past days off drop off the list.

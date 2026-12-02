@@ -176,43 +176,39 @@
 
       <!-- ============ TAB 2: MY PLAN ============ -->
       <section class="tab-panel" id="tabPlan" role="tabpanel" aria-labelledby="tabBtnPlan" hidden>
-        <div class="block">
-          <h2 class="section-title">Spread what's left over your week</h2>
-          <p class="muted small">Buddy keeps the real order (Verify ID before Expression, Close before Submit), never stacks more than 2 timed challenges in a day, and splits Accomplishments into sittings.</p>
-        </div>
-
-        <div class="block">
-          <p class="q" id="planMinQ">Time per study day</p>
-          <div class="chips" id="planMinutes" role="group" aria-labelledby="planMinQ"></div>
-        </div>
-        <div class="block">
-          <p class="q" id="planDaysQ">Days I can work</p>
-          <div class="chips days" id="planDays" role="group" aria-labelledby="planDaysQ"></div>
-        </div>
-        <div class="block">
-          <p class="q" id="planOffQ">Days off</p>
-          <p class="muted small">Exams, travel, a family event: up to 10 dates the plan will skip.</p>
-          <div class="off-add"><input type="date" id="offDateInput" aria-labelledby="planOffQ"> <button class="btn btn-secondary btn-small" id="offDateAdd" type="button">Add day off</button></div>
-          <p class="off-msg" id="offDateMsg" role="status"></p>
-          <ul class="off-list" id="offDateList" aria-label="Your days off" hidden></ul>
-        </div>
-        <label class="check plain"><input type="checkbox" id="planEarly"> <span>Finish 2 days before the deadline, just in case</span></label>
-
         <div class="card plan-summary" id="planSummary" role="status"></div>
         <p class="plan-aid-note" id="planAidNote" hidden></p>
         <ol class="plan-days" id="planList"></ol>
+        <button class="link-btn plan-more" id="planMore" type="button" hidden></button>
 
-        <div class="card reminder-card">
-          <label class="check plain"><input type="checkbox" id="remindOn"> <span>Remind me on study days</span></label>
-          <label class="remind-time" id="remindTimeRow">at <input type="time" id="remindTime" value="17:00"></label>
-          <p class="card-small muted">One notification from this browser on days your plan has work, and in the last 3 days before the deadline. Nothing is sent anywhere.</p>
-        </div>
+        <details class="card plan-settings" id="planSettings">
+          <summary><span>Change my schedule</span> <span class="plan-settings-sum" id="planSettingsSum"></span></summary>
+          <div class="block">
+            <p class="q" id="planMinQ">Time per study day</p>
+            <div class="chips" id="planMinutes" role="group" aria-labelledby="planMinQ"></div>
+          </div>
+          <div class="block">
+            <p class="q" id="planDaysQ">Days I can work</p>
+            <div class="chips days" id="planDays" role="group" aria-labelledby="planDaysQ"></div>
+          </div>
+          <div class="block">
+            <p class="q" id="planOffQ">Days off <span class="muted small">(exams, travel: up to 10)</span></p>
+            <div class="off-add"><input type="date" id="offDateInput" aria-labelledby="planOffQ"> <button class="btn btn-secondary btn-small" id="offDateAdd" type="button">Add day off</button></div>
+            <p class="off-msg" id="offDateMsg" role="status"></p>
+            <ul class="off-list" id="offDateList" aria-label="Your days off" hidden></ul>
+          </div>
+          <label class="check plain"><input type="checkbox" id="planEarly"> <span>Finish 2 days before the deadline, just in case</span></label>
+          <div class="reminder-card">
+            <label class="check plain"><input type="checkbox" id="remindOn"> <span>Remind me on study days</span></label>
+            <label class="remind-time" id="remindTimeRow">at <input type="time" id="remindTime" value="17:00"></label>
+          </div>
+          <p class="card-small muted">Buddy keeps the real order, never puts more than 2 timed challenges in a day, and splits Accomplishments into sittings.</p>
+        </details>
 
         <div class="card-actions" id="planActions">
-          <button class="btn" id="icsBtn" type="button">Add to my calendar (.ics)</button>
+          <button class="btn" id="icsBtn" type="button">Add to my calendar</button>
           <button class="btn btn-secondary" id="copyPlanBtn" type="button">Copy as text</button>
         </div>
-        <p class="footnote">The calendar file is made on your device. Nothing is uploaded.</p>
       </section>
 
       <!-- ============ TAB 3: CAN I TRUST THIS? ============ -->

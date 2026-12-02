@@ -58,9 +58,10 @@ frame.onload = async () => {
 
     // Plan tab
     await click($("tabBtnPlan"));
-    check("plan tab shows study days", d.querySelectorAll("#planList > li").length > 0 && /finish/i.test(text("planSummary")), text("planSummary"));
+    check("plan tab shows study days", d.querySelectorAll("#planList > li").length > 0 && /done by|ends|finish/i.test(text("planSummary")), text("planSummary"));
     await click(d.querySelector('#planMinutes .chip[data-minutes="15"]'));
     const days15 = d.querySelectorAll("#planList > li").length;
+    check("plan stays short: at most 3 days shown until 'Show all'", [...d.querySelectorAll("#planList > li")].filter(li => getComputedStyle(li).display !== "none").length <= 3 && !$("planMore").hidden);
     await click(d.querySelector('#planMinutes .chip[data-minutes="120"]'));
     check("more minutes per day = fewer study days", d.querySelectorAll("#planList > li").length < days15, days15);
     // Days off
