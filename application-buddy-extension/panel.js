@@ -558,7 +558,7 @@
      ===================================================================== */
   function bind() {
     // Tabs (click + arrow keys)
-    const tabs = [$("tabBtnProgress"), $("tabBtnPlan"), $("tabBtnTrust")];
+    const tabs = [$("tabBtnProgress"), $("tabBtnPlan"), $("tabBtnTrust"), $("tabBtnAsk")];
     const selectTab = tab => tabs.forEach(t => {
       const on = t === tab;
       t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
@@ -715,6 +715,59 @@
       if (currentPlan) download("minerva-application-plan.ics", "text/calendar", C.planToICS(currentPlan));
     });
     $("copyPlanBtn").addEventListener("click", async e => { if (currentPlan) flash(e.currentTarget, "Copied!", await copyText(C.planToText(currentPlan))); });
+
+    // Ask tab (on-device; text is never saved)
+    let askMode = "auto";
+    const TRY = ["Is there an application fee?", "Do I need the SAT or ACT?", "Can I apply on my phone?",
+      "I worked 15 hours a week at a bakery for two years to help my family pay rent."];
+    $("askTry").innerHTML = '<p class="muted small">Try:</p>' + TRY.map(t => '<button class="link-btn ask-try-btn" type="button">' + esc(t) + "</button>").join("");
+    $("askTry").addEventListener("click", e => { const b = e.target.closest(".ask-try-btn"); if (!b) return; $("askInput").value = b.textContent; askNow(); });
+    document.querySelector(".ask-modes").addEventListener("click", e => {
+      const c = e.target.closest("[data-ask-mode]"); if (!c) return;
+      askMode = c.dataset.askMode;
+      document.querySelectorAll("[data-ask-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+      $("askInput").placeholder = askMode === "accomplishment" ? "Paste one accomplishment: what you did, your role, and any numbers…"
+        : askMode === "question" ? "e.g. Can international students get financial aid?" : "e.g. Do I need the SAT?  or  I volunteer at an animal shelter every weekend…";
+    });
+    $("askForm").addEventListener("submit", e => { e.preventDefault(); askNow(); });
+    $("askInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askNow(); } });
+    $("askClear").addEventListener("click", () => { $("askLog").innerHTML = ""; $("askInput").value = ""; $("askTry").hidden = false; $("askInput").focus(); });
+    function askNow() {
+      const text = $("askInput").value.trim(); if (!text) return;
+      const r = C.askBuddy(text, askMode);
+      const you = '<div class="ask-msg you"><p>' + esc(text) + "</p></div>";
+      let html = "";
+      if (r.kind === "answer") {
+        const top = r.matches[0], rel = r.matches.slice(1).filter(x => x.score >= top.score * 0.75);
+        html = '<p class="ask-q">' + esc(top.fact.q) + "</p><p>" + esc(top.fact.a) + '</p><ul class="sources">' +
+          top.fact.sources.map(x => '<li><a class="text-link" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a></li>").join("") + "</ul>" +
+          (rel.length ? '<p class="muted small">Related: ' + rel.map(x => '<button class="link-btn ask-rel" type="button">' + esc(x.fact.q) + "</button>").join(" · ") + "</p>" : "");
+      } else if (r.kind === "none") {
+        html = "<p><strong>I don't have a sourced answer for that.</strong> Buddy only answers from Minerva's official pages, so it won't guess.</p>" +
+          '<p class="muted small">Try other words, look in <button class="link-btn" type="button" data-go-qa>Q&amp;A</button>, or ask <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a>. ' +
+          "Describing an accomplishment? Choose <strong>Sort my accomplishment</strong> above.</p>";
+      } else if (r.kind === "accomplishment") {
+        const cats = r.categories;
+        html = (cats.length
+          ? '<p class="ask-q">Sounds like: ' + cats.map(c => '<span class="ask-cat">' + esc(c.cat.label) + "</span>").join(" ") + "</p>" +
+            '<p class="muted small">Because you mentioned ' + esc([...new Set(cats.flatMap(c => c.hits.map(h => h.trim())))].slice(0, 4).map(h => '"' + h + '"').join(", ")) + ".</p>"
+          : '<p class="ask-q">I couldn\'t tell which kind of accomplishment this is.</p><p class="muted small">Say what you did and your role, like "I led…", "I worked…", "I built…". Minerva counts jobs, family responsibilities, leadership, projects, competitions, research, art, volunteering, programs and overcoming obstacles.</p>') +
+          (r.classwork ? '<p class="ask-warn">This sounds like regular classwork (grades, valedictorian, exam scores). Minerva asks you not to list that: it sees your grades in your transcript.</p>' : "") +
+          (cats[0] ? "<p><strong>Make it strong. Answer these:</strong></p><ul>" + cats[0].cat.ask.map(q => "<li>" + esc(q) + "</li>").join("") + "</ul>" +
+            "<p><strong>Good evidence:</strong> " + esc(cats[0].cat.good) + "</p><p><strong>Weak evidence:</strong> " + esc(cats[0].cat.weak) + "</p>" +
+            "<p>" + esc(D.ACC_GUIDE.contact) + "</p>" : "") +
+          '<p class="muted small">Description check: ' + r.check.checks.map(c => (c.ok ? "✓ " : "• ") + esc(c.label)).join(" · ") + ".</p>" +
+          '<p class="muted small">Based on Minerva\'s advice: <a class="text-link" href="' + D.SOURCES.accTips + '" target="_blank" rel="noopener">4 tips</a> · ' +
+          '<a class="text-link" href="' + D.SOURCES.accExamples + '" target="_blank" rel="noopener">good vs. weak examples</a>. Category is Buddy\'s guess; Minerva doesn\'t ask you to pick one.</p>';
+      }
+      $("askLog").insertAdjacentHTML("beforeend", you + '<div class="ask-msg buddy">' + html + "</div>");
+      $("askInput").value = ""; $("askTry").hidden = true;
+      const last = $("askLog").lastElementChild; if (last && last.scrollIntoView) last.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    $("askLog").addEventListener("click", e => {
+      const rel = e.target.closest(".ask-rel"); if (rel) { $("askInput").value = rel.textContent; const prev = askMode; askMode = "question"; askNow(); askMode = prev; return; }
+      if (e.target.closest("[data-go-qa]")) window.showTab("tabBtnTrust");
+    });
 
     // Trust tab
     $("aidList").innerHTML = D.AID_STEPS.map(a =>

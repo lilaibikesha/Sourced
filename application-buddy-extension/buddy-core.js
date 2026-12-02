@@ -424,6 +424,52 @@
   }
   function STEP_IDS() { return D.STEPS.map(s => s.id); }
 
+  /* "Ask" tab: a small on-device helper. Not a chatbot and no network: it answers questions only with
+     Buddy's sourced Q&A, and sorts an accomplishment into the categories from Minerva's own advice. */
+  const STOP = new Set("a an the is are was were be do does did i im i'm my me we you your it its to of in on at for and or but if can could would should will how what when where which who why with about from this that there any have has had need much many get".split(" "));
+  const SYN = { price: "cost", tuition: "cost", expensive: "cost", pay: "cost", money: "cost", scholarship: "aid", loan: "aid", fafsa: "fafsa",
+    sat: "sat", act: "act", exam: "test", tests: "test", scores: "test", deadline: "deadline", due: "deadline", date: "deadline", dates: "deadline",
+    legit: "legit", scam: "legit", real: "legit", accredited: "accreditation", binding: "binding", phone: "phone", mobile: "phone", age: "age", old: "age",
+    transcript: "transcript", grades: "transcript", counselor: "counselor", counsellor: "counselor", disability: "disability", accommodations: "accommodations" };
+  const tokens = t => String(t || "").toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\s'-]/g, " ").split(/\s+/)
+    .map(w => w.replace(/^'+|'+$/g, "")).filter(w => w.length > 1 && !STOP.has(w)).map(w => SYN[w] || w);
+  function searchFacts(question, limit) {
+    const qw = [...new Set(tokens(question))];
+    if (!qw.length) return [];
+    const stem = w => w.slice(0, 5);
+    return D.FACTS.map(f => {
+      const tq = tokens(f.q), tt = tokens(f.tags), ta = tokens(f.a);
+      let score = 0;
+      qw.forEach(w => {
+        const hit = arr => arr.some(x => x === w || (w.length > 4 && x.length > 4 && stem(x) === stem(w)));
+        if (hit(tt)) score += 3; if (hit(tq)) score += 2; if (hit(ta)) score += 1;
+      });
+      return { fact: f, score: score / Math.sqrt(qw.length) };
+    }).filter(r => r.score >= 2).sort((a, b) => b.score - a.score).slice(0, limit || 3);
+  }
+  function categorizeAccomplishment(text) {
+    const t = " " + String(text || "").toLowerCase().replace(/\s+/g, " ") + " ";
+    const scored = D.ACC_CATEGORIES.map(c => {
+      const hits = c.words.filter(w => t.includes(w.trim().length < w.length ? " " + w.trim() + " " : w));
+      return { cat: c, score: hits.length, hits };
+    }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+    return scored.slice(0, 2).filter((r, i) => i === 0 || r.score >= scored[0].score - 1);
+  }
+  // Decides what the user meant. mode: "auto" | "question" | "accomplishment"
+  function askBuddy(text, mode) {
+    const t = String(text || "").trim();
+    if (!t) return { kind: "empty" };
+    const looksLikeQuestion = /\?\s*$/.test(t) || /^(is|are|do|does|can|how|what|when|where|which|who|why|should|will|am)\b/i.test(t);
+    const firstPerson = /\b(i|my|we|our)\b/i.test(t);
+    const kind = mode === "question" || mode === "accomplishment" ? mode
+      : (!looksLikeQuestion && (t.length > 60 || firstPerson)) ? "accomplishment" : "question";
+    if (kind === "accomplishment") {
+      return { kind, categories: categorizeAccomplishment(t), check: checkDescription(t), classwork: CLASSWORK.test(t) };
+    }
+    const matches = searchFacts(t, 3);
+    return matches.length ? { kind: "answer", matches } : { kind: "none" };
+  }
+
   // Plain-text progress summary to share with a counselor, mentor or parent. Steps only, no answers.
   function progressSummary(m) {
     const r = m.round(), next = m.nextStep();
@@ -524,7 +570,7 @@
     todayISO, addDays, daysBetween, weekday, isISODate, longDate, longDateYear, shortDate, dayLabel,
     freshState, normalizeState, normalizeAuto, setStepDone, setAsked, doneLabel,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
-    formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
+    formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, askBuddy, searchFacts, categorizeAccomplishment, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
   };
   Object.assign(root.BuddyCore, { MAX_OFF_DATES, addOffDate, removeOffDate });   // days off (My plan)
 })(typeof window !== "undefined" ? window : globalThis);

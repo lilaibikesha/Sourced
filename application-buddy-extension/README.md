@@ -32,7 +32,7 @@ Independent student project. Not affiliated with Minerva University.
 - **Add to my calendar (.ics)**: all-day events for each study day plus the deadline and aid deadline. Works with Google Calendar, Apple Calendar and Outlook. The file is made on your device.
 - **Remind me on study days** (opt-in): one notification at the time you pick, only on days with planned work and in the last 3 days before the deadline.
 
-**Can I trust this? tab**
+**Q&A tab** (was "Can I trust this?")
 - 19 searchable answers (accreditation, fee, SAT/ACT, timing, deadlines, cost, aid for international students, applying for aid late, FAFSA, aid deadline time, confirmation email, accommodations, technical problems, Common App, binding, reapplying, counselors, free workshops). Every answer links to its source, and independent sources (like the accreditor's own directory) are marked. All were rechecked on Nov 29, 2026.
 - Key dates table, contact links, and a "Report a mistake" link.
 

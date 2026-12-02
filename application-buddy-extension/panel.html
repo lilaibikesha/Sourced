@@ -22,7 +22,8 @@
     <div class="tabs" role="tablist" aria-label="Buddy sections">
       <button class="tab" type="button" role="tab" id="tabBtnProgress" aria-controls="tabProgress" aria-selected="true" tabindex="0">Progress</button>
       <button class="tab" type="button" role="tab" id="tabBtnPlan" aria-controls="tabPlan" aria-selected="false" tabindex="-1">My plan</button>
-      <button class="tab" type="button" role="tab" id="tabBtnTrust" aria-controls="tabTrust" aria-selected="false" tabindex="-1"><span class="tab-long">Can I trust this?</span><span class="tab-short" aria-hidden="true">Trust?</span></button>
+      <button class="tab" type="button" role="tab" id="tabBtnTrust" aria-controls="tabTrust" aria-selected="false" tabindex="-1">Q&amp;A</button>
+      <button class="tab" type="button" role="tab" id="tabBtnAsk" aria-controls="tabAsk" aria-selected="false" tabindex="-1">Ask</button>
     </div>
 
     <div class="panel-body">
@@ -211,7 +212,7 @@
         </div>
       </section>
 
-      <!-- ============ TAB 3: CAN I TRUST THIS? ============ -->
+      <!-- ============ TAB 3: Q&A ============ -->
       <section class="tab-panel" id="tabTrust" role="tabpanel" aria-labelledby="tabBtnTrust" hidden>
         <div class="block">
           <label class="search">
@@ -240,6 +241,27 @@
 
         <p class="footnote">Independent student project, not affiliated with Minerva University. Every answer links to its source so you can check it yourself. <a id="reportLink" href="#" target="_blank" rel="noopener">Report a mistake</a></p>
       </section>
+      <!-- ============ TAB 4: ASK ============ -->
+      <section class="tab-panel" id="tabAsk" role="tabpanel" aria-labelledby="tabBtnAsk" hidden>
+        <div class="block">
+          <h2 class="section-title">Ask Buddy</h2>
+          <p class="muted small">Ask a question about the application, or paste an accomplishment and Buddy sorts it using Minerva's own advice. Works on this device: nothing you type is saved or sent.</p>
+        </div>
+        <div class="ask-modes chips" role="group" aria-label="What do you want help with?">
+          <button class="chip" type="button" data-ask-mode="auto" aria-pressed="true">Either</button>
+          <button class="chip" type="button" data-ask-mode="question" aria-pressed="false">A question</button>
+          <button class="chip" type="button" data-ask-mode="accomplishment" aria-pressed="false">Sort my accomplishment</button>
+        </div>
+        <div class="ask-log" id="askLog" aria-live="polite"></div>
+        <form class="ask-form" id="askForm">
+          <label class="sr-only" for="askInput">Your question or accomplishment</label>
+          <textarea id="askInput" rows="3" placeholder="e.g. Do I need the SAT?  or  I volunteer at an animal shelter every weekend…" autocomplete="off"></textarea>
+          <div class="ask-row"><button class="btn" type="submit">Ask</button><button class="link-btn" type="button" id="askClear">Clear</button></div>
+        </form>
+        <div class="ask-try" id="askTry"></div>
+        <p class="footnote">Buddy only answers from Minerva's official pages. It isn't a person or a chatbot, and Minerva's admissions team doesn't see anything here. For anything else: <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a>.</p>
+      </section>
+
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </aside>

@@ -101,6 +101,16 @@ frame.onload = async () => {
     check("trust tab has topic chips (All + 5)", d.querySelectorAll("#factTopics .chip").length === 6);
     check("email language picker exists on the counselor card", d.querySelectorAll("#counselorCard [data-elang]").length === 3);
     check("view-only link button exists", !!$("shareLinkBtn"));
+
+    // Ask tab
+    await click($("tabBtnAsk"));
+    $("askInput").value = "Do I need the SAT?"; $("askForm").dispatchEvent(new Event("submit", { cancelable: true })); await wait(80);
+    check("Ask answers a question with an official source", /SAT or ACT/.test($("askLog").textContent) && !!d.querySelector("#askLog .sources a"), $("askLog").textContent.slice(0, 120));
+    await click(d.querySelector('[data-ask-mode="accomplishment"]'));
+    $("askInput").value = "I worked 15 hours a week at a bakery to help my family"; $("askForm").dispatchEvent(new Event("submit", { cancelable: true })); await wait(80);
+    check("Ask sorts an accomplishment and gives evidence tips", /Work or family commitment/.test($("askLog").textContent) && /Good evidence/.test($("askLog").textContent));
+    check("Ask text is never saved", !JSON.stringify(localStorage).includes("bakery"));
+    await click($("tabBtnProgress"));
     check("description text is never saved", !JSON.stringify(localStorage).includes("robotics"));
 
     // Accomplishments meter

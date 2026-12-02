@@ -131,7 +131,7 @@
   ];
   const ENROLLMENT_DEADLINE = "2027-05-01";
 
-  /* "Can I trust this?" answers. Each one quotes or closely restates the linked page.
+  /* Q&A answers. Each one quotes or closely restates the linked page.
      status: "verified" = the linked official page says this directly. */
   const FACTS = [
     { id: "accredited", q: "Is Minerva a real, accredited university?",
@@ -289,7 +289,53 @@
     contact: "You also give a contact person who can confirm it. Not a family member or a friend.",
   };
 
-  // Topics for the "Can I trust this?" tab. Every fact id appears in exactly one topic (a core test checks this).
+  /* "Ask" tab: accomplishment categories. The categories, the questions and the good/weak evidence
+     come from Minerva's two official blog posts on accomplishments (SOURCES.accExamples, SOURCES.accTips).
+     Keywords are Buddy's own, only used to guess the category on this device. */
+  const ACC_CATEGORIES = [
+    { id: "competition", label: "Competition", words: ["competition", "competed", "olympiad", "model un", "mun", "debate", "hackathon", "tournament", "contest", "championship", "finalist", "semifinal", "best delegate", "placed", "ranked", "won", "winner", "league", "cup"],
+      ask: ["How many people or teams competed?", "What level was it (school, city, national, international)?", "What exactly did you win, and what does that award mean (top 10, first place)?"],
+      good: "A certificate for the award, plus proof of the competition's level: a news article, results page or recommendation letter.",
+      weak: "A photo of you taking part." },
+    { id: "volunteering", label: "Volunteering & community", words: ["volunteer", "volunteered", "charity", "fundrais", "gofundme", "ngo", "nonprofit", "non-profit", "community", "donat", "homeless", "red cross", "orphanage", "shelter", "clean-up", "cleanup", "food drive", "underprivileged", "raised"],
+      ask: ["How many people did you lead?", "How much money or how many supplies did you raise (with numbers)?", "How many people did it help?"],
+      good: "A screenshot of the fundraiser and a reference letter that describes your role and how many people it helped.",
+      weak: "Random photos of volunteers, or a certificate of appreciation with only your name on it." },
+    { id: "leadership", label: "Leadership", words: ["president", "vice president", "vice-president", "captain", "founded", "founder", "co-founded", "led ", "lead ", "leader", "head of", "student council", "organized", "organised", "managed", "chair", "coordinator", "club"],
+      ask: ["How many people did you oversee?", "What did you start or change?", "What happened because of your leadership (events, members, money, coverage)?"],
+      good: "A link or article about what you led, or a letter from an adviser or someone close to the project.",
+      weak: "A title with nothing showing what you did." },
+    { id: "startup", label: "Startup or personal project", words: ["startup", "start-up", "company", "business", "app", "website", "software", "launched", "customers", "clients", "revenue", "users", "product", "built", "developed", "coded", "github", "store", "brand", "youtube channel"],
+      ask: ["What did you build, and with how many people?", "Is it launched? How many users or customers?", "Any revenue or other concrete results so far?"],
+      good: "A link to the website or product, reference letters from customers, or a revenue ledger.",
+      weak: "A pitch deck or business plan. Minerva's example says a project still in development without concrete results is a weak entry." },
+    { id: "work", label: "Work or family commitment", words: ["job", "worked", "work ", "part-time", "part time", "employ", "shift", "cashier", "waiter", "tutor", "babysit", "family", "siblings", "brother", "sister", "mother", "father", "parents", "caregiver", "caring for", "hours a week", "earned", "earn", "salary", "farm", "family business"],
+      ask: ["How many hours a week, and for how long?", "What did you take on, and how did it help (money earned, care given)?", "Did you keep up with school at the same time?"],
+      good: "A reference person or letter that confirms the details, or proof of employment.",
+      weak: "A letter that only confirms the family situation, without your role." },
+    { id: "program", label: "Program, exchange or course", words: ["summer program", "summer school", "pre-college", "precollege", "exchange", "yes program", "flex", "camp", "fellowship", "selected", "accepted into", "acceptance rate", "coursera", "edx", "khan", "online course", "course", "certificate", "bootcamp", "academy", "workshop"],
+      ask: ["How selective was it (acceptance rate, number of applicants)?", "What did you achieve there (award, project, next step)?", "If it's a course: how long, how many hours a week, and what did you complete?"],
+      good: "The acceptance letter, a link with the program's selection statistics, or a certificate with your name and the course name.",
+      weak: "Photos of you at the program, slides, or just a link to the course description." },
+    { id: "research", label: "Research", words: ["research", "researched", "paper", "published", "publication", "journal", "lab", "laboratory", "professor", "mentor", "study ", "experiment", "conference", "thesis", "survey", "data analysis", "findings"],
+      ask: ["What was the topic and your part in it?", "Was it published or presented? Where?", "How was it selected (out of how many papers or applicants)?"],
+      good: "The publication reference or link, a reference from the professor, or the conference invitation.",
+      weak: "Photos from the conference, slides, or a picture with the professor." },
+    { id: "arts", label: "Arts & performance", words: ["music", "sing", "choir", "band", "orchestra", "piano", "guitar", "violin", "art ", "artist", "painting", "drawing", "exhibition", "gallery", "theater", "theatre", "drama", "dance", "film", "video", "photography", "poetry", "poem", "novel", "wrote a book", "writing", "perform", "concert", "audience"],
+      ask: ["How big was the group, and how much time did it take (hours a week)?", "Where did you perform or show it, and to how many people?", "Was it selected or recognized?"],
+      good: "A link to the work or an article about it, or a letter from a teacher with details about the event.",
+      weak: "A photo with no details about the event or your part." },
+    { id: "award", label: "Award or honor", words: ["award", "awarded", "honor", "honour", "prize", "medal", "scholarship", "recognized", "recognised", "nominated", "laureate", "grant"],
+      ask: ["Who gave it, and how many people were considered?", "What was it for?", "What does it mean (top 1%, one of 10 chosen)?"],
+      good: "The certificate or letter, plus a link that shows how selective it is.",
+      weak: "A certificate with only your name and no context." },
+    { id: "obstacle", label: "Overcoming an obstacle", words: ["overcame", "overcome", "despite", "illness", "disability", "refugee", "immigrat", "moved to", "new country", "language barrier", "lost my", "financial hardship", "difficult", "obstacle", "struggle", "challenge", "first in my family", "first-generation", "first generation"],
+      ask: ["What was the obstacle, in one or two sentences?", "What did you do about it?", "What changed, with a concrete result if you have one?"],
+      good: "A reference person or letter that supports the details.",
+      weak: "Only describing the hardship, without what you did about it." },
+  ];
+
+  // Topics for the Q&A tab. Every fact id appears in exactly one topic (a core test checks this).
   const FACT_TOPICS = [
     { id: "legit",    label: "Is it legit?",  ids: ["accredited", "fee", "commonApp", "binding", "once", "age"] },
     { id: "applying", label: "Applying",      ids: ["tests", "prepare", "time", "device", "accWhat", "accEvidence", "counselor", "received", "accommodations", "techIssues", "workshops"] },
@@ -303,7 +349,7 @@
     "4 Achievements", "5 Achievements Excellent!", "6 Achievements Perfect!"];
 
   root.BuddyData = {
-    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS, FACT_TOPICS, ACC_GUIDE, AID_STEPS,
+    CHECKED_ON, SOURCES, CHALLENGES, PREP, STEPS, DEADLINES, ENROLLMENT_DEADLINE, FACTS, FACT_TOPICS, ACC_GUIDE, AID_STEPS, ACC_CATEGORIES,
     TYPE_LABEL, TIME_CHOICES, PLAN_CHOICES, ACCOMPLISHMENT_LABELS,
     DEFAULT_MINUTES: 60,     // "right now" time when none is picked
     FOCUS_BUFFER: 5,         // timed steps need their max time + 5 min

@@ -7,7 +7,7 @@ They are not either/or: the website is live now, and the others build on it.
 
 - Web app: https://lilaibikesha.github.io/Sourced/application-buddy/app/
 - Landing page (explains Buddy, links the extension): https://lilaibikesha.github.io/Sourced/application-buddy/
-- Extension download (developer mode): https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.9.0/application-buddy-0.9.0.zip
+- Extension download (developer mode): https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.10.0/application-buddy-0.10.0.zip
 
 Next steps:
 1. Put the web app link in the cohort "Your work" page and the Human Shaped Apps page ("Where it runs").
@@ -41,7 +41,7 @@ Next steps:
 
 1. Confirm with Ben that the name "Minerva Application Buddy" is OK, or pick a name without "Minerva" (stores reject names that look official without permission).
 2. Create a Chrome Web Store developer account at https://chrome.google.com/webstore/devconsole (one-time $5 fee, needs 2-step verification). Ideally use a team or Minerva-owned Google account, not a personal one.
-3. Build the store zip: `bash application-buddy-extension/package.sh --store`, or download `application-buddy-0.9.0-store.zip` from the v0.9.0 release.
+3. Build the store zip: `bash application-buddy-extension/package.sh --store`, or download `application-buddy-0.10.0-store.zip` from the v0.10.0 release.
 4. Upload it, then copy the listing text, screenshots and permission justifications from `docs/application-buddy/STORE-LISTING.md` and `docs/application-buddy/store/`.
 5. Privacy policy URL: https://github.com/lilaibikesha/Sourced/blob/main/application-buddy-extension/PRIVACY.md
 6. Submit for review (usually a few days). When it is approved, replace the "Get the Chrome extension" install steps on the landing page with the store link.

@@ -1,6 +1,9 @@
 # Changelog: Minerva Application Buddy
 
-## Unreleased (on the website now; next extension zip)
+## 0.10.0 (Dec 1, 2026): Q&A, Ask, shorter plan
+
+- **"Can I trust this?" is now "Q&A".**
+- **New "Ask" tab**: type a question about the application and Buddy answers with its sourced Q&A (and says so when it has no sourced answer), or paste an accomplishment and Buddy sorts it into the kinds Minerva describes (competition, volunteering, leadership, startup or project, work or family, program or course, research, arts, award, overcoming an obstacle). For each it shows the questions that make an entry strong, good vs. weak evidence (from Minerva's own examples), the contact-person rule, a classwork warning, and the description check. Runs on the device: no AI service, nothing typed is saved or sent.
 
 - **Shorter My plan**: it opens with "Done by <date>" and the next 3 study days ("Show all" for the rest). Time per day, days, days off, "finish early" and reminders are folded into **Change my schedule**, with a one-line summary like "1 h a day · Mon–Sat". The long explanation is now one small line inside it.
 

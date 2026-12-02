@@ -314,6 +314,23 @@ test("counselor emails exist in English, Spanish and Russian, with the round's d
   eq(C.counselorEmail(r, "xx"), C.counselorEmail(r, "en"), "unknown language falls back to English");
   eq(C.normalizeState({ emailLang: "ru" }).emailLang, "ru"); eq(C.normalizeState({ emailLang: "fr" }).emailLang, "en");
 });
+test("Ask: questions find the sourced answer, off-topic gets no guess", () => {
+  eq(C.askBuddy("Do I need the SAT?", "auto").matches[0].fact.id, "tests");
+  eq(C.askBuddy("Is there an application fee?", "auto").matches[0].fact.id, "fee");
+  eq(C.askBuddy("Is Minerva accredited or a scam?", "auto").matches[0].fact.id, "accredited");
+  eq(C.askBuddy("Can I apply on my phone?", "auto").matches[0].fact.id, "device");
+  eq(C.askBuddy("what is the weather in Berlin", "auto").kind, "none");
+  eq(C.askBuddy("", "auto").kind, "empty");
+});
+test("Ask: accomplishments are sorted into Minerva's categories, classwork is flagged", () => {
+  const cat = t => C.askBuddy(t, "auto").categories.map(c => c.cat.id);
+  ok(cat("I worked 15 hours a week at a bakery to help my family pay rent for two years").includes("work"));
+  ok(cat("I organized a fundraiser on GoFundMe and raised $2,000 for the local shelter").includes("volunteering"));
+  ok(cat("I sing in my school choir of 26 members and we performed for 1,200 people").includes("arts"));
+  ok(cat("I published a paper with a professor and presented it at a conference").includes("research"));
+  const v = C.askBuddy("I was valedictorian with a 4.0 GPA", "accomplishment"); eq(v.kind, "accomplishment"); eq(v.classwork, true);
+  ok(D.ACC_CATEGORIES.every(c => c.ask.length >= 3 && c.good && c.weak && c.words.length >= 5));
+});
 test("badge text", () => {
   eq(C.badgeText(C.model(fresh(), {}, TODAY)), ""); const s = fresh(); s.done.part1 = true;
   eq(C.badgeText(C.model(s, {}, TODAY)), "1/16"); eq(C.badgeText(C.model(doneAll(fresh()), {}, TODAY)), "✓");
