@@ -274,6 +274,15 @@ test("financial aid sub-steps: known ids kept, junk dropped, and every step has 
   eq(Object.keys(C.normalizeState({ aidSteps: { css: true, documents: true, hack: true, questionnaire: "yes" } }).aidSteps).sort().join(","), "css,documents");
   eq(D.AID_STEPS.length, 3); ok(D.AID_STEPS.every(a => /^https:\/\//.test(a.link.url)));
 });
+test("counselor emails exist in English, Spanish and Russian, with the round's deadline in that language", () => {
+  const r = D.DEADLINES.find(x => x.id === "rd1");
+  ok(/Transcript request/.test(C.counselorEmail(r, "en")) && /January 5, 2027/.test(C.counselorEmail(r, "en")));
+  ok(/Asunto:/.test(C.counselorEmail(r, "es")) && /enero/.test(C.counselorEmail(r, "es")) && /admissions@minerva\.edu/.test(C.counselorEmail(r, "es")));
+  ok(/Тема:/.test(C.counselorEmail(r, "ru")) && /января/.test(C.counselorEmail(r, "ru")));
+  ok(/Seguimiento/.test(C.followUpEmail(r, 7, "es")) && /hace 7 días/.test(C.followUpEmail(r, 7, "es")));
+  eq(C.counselorEmail(r, "xx"), C.counselorEmail(r, "en"), "unknown language falls back to English");
+  eq(C.normalizeState({ emailLang: "ru" }).emailLang, "ru"); eq(C.normalizeState({ emailLang: "fr" }).emailLang, "en");
+});
 test("badge text", () => {
   eq(C.badgeText(C.model(fresh(), {}, TODAY)), ""); const s = fresh(); s.done.part1 = true;
   eq(C.badgeText(C.model(s, {}, TODAY)), "1/16"); eq(C.badgeText(C.model(doneAll(fresh()), {}, TODAY)), "✓");

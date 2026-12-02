@@ -146,7 +146,7 @@
     const m = M();
     $("welcomeCard").hidden = state.welcomed || m.doneCount() > 0;
     renderProgress(m); renderTimeLeft(m); renderAid(m); renderCounselor(m); renderNext(m);
-    renderMeter(m); renderChips(); renderDeadline(m); renderTodayLine(m); renderAidSteps(m); renderAfter(m);
+    renderMeter(m); renderChips(); renderDeadline(m); renderTodayLine(m); renderAidSteps(m); renderAfter(m); renderEmailLang();
   }
 
   // "Today's plan: Math + Reasoning (40 min)" under the next-step card, linking to the Plan tab.
@@ -282,6 +282,10 @@
       container.appendChild(c);
       setTimeout(() => c.remove(), 1900);
     }
+  }
+
+  function renderEmailLang() {
+    document.querySelectorAll("[data-elang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.elang === state.emailLang)));
   }
 
   function renderAfter(m) {
@@ -568,10 +572,14 @@
       if ($("nextBtn").hidden) $("nextCard").focus();
     });
 
-    $("copyEmailBtn").addEventListener("click", async e => flash(e.currentTarget, "Copied!", await copyText(C.counselorEmail(M().round()))));
+    $("copyEmailBtn").addEventListener("click", async e => flash(e.currentTarget, "Copied!", await copyText(C.counselorEmail(M().round(), state.emailLang))));
+    document.querySelectorAll(".email-lang").forEach(g => g.addEventListener("click", e => {
+      const b = e.target.closest("[data-elang]"); if (!b) return;
+      state.emailLang = b.dataset.elang; update();
+    }));
     $("copyFollowUpBtn").addEventListener("click", async e => {
       const f = M().followUp();
-      const ok = await copyText(C.followUpEmail(M().round(), f ? f.days : 7));
+      const ok = await copyText(C.followUpEmail(M().round(), f ? f.days : 7, state.emailLang));
       flash(e.currentTarget, "Copied!", ok);
       if (ok) { state.askedOn = today(); update(); }      // restart the follow-up clock
     });

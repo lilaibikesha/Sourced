@@ -460,3 +460,8 @@ details.fact > ul.sources { margin: 10px 16px 0; }
 .timeline li { position: relative; font: 13.5px/1.45 var(--sans); }
 .timeline li::before { content: ""; position: absolute; left: -21px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--goldenrod); border: 2px solid var(--bg); }
 .timeline strong { display: block; color: var(--text); }
+
+/* Counselor email language */
+.email-lang { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 10px; font: 12.5px var(--sans); color: var(--muted); }
+.email-lang button { font: 600 12.5px var(--sans); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--goldenrod); background: var(--bg); color: var(--text); }
+.email-lang button[aria-pressed="true"] { background: var(--goldenrod); color: #000; }

@@ -80,6 +80,12 @@ frame.onload = async () => {
     $("descText").value = "I founded a robotics club and recruited 18 members."; $("descText").dispatchEvent(new Event("input")); await wait(80);
     check("description check shows 5 results", d.querySelectorAll("#descResults li").length === 5);
     check("accomplishments guide lists what counts", d.querySelectorAll("#accGuideBody .guide-list li").length >= 8);
+
+    // v0.7: aid steps, trust topics, email language, share link
+    check("financial aid card lists 3 steps", d.querySelectorAll("#aidList [data-aid]").length === 3);
+    check("trust tab has topic chips (All + 5)", d.querySelectorAll("#factTopics .chip").length === 6);
+    check("email language picker exists on the counselor card", d.querySelectorAll("#counselorCard [data-elang]").length === 3);
+    check("view-only link button exists", !!$("shareLinkBtn"));
     check("description text is never saved", !JSON.stringify(localStorage).includes("robotics"));
 
     // Accomplishments meter

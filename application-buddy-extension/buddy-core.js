@@ -51,7 +51,7 @@
   function freshState() {
     return { done: {}, doneOn: {}, welcomed: false, asked: false, askedOn: null, time: null, round: null, accomplishments: 0,
       plan: { minutes: 60, days: [false, true, true, true, true, true, true], finishEarly: true },
-      reminder: { on: false, time: "17:00" }, aidSteps: {} };
+      reminder: { on: false, time: "17:00" }, aidSteps: {}, emailLang: "en" };
   }
 
   function normalizeState(raw) {
@@ -70,6 +70,7 @@
       if (Array.isArray(raw.plan.days) && raw.plan.days.length === 7) clean.plan.days = raw.plan.days.map(Boolean);
       if (typeof raw.plan.finishEarly === "boolean") clean.plan.finishEarly = raw.plan.finishEarly;
     }
+    if (EMAIL_LANGS.includes(raw.emailLang)) clean.emailLang = raw.emailLang;
     if (raw.aidSteps && typeof raw.aidSteps === "object") D.AID_STEPS.forEach(a => { if (raw.aidSteps[a.id] === true) clean.aidSteps[a.id] = true; });
     if (raw.reminder && typeof raw.reminder === "object") {
       clean.reminder.on = raw.reminder.on === true;
@@ -421,27 +422,60 @@
     ].join("\n");
   }
 
-  function counselorEmail(r) {
-    return [
-      "Subject: Transcript request for my Minerva University application", "",
-      "Hi [Counselor's name],", "",
-      "I'm applying to Minerva University" + (r ? " (" + r.round + ", deadline " + longDateYear(r.admissions) + ")" : "") + ".",
-      "Minerva reviews my most recent three years of academic records, and a counselor or school official needs to verify them.",
-      "Could you please send my records and complete the verification when Minerva contacts you?",
-      "If our school sends transcripts through Parchment, Scoir or a similar service, they go to admissions@minerva.edu, and Minerva still needs a school official to complete its academic form.", "",
-      "Thank you so much for your help!", "", "Best,", "[Your name]",
-    ].join("\n");
+  // Counselor emails in English, Spanish or Russian (many counselors outside the US don't read English).
+  const EMAIL_LANGS = ["en", "es", "ru"];
+  function dateIn(lang, iso) {
+    if (lang === "en") return longDateYear(iso);
+    try { return new Date(iso + "T12:00:00Z").toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); }
+    catch (e) { return iso; }
   }
-  function followUpEmail(r, daysAgo) {
-    return [
-      "Subject: Following up: records for my Minerva University application", "",
-      "Hi [Counselor's name],", "",
-      "I wanted to follow up on my request from " + (daysAgo === 1 ? "yesterday" : daysAgo + " days ago") + " about my academic records for Minerva University.",
-      r ? "My application deadline is " + longDateYear(r.admissions) + ", so I'd be grateful if they could be sent before then." : null,
-      "Please let me know if you need anything from me.", "",
-      "Thank you!", "", "Best,", "[Your name]",
-    ].filter(l => l !== null).join("\n");
+  function counselorEmail(r, lang) {
+    lang = EMAIL_LANGS.includes(lang) ? lang : "en";
+    const d = r ? dateIn(lang, r.admissions) : null;
+    const T = {
+      en: ["Subject: Transcript request for my Minerva University application", "", "Hi [Counselor's name],", "",
+        "I'm applying to Minerva University" + (r ? " (" + r.round + ", deadline " + d + ")" : "") + ".",
+        "Minerva reviews my most recent three years of academic records, and a counselor or school official needs to verify them.",
+        "Could you please send my records and complete the verification when Minerva contacts you?",
+        "If our school sends transcripts through Parchment, Scoir or a similar service, they go to admissions@minerva.edu, and Minerva still needs a school official to complete its academic form.", "",
+        "Thank you so much for your help!", "", "Best,", "[Your name]"],
+      es: ["Asunto: Solicitud de certificado de notas para mi postulación a Minerva University", "", "Estimado/a [nombre del orientador/a]:", "",
+        "Estoy postulando a Minerva University" + (r ? " (" + r.round + ", fecha límite: " + d + ")" : "") + ".",
+        "Minerva revisa mis calificaciones de los últimos tres años, y un orientador u otro responsable de la escuela tiene que verificarlas.",
+        "¿Podría por favor enviar mis calificaciones y completar la verificación cuando Minerva se comunique con usted?",
+        "Si la escuela envía los certificados por Parchment, Scoir u otro servicio similar, deben ir a admissions@minerva.edu, y Minerva igualmente necesita que un responsable de la escuela complete su formulario académico.",
+        "Minerva se comunica en inglés.", "",
+        "¡Muchas gracias por su ayuda!", "", "Saludos cordiales,", "[Su nombre]"],
+      ru: ["Тема: Запрос документов об успеваемости для поступления в Minerva University", "", "Здравствуйте, [имя консультанта]!", "",
+        "Я подаю заявку в Minerva University" + (r ? " (" + r.round + ", дедлайн: " + d + ")" : "") + ".",
+        "Minerva рассматривает мои оценки за последние три года, и школьный консультант или другой сотрудник школы должен их подтвердить.",
+        "Не могли бы вы, пожалуйста, отправить мои оценки и пройти подтверждение, когда Minerva свяжется с вами?",
+        "Если школа отправляет документы через Parchment, Scoir или похожий сервис, их нужно отправить на admissions@minerva.edu, и всё равно сотрудник школы должен заполнить академическую форму Minerva.",
+        "Minerva общается на английском языке.", "",
+        "Большое спасибо за помощь!", "", "С уважением,", "[Ваше имя]"],
+    };
+    return T[lang].join("\n");
   }
+  function followUpEmail(r, daysAgo, lang) {
+    lang = EMAIL_LANGS.includes(lang) ? lang : "en";
+    const d = r ? dateIn(lang, r.admissions) : null;
+    const T = {
+      en: ["Subject: Following up: records for my Minerva University application", "", "Hi [Counselor's name],", "",
+        "I wanted to follow up on my request from " + (daysAgo === 1 ? "yesterday" : daysAgo + " days ago") + " about my academic records for Minerva University.",
+        r ? "My application deadline is " + d + ", so I'd be grateful if they could be sent before then." : null,
+        "Please let me know if you need anything from me.", "", "Thank you!", "", "Best,", "[Your name]"],
+      es: ["Asunto: Seguimiento: calificaciones para mi postulación a Minerva University", "", "Estimado/a [nombre del orientador/a]:", "",
+        "Le escribo para dar seguimiento a mi solicitud de " + (daysAgo === 1 ? "ayer" : "hace " + daysAgo + " días") + " sobre mis calificaciones para Minerva University.",
+        r ? "Mi fecha límite es el " + d + ", así que le agradecería mucho si pudieran enviarse antes." : null,
+        "Por favor, avíseme si necesita algo de mi parte.", "", "¡Muchas gracias!", "", "Saludos cordiales,", "[Su nombre]"],
+      ru: ["Тема: Напоминание: документы для поступления в Minerva University", "", "Здравствуйте, [имя консультанта]!", "",
+        "Хочу напомнить о моей просьбе " + (daysAgo === 1 ? "от вчерашнего дня" : daysAgo + " дн. назад") + " насчёт моих оценок для Minerva University.",
+        r ? "Мой дедлайн: " + d + ", поэтому буду очень благодарен(-на), если их отправят до этой даты." : null,
+        "Пожалуйста, дайте знать, если от меня что-то нужно.", "", "Спасибо!", "", "С уважением,", "[Ваше имя]"],
+    };
+    return T[lang].filter(l => l !== null).join("\n");
+  }
+
 
   // Backup file: progress only. Versioned so later versions can read old backups.
   function exportBackup(state, auto, now) {
@@ -467,6 +501,6 @@
     todayISO, addDays, daysBetween, weekday, isISODate, longDate, longDateYear, shortDate, dayLabel,
     freshState, normalizeState, normalizeAuto, setStepDone, setAsked,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
-    formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, counselorEmail, followUpEmail, exportBackup, importBackup, badgeText,
+    formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
   };
 })(typeof window !== "undefined" ? window : globalThis);

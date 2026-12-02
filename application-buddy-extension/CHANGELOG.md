@@ -1,5 +1,10 @@
 # Changelog: Minerva Application Buddy
 
+## Unreleased (on the website now; next extension zip)
+
+- **Counselor emails in English, Spanish or Russian** ("Email in:" on the counselor and follow-up cards), with the deadline written in that language and a line saying Minerva communicates in English. Your choice is remembered.
+- UI smoke test covers the aid steps, trust topics, email language and share link (27 checks). 63 core tests.
+
 ## 0.7.0 (Dec 1, 2026): for families, financial aid, after you submit
 
 - **Family view in English, Spanish and Russian**: the view-only page can be switched to Español or Русский (summary, "How you can help", step names, dates). The full tool stays in English and says so.
