@@ -1,5 +1,9 @@
 # Changelog: Minerva Application Buddy
 
+## Unreleased (on the website now; next extension zip)
+
+- The "I'm applying in" round picker is tucked behind a small **change** link next to the deadline.
+
 ## 0.11.0 (Dec 1, 2026): calmer Progress tab
 
 - **Less on screen.** Progress now shows only your progress (with time left and the deadline), the next step, and today's plan. The counselor email, time picker, accomplishments, financial aid steps and workshops are folded into one **More help** row, closed by default.

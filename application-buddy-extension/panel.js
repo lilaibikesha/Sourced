@@ -352,7 +352,7 @@
       return '<option value="' + x.id + '"' + (closed ? " disabled" : "") + (r && r.id === x.id ? " selected" : "") + ">" +
         esc(x.round + " (" + C.shortDate(x.admissions).replace(/, \d{4}$/, "") + ")" + (closed ? ", closed" : "")) + "</option>";
     }).join("");
-    document.querySelector(".deadline").classList.remove("urgent"); $("deadlineUrgent").hidden = true;
+    document.querySelector(".deadline").classList.remove("urgent"); $("deadlineUrgent").hidden = true; $("roundChange").hidden = true;
     if (!r) {
       $("deadlineMain").textContent = "All application deadlines for this cycle have passed.";
       $("deadlineSub").textContent = "Check minerva.edu/apply for next year's dates.";
@@ -360,6 +360,7 @@
     }
     $("timeBlock").hidden = m.isDone("submit");
     sel.closest("label").hidden = m.isDone("submit");
+    $("roundChange").hidden = m.isDone("submit") || !r;
     $("workshopLink").hidden = m.isDone("submit");
     if (m.isDone("submit")) {
       $("deadlineMain").innerHTML = "Submitted for <strong>" + esc(r.round) + "</strong>.";
@@ -604,6 +605,12 @@
     });
 
     $("copyEmailBtn").addEventListener("click", async e => flash(e.currentTarget, "Copied!", await copyText(C.counselorEmail(M().round(), state.emailLang))));
+    $("roundChange").addEventListener("click", () => {
+      const open = $("roundPick").classList.toggle("collapsed") === false;
+      $("roundChange").setAttribute("aria-expanded", String(open));
+      $("roundChange").textContent = open ? "done" : "change";
+      if (open) $("roundSelect").focus();
+    });
     $("nextCopyEmail").addEventListener("click", async e => flash(e.currentTarget, "Copied! Paste it in an email", await copyText(C.counselorEmail(M().round(), state.emailLang))));
     document.querySelectorAll(".email-lang").forEach(g => g.addEventListener("click", e => {
       const b = e.target.closest("[data-elang]"); if (!b) return;

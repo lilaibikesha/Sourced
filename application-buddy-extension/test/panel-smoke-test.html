@@ -51,6 +51,9 @@ frame.onload = async () => {
     check("'steps done this week' shows", !$("momentum").hidden && /this week/.test(text("momentum")), text("momentum"));
 
     // Round picker
+    check("round picker is tucked behind 'change'", $("roundPick").classList.contains("collapsed") && !$("roundChange").hidden);
+    await click($("roundChange"));
+    check("'change' shows the round picker", !$("roundPick").classList.contains("collapsed"));
     const sel = $("roundSelect");
     sel.value = "rd2"; sel.dispatchEvent(new Event("change", { bubbles: true })); await wait(120);
     check("picking RD II updates the countdown", /Regular Decision II/.test(text("deadlineMain")), text("deadlineMain"));

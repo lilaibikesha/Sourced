@@ -530,3 +530,5 @@ details.fact > ul.sources { margin: 10px 16px 0; }
 .more-help .card-amber { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--tangerine); }
 @media (prefers-color-scheme: dark) { .deadline.urgent { background: #2d1f10 !important; } }
 .lock-tag { color: var(--muted) !important; font-weight: 400 !important; }
+.round-pick.collapsed { display: none !important; }
+.round-change { font-size: 12.5px; margin-left: 4px; vertical-align: baseline; }
