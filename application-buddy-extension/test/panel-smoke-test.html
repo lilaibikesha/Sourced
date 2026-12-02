@@ -82,16 +82,20 @@ frame.onload = async () => {
     box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); await wait(150);
     check("ticking a plan item marks the step done", /2 of 16/.test(text("progressText")), text("progressText"));
 
-    // Trust tab
-    await click($("tabBtnTrust"));
-    check("all facts render with sources", d.querySelectorAll("#factList .fact").length === w.BuddyData.FACTS.length &&
-      [...d.querySelectorAll("#factList .fact")].every(f => f.querySelector(".sources a")));
-    const search = $("factSearch");
-    search.value = "fafsa"; search.dispatchEvent(new Event("input")); await wait(80);
-    check("search finds the FAFSA answer", d.querySelectorAll("#factList .fact").length === 1, text("factCount"));
-    search.value = "dorm roommates"; search.dispatchEvent(new Event("input")); await wait(80);
-    check("no match says there's no sourced answer (doesn't guess)", !!d.querySelector("#factList .no-source"));
-    check("dates table has 3 rounds", d.querySelectorAll("#datesTable tbody tr").length === 3);
+    // Ask Buddy chat (replaces the Q&A tab)
+    check("only 3 tabs: Progress, My plan, Ask Buddy", d.querySelectorAll('[role="tab"]').length === 3 && !$("tabBtnTrust"));
+    await click($("tabBtnAsk"));
+    check("chat greets you with suggestions", /Hi, I'm Buddy/.test($("askLog").textContent) && d.querySelectorAll("#askLog .chat-chip").length >= 4);
+    const sendMsg = async t => { $("askInput").value = t; $("askForm").dispatchEvent(new Event("submit", { cancelable: true })); await wait(80); };
+    await sendMsg("Can I use FAFSA?");
+    check("chat answers FAFSA with an official source", /Title IV|FAFSA/.test(d.querySelector("#askLog .ask-msg.buddy:last-child").textContent) && !!d.querySelector("#askLog .ask-msg.buddy:last-child .sources a"));
+    await sendMsg("what do dorm roommates eat");
+    check("no match says there's no sourced answer (doesn't guess)", /won't guess/.test(d.querySelector("#askLog .ask-msg.buddy:last-child").textContent));
+    await sendMsg("key dates");
+    check("key dates table has 3 rounds", d.querySelectorAll("#askLog .ask-msg.buddy:last-child .dates tbody tr").length === 3);
+    await click([...d.querySelectorAll("#askLog .chat-chip")].find(b => b.dataset.act === "topics"));
+    check("topics list all " + w.BuddyData.FACT_TOPICS.length + " topics", d.querySelectorAll("#askLog .ask-msg.buddy:last-child .chat-chip").length === w.BuddyData.FACT_TOPICS.length);
+    await click($("tabBtnProgress"));
 
     // Description check
     await click($("tabBtnProgress"));
@@ -101,18 +105,19 @@ frame.onload = async () => {
 
     // v0.7: aid steps, trust topics, email language, share link
     check("financial aid card lists 3 steps", d.querySelectorAll("#aidList [data-aid]").length === 3);
-    check("trust tab has topic chips (All + 5)", d.querySelectorAll("#factTopics .chip").length === 6);
     check("email language picker exists on the counselor card", d.querySelectorAll("#counselorCard [data-elang]").length === 3);
     check("view-only link button exists", !!$("shareLinkBtn"));
     check("calm layout: extra cards are folded into More help (closed)", !$("moreHelp").open && $("moreHelp").contains($("counselorCard")) && $("moreHelp").contains($("timeBlock")));
 
-    // Ask tab
+    // Ask Buddy: questions, then an accomplishment
     await click($("tabBtnAsk"));
     $("askInput").value = "Do I need the SAT?"; $("askForm").dispatchEvent(new Event("submit", { cancelable: true })); await wait(80);
     check("Ask answers a question with an official source", /SAT or ACT/.test($("askLog").textContent) && !!d.querySelector("#askLog .sources a"), $("askLog").textContent.slice(0, 120));
-    await click(d.querySelector('[data-ask-mode="accomplishment"]'));
+    await click([...d.querySelectorAll("#askLog .chat-chip")].find(b => b.dataset.act === "acc"));
     $("askInput").value = "I worked 15 hours a week at a bakery to help my family"; $("askForm").dispatchEvent(new Event("submit", { cancelable: true })); await wait(80);
     check("Ask sorts an accomplishment and gives evidence tips", /Work or family commitment/.test($("askLog").textContent) && /Good evidence/.test($("askLog").textContent));
+    $("askInput").value = "hi"; $("askForm").dispatchEvent(new Event("submit", { cancelable: true })); await wait(80);
+    check("Ask replies to small talk", /What would you like to know/.test(d.querySelector("#askLog .ask-msg.buddy:last-child").textContent));
     check("Ask text is never saved", !JSON.stringify(localStorage).includes("bakery"));
     await click($("tabBtnProgress"));
     check("description text is never saved", !JSON.stringify(localStorage).includes("robotics"));

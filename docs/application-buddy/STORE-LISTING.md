@@ -1,10 +1,10 @@
-# Chrome Web Store listing (draft for v0.11.0)
+# Chrome Web Store listing (draft for v0.12.0)
 
 Everything needed to publish Application Buddy, ready to paste into the Chrome Web Store developer dashboard. **Not submitted yet.** Publishing needs a developer account ($5 one-time fee) and, because the extension helps with Minerva's process, Minerva's OK first (see "Before publishing").
 
 ## Package
 
-Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.11.0-store.zip`** (also attached to the [v0.11.0 release](https://github.com/lilaibikesha/Sourced/releases/tag/buddy-v0.11.0)). The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
+Run `bash application-buddy-extension/package.sh --store` (or download it from the latest GitHub Actions run). Upload **`application-buddy-0.12.0-store.zip`** (also attached to the [v0.12.0 release](https://github.com/lilaibikesha/Sourced/releases/tag/buddy-v0.12.0)). The store build is the same extension without the localhost-only detection prototype, so it asks for no site access at all.
 
 ## Store listing tab
 
@@ -34,8 +34,8 @@ Run `bash application-buddy-extension/package.sh --store` (or download it from t
 > • Buddy spreads what's left over your days, never more than two timed challenges in one day
 > • See the day you'll finish, add the plan to Google, Apple or Outlook calendar, and get optional study-day reminders
 >
-> CAN I TRUST THIS?
-> • 23 straight answers in 4 topics (Is Minerva accredited? Is there a fee? What does it cost? Do I need the SAT? What counts as an accomplishment?) with a link to the official source for each one
+> ASK BUDDY
+> • A chat with straight answers in 5 topics (Is Minerva accredited? Is there a fee? What does it cost? Do I need the SAT? What counts as an accomplishment?) with a link to the official source for each one
 > • Key dates for each round, including the financial aid deadline
 >
 > PRIVATE BY DESIGN

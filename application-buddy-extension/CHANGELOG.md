@@ -1,6 +1,11 @@
 # Changelog: Minerva Application Buddy
 
-## Unreleased (on the website now; next extension zip)
+## 0.12.0 (Dec 2, 2026): Ask Buddy is a chat, 3 tabs
+
+- **Ask Buddy is now a chat.** It greets you, answers in conversation, offers follow-up questions as buttons, and walks you through an accomplishment ("Help with an accomplishment", then tell it what you did). It also does key dates, all topics, and how to reach a real person. Answers still come only from Minerva's official pages, it says when it doesn't know instead of guessing, and nothing you type is saved or sent.
+- **Q&A tab removed**: everything in it is in the chat now. Buddy has 3 tabs: Progress, My plan, Ask Buddy.
+- Removed the intro text and the Either / A question / Sort my accomplishment buttons from Ask.
+- Website: the checklist column shows only next to the Progress tab.
 
 - The "I'm applying in" round picker is tucked behind a small **change** link next to the deadline.
 

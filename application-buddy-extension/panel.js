@@ -525,42 +525,19 @@
   let planShowAll = false;
 
   /* =====================================================================
-     5. TRUST TAB
+     5. ASK BUDDY (chat) helpers
      ===================================================================== */
-  let factTopic = "all";
-  function renderFacts(query) {
-    const q = (query || "").trim().toLowerCase();
-    const words = q.split(/\s+/).filter(Boolean);
-    const topic = D.FACT_TOPICS.find(t => t.id === factTopic);
-    const list = D.FACTS.filter(f => {
-      if (!q && topic && !topic.ids.includes(f.id)) return false;     // a search looks through every topic
-      const hay = (f.q + " " + f.a + " " + f.tags).toLowerCase();
-      return words.every(w => hay.includes(w));
-    });
-    const open = q ? list.length <= 3 : false;                         // a narrow search opens its answers
-    $("factList").innerHTML = list.map(f =>
-      '<details class="card fact"' + (open ? " open" : "") + '><summary class="card-q">' + esc(f.q) + "</summary><p>" + esc(f.a) + '</p><ul class="sources">' +
-      f.sources.map(s => '<li><a class="text-link" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>" +
-        (s.independent ? ' <span class="badge">Independent source</span>' : "") + "</li>").join("") +
-      '</ul><p class="checked">Checked ' + esc(C.shortDate(D.CHECKED_ON)) + " on the official page</p></details>").join("") ||
-      '<div class="card no-source"><p><strong>No sourced answer for that yet.</strong> Buddy only answers when an official page backs it up, so it won\'t guess.</p>' +
-      '<p class="card-small">Try another word, ask <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a>, or <a href="' + D.SOURCES.issues + encodeURIComponent(q) + '" target="_blank" rel="noopener">suggest this question</a>.</p></div>';
-    $("factCount").textContent = q ? list.length + " of " + D.FACTS.length + " answers"
-      : (topic ? list.length + " answers about " + topic.label.toLowerCase().replace("?", "") : D.FACTS.length + " answers, each with its official source") + ". Tap a question to see the answer.";
-    $("factTopics").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(!q && c.dataset.topic === factTopic)));
-  }
-
-  function renderDatesTable() {
+  function datesHTML() {
     const t = today();
-    const md = iso => C.shortDate(iso).replace(/, \d{4}$/, "");     // "Jan 5" (the year is in the card title)
+    const md = iso => C.shortDate(iso).replace(/, \d{4}$/, "");
     const rows = D.DEADLINES.map(r => {
       const closed = C.daysBetween(t, r.admissions) < 0;
-      return "<tr" + (closed ? ' class="closed"' : "") + "><td>" + esc(r.short) + (r.note ? "<small>" + esc(r.note) + "</small>" : "") + "</td><td>" +
+      return "<tr" + (closed ? ' class="closed"' : "") + "><td>" + esc(r.short) + (closed ? " <small>closed</small>" : "") + "</td><td>" +
         esc(md(r.admissions)) + "</td><td>" + esc(md(r.aid)) + "</td><td>" + esc(md(r.decisions)) + "</td></tr>";
     }).join("");
-    $("datesTable").innerHTML = "<thead><tr><th scope='col'>Round</th><th scope='col'>Apply by</th><th scope='col'>Aid by</th><th scope='col'>Decision by</th></tr></thead><tbody>" + rows + "</tbody>";
-    $("datesNote").innerHTML = 'Early Action dates were in 2026, the rest are in 2027. Aid is due by midnight US Pacific Time. Enrollment deadline: ' + esc(C.longDateYear(D.ENROLLMENT_DEADLINE)) +
-      '. <a class="text-link" href="' + D.SOURCES.apply + '" target="_blank" rel="noopener">Source: minerva.edu/apply</a>';
+    return '<table class="dates"><thead><tr><th scope="col">Round</th><th scope="col">Apply by</th><th scope="col">Aid by</th><th scope="col">Decision by</th></tr></thead><tbody>' + rows +
+      '</tbody></table><p class="muted small">Aid is due by midnight US Pacific Time. If admitted, enroll by ' + esc(C.longDate(D.ENROLLMENT_DEADLINE)) +
+      '. <a class="text-link" href="' + D.SOURCES.apply + '" target="_blank" rel="noopener">Source: minerva.edu/apply</a></p>';
   }
 
   /* =====================================================================
@@ -568,7 +545,7 @@
      ===================================================================== */
   function bind() {
     // Tabs (click + arrow keys)
-    const tabs = [$("tabBtnProgress"), $("tabBtnPlan"), $("tabBtnTrust"), $("tabBtnAsk")];
+    const tabs = [$("tabBtnProgress"), $("tabBtnPlan"), $("tabBtnAsk")];
     const selectTab = tab => tabs.forEach(t => {
       const on = t === tab;
       t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
@@ -733,60 +710,83 @@
     });
     $("copyPlanBtn").addEventListener("click", async e => { if (currentPlan) flash(e.currentTarget, "Copied!", await copyText(C.planToText(currentPlan))); });
 
-    // Ask tab (on-device; text is never saved)
-    let askMode = "auto";
-    const TRY = ["Is there an application fee?", "Do I need the SAT or ACT?", "Can I apply on my phone?",
-      "I worked 15 hours a week at a bakery for two years to help my family pay rent."];
-    $("askTry").innerHTML = '<p class="muted small">Try:</p>' + TRY.map(t => '<button class="link-btn ask-try-btn" type="button">' + esc(t) + "</button>").join("");
-    $("askTry").addEventListener("click", e => { const b = e.target.closest(".ask-try-btn"); if (!b) return; $("askInput").value = b.textContent; askNow(); });
-    document.querySelector(".ask-modes").addEventListener("click", e => {
-      const c = e.target.closest("[data-ask-mode]"); if (!c) return;
-      askMode = c.dataset.askMode;
-      document.querySelectorAll("[data-ask-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
-      $("askInput").placeholder = askMode === "accomplishment" ? "Paste one accomplishment: what you did, your role, and any numbers…"
-        : askMode === "question" ? "e.g. Can international students get financial aid?" : "e.g. Do I need the SAT?  or  I volunteer at an animal shelter every weekend…";
-    });
-    $("askForm").addEventListener("submit", e => { e.preventDefault(); askNow(); });
-    $("askInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askNow(); } });
-    $("askClear").addEventListener("click", () => { $("askLog").innerHTML = ""; $("askInput").value = ""; $("askTry").hidden = false; $("askInput").focus(); });
-    function askNow() {
-      const text = $("askInput").value.trim(); if (!text) return;
-      const r = C.askBuddy(text, askMode);
-      const you = '<div class="ask-msg you"><p>' + esc(text) + "</p></div>";
-      let html = "";
-      if (r.kind === "answer") {
-        const top = r.matches[0], rel = r.matches.slice(1).filter(x => x.score >= top.score * 0.75);
-        html = '<p class="ask-q">' + esc(top.fact.q) + "</p><p>" + esc(top.fact.a) + '</p><ul class="sources">' +
-          top.fact.sources.map(x => '<li><a class="text-link" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a></li>").join("") + "</ul>" +
-          (rel.length ? '<p class="muted small">Related: ' + rel.map(x => '<button class="link-btn ask-rel" type="button">' + esc(x.fact.q) + "</button>").join(" · ") + "</p>" : "");
-      } else if (r.kind === "none") {
-        html = "<p><strong>I don't have a sourced answer for that.</strong> Buddy only answers from Minerva's official pages, so it won't guess.</p>" +
-          '<p class="muted small">Try other words, look in <button class="link-btn" type="button" data-go-qa>Q&amp;A</button>, or ask <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a>. ' +
-          "Describing an accomplishment? Choose <strong>Sort my accomplishment</strong> above.</p>";
-      } else if (r.kind === "accomplishment") {
-        const cats = r.categories;
-        html = (cats.length
-          ? '<p class="ask-q">Sounds like: ' + cats.map(c => '<span class="ask-cat">' + esc(c.cat.label) + "</span>").join(" ") + "</p>" +
-            '<p class="muted small">Because you mentioned ' + esc([...new Set(cats.flatMap(c => c.hits.map(h => h.trim())))].slice(0, 4).map(h => '"' + h + '"').join(", ")) + ".</p>"
-          : '<p class="ask-q">I couldn\'t tell which kind of accomplishment this is.</p><p class="muted small">Say what you did and your role, like "I led…", "I worked…", "I built…". Minerva counts jobs, family responsibilities, leadership, projects, competitions, research, art, volunteering, programs and overcoming obstacles.</p>') +
-          (r.classwork ? '<p class="ask-warn">This sounds like regular classwork (grades, valedictorian, exam scores). Minerva asks you not to list that: it sees your grades in your transcript.</p>' : "") +
-          (cats[0] ? "<p><strong>Make it strong. Answer these:</strong></p><ul>" + cats[0].cat.ask.map(q => "<li>" + esc(q) + "</li>").join("") + "</ul>" +
-            "<p><strong>Good evidence:</strong> " + esc(cats[0].cat.good) + "</p><p><strong>Weak evidence:</strong> " + esc(cats[0].cat.weak) + "</p>" +
-            "<p>" + esc(D.ACC_GUIDE.contact) + "</p>" : "") +
-          '<p class="muted small">Description check: ' + r.check.checks.map(c => (c.ok ? "✓ " : "• ") + esc(c.label)).join(" · ") + ".</p>" +
-          '<p class="muted small">Based on Minerva\'s advice: <a class="text-link" href="' + D.SOURCES.accTips + '" target="_blank" rel="noopener">4 tips</a> · ' +
-          '<a class="text-link" href="' + D.SOURCES.accExamples + '" target="_blank" rel="noopener">good vs. weak examples</a>. Category is Buddy\'s guess; Minerva doesn\'t ask you to pick one.</p>';
-      }
-      $("askLog").insertAdjacentHTML("beforeend", you + '<div class="ask-msg buddy">' + html + "</div>");
-      $("askInput").value = ""; $("askTry").hidden = true;
-      const last = $("askLog").lastElementChild; if (last && last.scrollIntoView) last.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    // Ask Buddy: a chat that answers only from Buddy's sourced facts and Minerva's accomplishment advice.
+    // Runs on this device; nothing typed is saved or sent.
+    let chatWaiting = null;           // "accomplishment" right after Buddy asked for one
+    const chip = (label, say, act) => '<button class="chat-chip" type="button"' + (say ? ' data-say="' + esc(say) + '"' : "") + (act ? ' data-act="' + esc(act) + '"' : "") + ">" + esc(label) + "</button>";
+    const chips = list => '<div class="chat-chips">' + list.join("") + "</div>";
+    const START = () => chips([chip("Is there an application fee?", "Is there an application fee?"), chip("Do I need the SAT?", "Do I need the SAT?"),
+      chip("Help with an accomplishment", "", "acc"), chip("Key dates", "key dates"), chip("Show all topics", "", "topics")]);
+    function say(who, html) {
+      $("askLog").insertAdjacentHTML("beforeend", '<div class="ask-msg ' + who + '">' + html + "</div>");
+      const last = $("askLog").lastElementChild;
+      if (last && last.scrollIntoView) last.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     }
+    const SHORT = () => chips([chip("Help with an accomplishment", "", "acc"), chip("Show all topics", "", "topics")]);
+    function greet() {
+      say("buddy", "<p><strong>Hi, I'm Buddy.</strong> Ask me anything about applying to Minerva, or tell me about an accomplishment and I'll help you sort it and make it stronger.</p>" + START());
+    }
+    function answerFact(f, related) {
+      return "<p>" + esc(f.a) + '</p><ul class="sources">' + f.sources.map(x => '<li><a class="text-link" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a>" +
+        (x.independent ? ' <span class="badge">Independent source</span>' : "") + "</li>").join("") + "</ul>" +
+        (related && related.length ? chips(related.map(r => chip(r.q, r.q))) : "");
+    }
+    function accReply(text) {
+      const r = C.askBuddy(text, "accomplishment"), cats = r.categories, top = cats[0];
+      let h = cats.length ? "<p>Thanks for sharing! This sounds like " + cats.map(c => '<span class="ask-cat">' + esc(c.cat.label) + "</span>").join(" ") + ".</p>"
+        : "<p>Thanks! I couldn't tell which kind of accomplishment this is. Try saying what you did and your role, like \"I led…\", \"I worked…\" or \"I built…\".</p>";
+      if (r.classwork) h += '<p class="ask-warn">This sounds like regular classwork (grades, valedictorian, exam scores). Minerva asks you not to list that, because it sees your grades in your transcript.</p>';
+      if (top) h += "<p><strong>To make it strong, answer these:</strong></p><ul>" + top.cat.ask.map(q => "<li>" + esc(q) + "</li>").join("") + "</ul>" +
+        "<p><strong>Good evidence:</strong> " + esc(top.cat.good) + "</p><p><strong>Weak evidence:</strong> " + esc(top.cat.weak) + "</p><p>" + esc(D.ACC_GUIDE.contact) + "</p>";
+      const miss = r.check.checks.filter(c => !c.ok && c.id !== "classwork");
+      h += miss.length ? "<p><strong>Your description:</strong> " + miss.map(c => esc(c.label)).join("; ") + ".</p>" : "<p>Your description already says what you did and shows impact. Nice.</p>";
+      h += '<p class="muted small">From Minerva\'s advice: <a class="text-link" href="' + D.SOURCES.accTips + '" target="_blank" rel="noopener">4 tips</a> · <a class="text-link" href="' +
+        D.SOURCES.accExamples + '" target="_blank" rel="noopener">good vs. weak examples</a>. The category is my guess; Minerva doesn\'t ask you to pick one.</p>';
+      return h + chips([chip("Sort another one", "", "acc"), chip("What counts as an accomplishment?", "What counts as an accomplishment?"), chip("What evidence should I attach?", "What evidence do I attach to an accomplishment?")]);
+    }
+    function reply(text) {
+      if (chatWaiting === "accomplishment") { chatWaiting = null; return accReply(text); }
+      const intent = C.chatIntent(text);
+      if (intent === "greet") return "<p>Hi! What would you like to know?</p>" + SHORT();
+      if (intent === "thanks") return "<p>You're welcome. Good luck with your application! Anything else?</p>" + SHORT();
+      if (intent === "about") return "<p>I answer questions about the Minerva application using only Minerva's official pages, and I link the source every time. I can also help you sort an accomplishment and make it stronger. I'm not a person and I don't send anything anywhere. For anything I can't answer, email <a href=\"mailto:admissions@minerva.edu\">admissions@minerva.edu</a>.</p>" + START();
+      if (intent === "accHelp") { chatWaiting = "accomplishment"; return "<p>Sure. Tell me about one accomplishment: what you did, your role, and any numbers (people, money, hours, results).</p>"; }
+      if (intent === "topics") return "<p>Here's what I know about. Pick a topic:</p>" + chips(D.FACT_TOPICS.map(t => chip(t.label, "", "topic:" + t.id)));
+      if (intent === "person") return '<p>Minerva\'s admissions team: <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a>. Financial aid: <a href="mailto:newstudentaid@minerva.edu">newstudentaid@minerva.edu</a>. They also run free <a class="text-link" href="' + D.SOURCES.events + '" target="_blank" rel="noopener">workshops and live Q&amp;A</a>.</p>';
+      if (intent === "dates") return "<p>Here are the rounds for Fall 2027 entry:</p>" + datesHTML();
+      const r = C.askBuddy(text, "auto");
+      if (r.kind === "accomplishment") return accReply(text);
+      if (r.kind === "answer") {
+        const top = r.matches[0].fact, rel = r.matches.slice(1).filter(x => x.score >= r.matches[0].score * 0.75).map(x => x.fact);
+        return '<p class="ask-q">' + esc(top.q) + "</p>" + answerFact(top, rel);
+      }
+      return "<p>I'm not sure, and I only answer from Minerva's official pages, so I won't guess. You can ask <a href=\"mailto:admissions@minerva.edu\">admissions@minerva.edu</a>, or try one of these:</p>" + START();
+    }
+    function send(text) {
+      text = String(text || "").trim(); if (!text) return;
+      say("you", "<p>" + esc(text) + "</p>");
+      say("buddy", reply(text));
+      $("askInput").value = "";
+    }
+    $("askForm").addEventListener("submit", e => { e.preventDefault(); send($("askInput").value); });
+    $("askInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send($("askInput").value); } });
+    $("askClear").addEventListener("click", () => { $("askLog").innerHTML = ""; chatWaiting = null; greet(); $("askInput").focus(); });
     $("askLog").addEventListener("click", e => {
-      const rel = e.target.closest(".ask-rel"); if (rel) { $("askInput").value = rel.textContent; const prev = askMode; askMode = "question"; askNow(); askMode = prev; return; }
-      if (e.target.closest("[data-go-qa]")) window.showTab("tabBtnTrust");
+      const b = e.target.closest(".chat-chip"); if (!b) return;
+      if (b.dataset.say) return send(b.dataset.say);
+      const act = b.dataset.act || "";
+      if (act === "acc") { say("you", "<p>Help with an accomplishment</p>"); chatWaiting = "accomplishment";
+        return say("buddy", "<p>Sure. Tell me about one accomplishment: what you did, your role, and any numbers (people, money, hours, results).</p>"); }
+      if (act === "topics") { say("you", "<p>Show all topics</p>"); return say("buddy", reply("topics")); }
+      if (act.startsWith("topic:")) {
+        const t = D.FACT_TOPICS.find(x => x.id === act.slice(6)); if (!t) return;
+        say("you", "<p>" + esc(t.label) + "</p>");
+        say("buddy", "<p>Questions about " + esc(t.label.toLowerCase().replace("?", "")) + ":</p>" + chips(t.ids.map(id => D.FACTS.find(f => f.id === id)).filter(Boolean).map(f => chip(f.q, f.q))));
+      }
     });
+    greet();
 
-    // Trust tab
+    // Financial aid steps and accomplishments guide
     $("aidList").innerHTML = D.AID_STEPS.map(a =>
       '<li><label class="check"><input type="checkbox" data-aid="' + a.id + '"> <span><strong>' + esc(a.name) + "</strong><br><small>" + esc(a.detail) +
       ' <a class="text-link" href="' + esc(a.link.url) + '" target="_blank" rel="noopener">' + esc(a.link.label) + "</a></small></span></label></li>").join("");
@@ -805,16 +805,7 @@
       '<p class="guide-h">Evidence</p><p><strong>Good:</strong> ' + esc(G.evidenceGood) + "</p><p><strong>Weak:</strong> " + esc(G.evidenceWeak) + "</p><p>" + esc(G.contact) + "</p>" +
       '<p class="card-small muted">From Minerva\'s own advice: <a class="text-link" href="' + D.SOURCES.accTips + '" target="_blank" rel="noopener">4 tips</a> · ' +
       '<a class="text-link" href="' + D.SOURCES.accExamples + '" target="_blank" rel="noopener">good vs. weak examples</a></p>';
-    $("factSearch").addEventListener("input", e => renderFacts(e.target.value));
-    $("factTopics").innerHTML = [{ id: "all", label: "All" }].concat(D.FACT_TOPICS).map(t =>
-      '<button class="chip" type="button" aria-pressed="false" data-topic="' + t.id + '">' + esc(t.label) + "</button>").join("");
-    $("factTopics").addEventListener("click", e => {
-      const c = e.target.closest(".chip"); if (!c) return;
-      factTopic = c.dataset.topic; $("factSearch").value = ""; renderFacts("");
-    });
-    $("reportLink").href = D.SOURCES.issues;
-    renderFacts("");
-    renderDatesTable();
+
 
     $("closeBtn").addEventListener("click", () => window.close());
   }
@@ -836,6 +827,6 @@
 
     // Midnight rollover: deadlines and "today" in the plan stay right if the panel stays open
     let day = today();
-    setInterval(() => { if (today() !== day) { day = today(); renderAll(); renderDatesTable(); } }, 60000);
+    setInterval(() => { if (today() !== day) { day = today(); renderAll(); } }, 60000);
   })();
 })();

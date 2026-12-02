@@ -72,6 +72,7 @@
     .print-head { display: block !important; font: 14px var(--sans); margin: 0 0 8px; }
   }
   .print-head { display: none; }
+  body.web:not(.on-progress) #checklistSlot { display: none; }
   .loading { padding: 40px; text-align: center; font-family: var(--sans); color: var(--muted); }
   .web-note { font: 13px var(--sans); color: var(--muted); }
   .web-foot { text-align: center; font: 13px/1.6 var(--sans); color: var(--muted); padding: 18px 16px 26px; }
@@ -187,6 +188,14 @@ function familySummary(shared, lang) {
     familySummary(famShared, b.dataset.lang);
   }));
 }
+// The checklist column only shows next to the Progress tab.
+function syncSide() {
+  const prog = document.getElementById("tabProgress");
+  if (!prog) return;
+  const set = () => document.body.classList.toggle("on-progress", !prog.hidden);
+  set();
+  new MutationObserver(set).observe(prog, { attributes: true, attributeFilter: ["hidden"] });
+}
 function printChecklist() {
   // A paper copy for family or a counselor: progress line + the checklist with ticks.
   const slot = document.getElementById("checklistSlot");
@@ -240,11 +249,13 @@ function printChecklist() {
           '<div class="view-banner" role="status"><strong>You\'re looking at someone\'s shared progress</strong> (as of ' + when + '). ' +
           'It\'s view-only: nothing you click here is saved. <a href="./">Start your own plan</a></div>');
         await load("panel.js");
+        syncSide();
         familySummary(shared);
         return;
       }
     }
     for (const src of ["storage-shim.js", "buddy-data.js", "buddy-core.js", "panel.js"]) await load(src);
+    syncSide();
   } catch (e) {
     mount.innerHTML = '<p class="loading">Buddy could not load. Please refresh the page.</p>';
     console.error(e);

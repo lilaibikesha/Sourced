@@ -455,6 +455,20 @@
     }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
     return scored.slice(0, 2).filter((r, i) => i === 0 || r.score >= scored[0].score - 1);
   }
+  // Chat small talk and commands, checked before searching. Returns an intent name or null.
+  function chatIntent(text) {
+    const t = String(text || "").trim().toLowerCase().replace(/[!.?,]+$/g, "");
+    if (!t) return null;
+    if (/^(hi|hey|hello|hiya|yo|good (morning|afternoon|evening)|hola|привет|здравствуйте|salam|salem)( buddy)?$/.test(t)) return "greet";
+    if (/^(thanks|thank you|thx|ty|спасибо|gracias|great|cool|ok|okay|got it|nice)( (so much|a lot|buddy))?$/.test(t)) return "thanks";
+    if (/^(who|what) are you|what can you do|how does this work|help$|^help me$/.test(t)) return "about";
+    if (/(help|sort|categori[sz]e|check|review|look at|improve).{0,30}(accomplishment|achievement|activity|extracurricular)|^accomplishment$|^(sort|check) (it|this|mine)$/.test(t)) return "accHelp";
+    if (/^(topics|what can i ask|show (me )?(all )?(topics|questions)|list( questions)?|all questions|faq)$/.test(t)) return "topics";
+    if (/(talk|speak) to (a )?(person|human|someone)|contact (admissions|minerva)|real person|^email admissions$/.test(t)) return "person";
+    if (/^(key )?dates$|^(all )?deadlines$|deadline table/.test(t)) return "dates";
+    return null;
+  }
+
   // Decides what the user meant. mode: "auto" | "question" | "accomplishment"
   function askBuddy(text, mode) {
     const t = String(text || "").trim();
@@ -570,7 +584,7 @@
     todayISO, addDays, daysBetween, weekday, isISODate, longDate, longDateYear, shortDate, dayLabel,
     freshState, normalizeState, normalizeAuto, setStepDone, setAsked, doneLabel,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
-    formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, askBuddy, searchFacts, categorizeAccomplishment, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
+    formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, askBuddy, chatIntent, searchFacts, categorizeAccomplishment, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
   };
   Object.assign(root.BuddyCore, { MAX_OFF_DATES, addOffDate, removeOffDate });   // days off (My plan)
 })(typeof window !== "undefined" ? window : globalThis);

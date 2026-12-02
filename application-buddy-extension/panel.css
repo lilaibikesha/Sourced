@@ -532,3 +532,17 @@ details.fact > ul.sources { margin: 10px 16px 0; }
 .lock-tag { color: var(--muted) !important; font-weight: 400 !important; }
 .round-pick.collapsed { display: none !important; }
 .round-change { font-size: 12.5px; margin-left: 4px; vertical-align: baseline; }
+
+/* ---------- v0.12: Ask Buddy chat ---------- */
+.chat-tab .ask-log { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 12px; }
+.chat-tab .ask-msg { max-width: 92%; }
+.chat-tab .ask-msg.you { align-self: flex-end; background: var(--goldenrod); color: #000; border-radius: 14px 14px 3px 14px; }
+.chat-tab .ask-msg.buddy { align-self: flex-start; background: var(--bone); border: 0; border-radius: 14px 14px 14px 3px; }
+.chat-tab .ask-msg .dates { font-size: 12.5px; margin: 6px 0; }
+.chat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chat-chip { font: 600 12.5px/1.3 var(--sans); padding: 6px 10px; border-radius: 99px; border: 1px solid var(--goldenrod); background: var(--bg); color: var(--text); text-align: left; }
+.chat-chip:hover { background: var(--goldenrod-soft); }
+.chat-tab .ask-form { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: flex-end; background: var(--bg); padding: 8px 0 4px; border-top: 1px solid var(--border); }
+.chat-tab .ask-form textarea { flex: 1; min-height: 42px; max-height: 140px; border-radius: 12px; }
+.ask-send { padding: 10px 14px; }
+@media (prefers-color-scheme: dark) { .chat-tab .ask-msg.buddy { background: #24221f; } }

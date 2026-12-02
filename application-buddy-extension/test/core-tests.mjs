@@ -331,6 +331,12 @@ test("Ask: accomplishments are sorted into Minerva's categories, classwork is fl
   const v = C.askBuddy("I was valedictorian with a 4.0 GPA", "accomplishment"); eq(v.kind, "accomplishment"); eq(v.classwork, true);
   ok(D.ACC_CATEGORIES.every(c => c.ask.length >= 3 && c.good && c.weak && c.words.length >= 5));
 });
+test("chat: small talk and commands are recognised, real questions are not", () => {
+  eq(C.chatIntent("hi"), "greet"); eq(C.chatIntent("Hello!"), "greet"); eq(C.chatIntent("thanks so much"), "thanks");
+  eq(C.chatIntent("what can you do?"), "about"); eq(C.chatIntent("help me categorize my accomplishment"), "accHelp");
+  eq(C.chatIntent("show all topics"), "topics"); eq(C.chatIntent("I want to talk to a real person"), "person"); eq(C.chatIntent("key dates"), "dates");
+  eq(C.chatIntent("Do I need the SAT?"), null); eq(C.chatIntent("I volunteer at a shelter"), null);
+});
 test("badge text", () => {
   eq(C.badgeText(C.model(fresh(), {}, TODAY)), ""); const s = fresh(); s.done.part1 = true;
   eq(C.badgeText(C.model(s, {}, TODAY)), "1/16"); eq(C.badgeText(C.model(doneAll(fresh()), {}, TODAY)), "✓");
