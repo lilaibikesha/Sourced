@@ -507,3 +507,26 @@ details.fact > ul.sources { margin: 10px 16px 0; }
 .ask-try p { margin: 0; }
 .ask-try-btn { text-align: left; font-size: 13.5px; }
 @media (prefers-color-scheme: dark) { .ask-warn { background: #2d1f10; } .ask-msg.buddy { background: #1e1c1a; } }
+
+/* ---------- v0.11: calmer Progress tab ---------- */
+/* Fewer boxes: time left is a quiet line, the deadline isn't a filled box, today's plan is a plain row */
+.time-big { font: 600 14px/1.4 var(--sans) !important; color: var(--muted) !important; margin: 0 !important; }
+.time-range { display: none; }
+.deadline { background: none !important; padding: 0 !important; border-left: 0; }
+.deadline.urgent { background: #fdebd9 !important; padding: 10px 12px !important; border-left: 4px solid var(--tangerine); }
+.deadline .round-pick { font-size: 12.5px; }
+.today-line { background: none !important; border: 1px solid var(--border) !important; }
+.next-copy { margin: 4px 0 10px; width: 100%; }
+/* Everything else lives behind one "More help" row */
+.more-help { border: 1px solid var(--border); border-radius: var(--radius); margin: 16px 0; background: var(--bg); }
+.more-help > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: grid; gap: 2px; position: relative; }
+.more-help > summary::-webkit-details-marker { display: none; }
+.more-help > summary::after { content: "+"; position: absolute; right: 16px; top: 12px; font-size: 20px; color: var(--tangerine); }
+.more-help[open] > summary::after { content: "\2212"; }
+.more-title { font: 700 14.5px var(--sans); color: var(--text); }
+.more-sub { font: 12.5px var(--sans); color: var(--muted); }
+.more-help > :not(summary) { margin-left: 12px; margin-right: 12px; }
+.more-help > :last-child { margin-bottom: 14px; }
+.more-help .card-amber { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--tangerine); }
+@media (prefers-color-scheme: dark) { .deadline.urgent { background: #2d1f10 !important; } }
+.lock-tag { color: var(--muted) !important; font-weight: 400 !important; }

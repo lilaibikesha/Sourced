@@ -221,7 +221,7 @@
     let key, prep = [];
     card.classList.remove("celebrate");
     $("celebrateArt").setAttribute("hidden", "");
-    $("nextEyebrow").textContent = "Your next step"; $("nextTime").textContent = "";
+    $("nextEyebrow").textContent = "Your next step"; $("nextTime").textContent = ""; $("nextCopyEmail").hidden = true;
     note.hidden = true; btn.hidden = false; $("nextOpen").hidden = false;
 
     if (next.kind === "done") {
@@ -237,7 +237,8 @@
       key = "counselor";
       title.textContent = "Email your counselor";
       $("nextTime").textContent = "5 min";
-      why.textContent = next.why + " Use \"Copy email to counselor\" below.";
+      why.textContent = next.why + " Copy the ready-made email, send it, then tick this off.";
+      $("nextCopyEmail").hidden = false;
       btn.textContent = "I emailed my counselor";
       btn.setAttribute("aria-label", "Mark counselor email done");
       $("nextOpen").hidden = true;
@@ -310,7 +311,15 @@
     D.AID_STEPS.forEach(a => { const box = document.querySelector('[data-aid="' + a.id + '"]'); if (box) box.checked = !!state.aidSteps[a.id]; });
   }
 
+  function placeMeter(m) {
+    const next = m.nextStep(), card = $("meterCard");
+    const wantTop = next.kind === "step" && next.step.id === "accomplishments";
+    const anchor = wantTop ? $("todayLine") : $("aidSteps");
+    if (card.previousElementSibling !== anchor) anchor.after(card);
+  }
+
   function renderMeter(m) {
+    placeMeter(m);
     const show = m.isDone("part1") && !m.isDone("closePart3");
     $("meterCard").hidden = !show;
     if (!show) return;
@@ -595,6 +604,7 @@
     });
 
     $("copyEmailBtn").addEventListener("click", async e => flash(e.currentTarget, "Copied!", await copyText(C.counselorEmail(M().round(), state.emailLang))));
+    $("nextCopyEmail").addEventListener("click", async e => flash(e.currentTarget, "Copied! Paste it in an email", await copyText(C.counselorEmail(M().round(), state.emailLang))));
     document.querySelectorAll(".email-lang").forEach(g => g.addEventListener("click", e => {
       const b = e.target.closest("[data-elang]"); if (!b) return;
       state.emailLang = b.dataset.elang; update();

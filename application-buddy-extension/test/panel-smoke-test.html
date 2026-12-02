@@ -101,6 +101,7 @@ frame.onload = async () => {
     check("trust tab has topic chips (All + 5)", d.querySelectorAll("#factTopics .chip").length === 6);
     check("email language picker exists on the counselor card", d.querySelectorAll("#counselorCard [data-elang]").length === 3);
     check("view-only link button exists", !!$("shareLinkBtn"));
+    check("calm layout: extra cards are folded into More help (closed)", !$("moreHelp").open && $("moreHelp").contains($("counselorCard")) && $("moreHelp").contains($("timeBlock")));
 
     // Ask tab
     await click($("tabBtnAsk"));

@@ -1,5 +1,12 @@
 # Changelog: Minerva Application Buddy
 
+## 0.11.0 (Dec 1, 2026): calmer Progress tab
+
+- **Less on screen.** Progress now shows only your progress (with time left and the deadline), the next step, and today's plan. The counselor email, time picker, accomplishments, financial aid steps and workshops are folded into one **More help** row, closed by default.
+- When the next step is "Email your counselor", the **Copy the email** button is right in the next-step card.
+- The accomplishments card moves up under the next step only while Accomplishments is your next step.
+- Fewer colored boxes: time left is a quiet line, the deadline and today's plan are no longer filled boxes (the deadline still turns orange in the last week), and lock notes in the checklist are grey instead of orange.
+
 ## 0.10.0 (Dec 1, 2026): Q&A, Ask, shorter plan
 
 - **"Can I trust this?" is now "Q&A".**

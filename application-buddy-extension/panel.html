@@ -88,6 +88,7 @@
             <summary>What to have ready</summary>
             <ul id="nextPrepList"></ul>
           </details>
+          <button class="btn btn-amber next-copy" id="nextCopyEmail" type="button" hidden>Copy the email</button>
           <button class="btn btn-light" id="nextBtn" type="button">Mark done</button>
           <a class="next-open" id="nextOpen" href="https://www.minerva.edu/application/1/" target="_blank" rel="noopener">Open Minerva's application</a>
         </div>
@@ -98,6 +99,15 @@
           <ol class="timeline" id="afterList"></ol>
           <p class="card-small muted">From Minerva's <a class="text-link" href="https://www.minerva.edu/faqs/" target="_blank" rel="noopener">FAQ</a> and <a class="text-link" href="https://www.minerva.edu/undergraduate/financial-aid/" target="_blank" rel="noopener">financial aid page</a>.</p>
         </div>
+        <div class="card card-amber" id="followUpCard" hidden>
+          <p class="card-title" id="followUpTitle">Time to follow up with your counselor.</p>
+          <p>Nothing marked yet for Academic Performance. A short, friendly nudge helps.</p>
+          <button class="btn btn-amber" id="copyFollowUpBtn" type="button">Copy follow-up email</button>
+          <div class="email-lang" role="group" aria-label="Follow-up email language"><span>Email in:</span>
+            <button type="button" data-elang="en" aria-pressed="true">English</button><button type="button" data-elang="es" lang="es" aria-pressed="false">Español</button><button type="button" data-elang="ru" lang="ru" aria-pressed="false">Русский</button></div>
+        </div>
+        <details class="more-help" id="moreHelp">
+          <summary><span class="more-title">More help</span><span class="more-sub">Counselor email, accomplishments, financial aid, workshops</span></summary>
         <!-- Waiting on others -->
         <div class="card card-amber" id="counselorCard">
           <p class="card-title">Ask your counselor today.</p>
@@ -105,13 +115,6 @@
           <p class="card-small">It takes you 5 minutes.</p>
           <button class="btn btn-amber" id="copyEmailBtn" type="button">Copy email to counselor</button>
           <div class="email-lang" role="group" aria-label="Email language"><span>Email in:</span>
-            <button type="button" data-elang="en" aria-pressed="true">English</button><button type="button" data-elang="es" lang="es" aria-pressed="false">Español</button><button type="button" data-elang="ru" lang="ru" aria-pressed="false">Русский</button></div>
-        </div>
-        <div class="card card-amber" id="followUpCard" hidden>
-          <p class="card-title" id="followUpTitle">Time to follow up with your counselor.</p>
-          <p>Nothing marked yet for Academic Performance. A short, friendly nudge helps.</p>
-          <button class="btn btn-amber" id="copyFollowUpBtn" type="button">Copy follow-up email</button>
-          <div class="email-lang" role="group" aria-label="Follow-up email language"><span>Email in:</span>
             <button type="button" data-elang="en" aria-pressed="true">English</button><button type="button" data-elang="es" lang="es" aria-pressed="false">Español</button><button type="button" data-elang="ru" lang="ru" aria-pressed="false">Русский</button></div>
         </div>
         <div class="card card-calm" id="counselorNote" hidden>
@@ -158,6 +161,7 @@
         </div>
 
         <a class="small-link" id="workshopLink" href="https://www.minerva.edu/events/" target="_blank" rel="noopener">Join a free application workshop. Minerva says attendees are 6× more likely to finish.</a>
+        </details>
 
         <details class="card checklist" id="checklist">
           <summary>Update my checklist</summary>
