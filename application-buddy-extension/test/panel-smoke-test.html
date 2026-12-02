@@ -36,6 +36,10 @@ frame.onload = async () => {
 
     await click($("nextBtn"));
     check("Mark done ticks Part 1, then suggests the counselor email", /1 of 16/.test(text("progressText")) && /counselor/i.test(text("nextTitle")), text("nextTitle"));
+    const today = w.BuddyCore.todayISO();
+    check("the ticked step shows the day it was done in the checklist",
+      d.querySelector('[data-row="part1"] .done-tag').textContent === " · done " + new Date(today + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) &&
+      d.querySelector('[data-row="math"] .done-tag').hidden, d.querySelector('[data-row="part1"] .done-tag').textContent);
     check("an Undo toast appears", !$("toast").hidden && /Undo/.test(text("toast")), text("toast"));
     await click($("toast").querySelector("button"));
     check("Undo puts Part 1 back", /0 of 16/.test(text("progressText")), text("progressText"));

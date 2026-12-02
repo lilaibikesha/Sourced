@@ -198,6 +198,14 @@ test("ticking a step records the day; un-ticking removes it", () => {
 test("doneOn survives a reload only for steps that are still done", () => {
   eq(C.normalizeState({ done: { math: true }, doneOn: { math: "2026-11-29", writing: "2026-11-29" } }).doneOn, { math: "2026-11-29" });
 });
+test("checklist shows 'done Dec 1' for hand-ticked steps only", () => {
+  const s = fresh(); C.setStepDone(s, {}, "math", true, "2026-12-01");
+  eq(C.doneLabel(s, {}, "math"), "done Dec 1");
+  eq(C.doneLabel(s, { math: { at: "2026-12-01T10:00:00.000Z", signal: "x" } }, "math"), "", "detected steps keep 'detected on page'");
+  eq(C.doneLabel(s, {}, "writing"), "", "not done");
+  s.done.writing = true; eq(C.doneLabel(s, {}, "writing"), "", "ticked before dates were saved: no date, no guess");
+  C.setStepDone(s, {}, "math", false); eq(C.doneLabel(s, {}, "math"), "", "un-ticked");
+});
 test("'this week' counts the last 7 days, hand-ticked or detected", () => {
   const s = fresh(); s.done = { part1: true, math: true, writing: true };
   s.doneOn = { part1: "2026-11-20", math: "2026-11-27" };

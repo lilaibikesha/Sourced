@@ -386,7 +386,7 @@
       const prep = (s.type === "timed" ? D.PREP.timed : []).concat(D.PREP[s.id] || (s.type === "verify" ? D.PREP.verify : []));
       items.push('<div class="check-row" data-row="' + s.id + '">' +
         '<label class="check"><input type="checkbox" data-step="' + s.id + '"> <span>' + esc(s.name) +
-        "<small>" + D.TYPE_LABEL[s.type] + " · " + C.rangeText(s) + '<em class="auto-tag" hidden> · detected on page</em><em class="lock-tag" hidden></em></small></span></label>' +
+        "<small>" + D.TYPE_LABEL[s.type] + " · " + C.rangeText(s) + '<em class="auto-tag" hidden> · detected on page</em><em class="done-tag" hidden></em><em class="lock-tag" hidden></em></small></span></label>' +
         '<button class="info-btn" type="button" aria-expanded="false" aria-controls="info-' + s.id + '" aria-label="About ' + esc(s.short) + '">ⓘ</button>' +
         '<div class="check-info" id="info-' + s.id + '" hidden><p>' + esc(s.desc) + "</p>" +
         (prep.length ? "<ul>" + prep.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul>" : "") + "</div></div>");
@@ -418,6 +418,10 @@
       box.disabled = locked;
       row.classList.toggle("locked", locked);
       row.querySelector(".auto-tag").hidden = !m.isAuto(s.id);
+      const doneText = C.doneLabel(state, auto, s.id);
+      const dt = row.querySelector(".done-tag");
+      dt.hidden = !doneText;
+      dt.textContent = doneText ? " · " + doneText : "";
       const lt = row.querySelector(".lock-tag");
       lt.hidden = !locked;
       lt.textContent = !locked ? "" : m.isDone("part1") ? " · " + m.lockReason(s).replace("Needs: ", "needs ") : " · after Part 1";
