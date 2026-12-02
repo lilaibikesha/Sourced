@@ -63,6 +63,16 @@ frame.onload = async () => {
     const days15 = d.querySelectorAll("#planList > li").length;
     await click(d.querySelector('#planMinutes .chip[data-minutes="120"]'));
     check("more minutes per day = fewer study days", d.querySelectorAll("#planList > li").length < days15, days15);
+    // Days off
+    const C = w.BuddyCore, tomorrow = C.addDays(C.todayISO(), 1);
+    $("offDateInput").value = tomorrow; await click($("offDateAdd"));
+    const planDates = () => [...d.querySelectorAll("#planList .plan-date strong")].map(e => e.textContent);
+    check("a day off is listed and skipped by the plan", d.querySelectorAll("#offDateList li").length === 1 && !$("offDateList").hidden &&
+      !planDates().includes(C.dayLabel(tomorrow)), planDates().join(", "));
+    $("offDateInput").value = tomorrow; await click($("offDateAdd"));
+    check("adding the same day off twice says so", /already off/.test(text("offDateMsg")), text("offDateMsg"));
+    await click(d.querySelector("#offDateList [data-off]"));
+    check("removing the day off empties the list", $("offDateList").hidden && !JSON.stringify(localStorage).includes('"offDates":["'), text("offDateList"));
     check("locked steps can't be ticked in the plan", !!d.querySelector('#planList input[data-plan-step="submit"][disabled]'));
     const box = d.querySelector('#planList input[data-plan-step]:not([disabled])');
     box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); await wait(150);

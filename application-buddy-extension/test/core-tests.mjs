@@ -158,6 +158,29 @@ test("too little time is reported, with a suggestion that does fit", () => {
 test("3 days before the deadline nothing fits, so no suggestion (the panel then points to the next round)", () => {
   eq(C.suggestMinutes(C.model(fresh(), {}, "2027-01-01"), { days: everyday, finishEarly: true }), null);
 });
+test("days off are skipped, and the real order + 2-timed-a-day rules still hold", () => {
+  const off = ["2026-11-30", "2026-12-01", "2026-12-03"];
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 180, days: everyday, offDates: off });
+  p.days.forEach(d => { ok(!off.includes(d.date), d.date + " is a day off"); ok(d.timed <= 2, d.date + " has " + d.timed); });
+  eq(p.days.slice(0, 3).map(d => d.date), ["2026-11-29", "2026-12-02", "2026-12-04"]);
+  const ids = p.days.flatMap(d => d.items.map(i => i.id)).filter((id, i, a) => a.indexOf(id) === i);
+  ok(ids.indexOf("verifyId") < ids.indexOf("expression") && ids[ids.length - 1] === "submit", ids.join(","));
+  const without = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 180, days: everyday });
+  eq(C.daysBetween(without.finish, p.finish), 3, "3 days off push the finish 3 days later");
+});
+test("days off: saved as sorted unique dates (max 10), past ones dropped when adding, junk rejected", () => {
+  eq(C.normalizeState({ plan: { offDates: ["2026-12-05", "nope", "2026-12-01", "2026-12-05", "2026-02-30"] } }).plan.offDates, ["2026-12-01", "2026-12-05"]);
+  eq(C.normalizeState({}).plan.offDates, []);
+  const many = Array.from({ length: 14 }, (_, i) => C.addDays("2026-12-01", i));
+  eq(C.normalizeState({ plan: { offDates: many } }).plan.offDates.length, 10);
+  const s = fresh(); s.plan.offDates = ["2026-11-20"];
+  eq(C.addOffDate(s, "2026-12-05", TODAY), ""); eq(s.plan.offDates, ["2026-12-05"], "past day off dropped");
+  ok(/already off/.test(C.addOffDate(s, "2026-12-05", TODAY))); ok(/passed/.test(C.addOffDate(s, "2026-11-28", TODAY)));
+  ok(/Pick a date/.test(C.addOffDate(s, "", TODAY)));
+  many.slice(0, 10).forEach(d => C.addOffDate(s, d, TODAY)); eq(s.plan.offDates.length, 10);
+  ok(/up to 10/.test(C.addOffDate(s, "2027-01-01", TODAY)));
+  C.removeOffDate(s, "2026-12-05"); ok(!s.plan.offDates.includes("2026-12-05"));
+});
 test("finished application = empty plan that fits", () => {
   const p = C.buildPlan(C.model(doneAll(fresh()), {}, TODAY), { minutes: 60, days: everyday }); eq(p.days.length, 0); ok(p.fits);
 });
