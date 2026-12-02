@@ -433,7 +433,7 @@
   const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   let currentPlan = null;
 
-  function planOpts() { return { minutes: state.plan.minutes, days: state.plan.days, finishEarly: state.plan.finishEarly }; }
+  function planOpts() { return { minutes: state.plan.minutes, days: state.plan.days, finishEarly: state.plan.finishEarly, offDates: state.plan.offDates }; }
 
   function renderPlanAidNote(m) {
     const r = m.round(), show = !!r && !m.isDone("financialAid") && C.daysBetween(m.today, r.aid) >= 0;
@@ -446,6 +446,11 @@
     document.querySelectorAll("#planMinutes .chip").forEach(c => c.setAttribute("aria-pressed", String(Number(c.dataset.minutes) === state.plan.minutes)));
     document.querySelectorAll("#planDays .chip").forEach(c => c.setAttribute("aria-pressed", String(!!state.plan.days[Number(c.dataset.day)])));
     $("planEarly").checked = state.plan.finishEarly;
+    const offs = state.plan.offDates.filter(d => d >= today());
+    $("offDateList").innerHTML = offs.map(d => '<li><span>' + esc(C.dayLabel(d)) + '</span><button class="link-btn" type="button" data-off="' + esc(d) +
+      '" aria-label="Remove day off ' + esc(C.dayLabel(d)) + '">Remove</button></li>').join("");
+    $("offDateList").hidden = !offs.length;
+    $("offDateInput").min = today();
     $("remindOn").checked = state.reminder.on;
     $("remindTime").value = state.reminder.time;
     $("remindTimeRow").classList.toggle("off", !state.reminder.on);
@@ -658,6 +663,15 @@
       state.plan.days = days; update();
     });
     $("planEarly").addEventListener("change", e => { state.plan.finishEarly = e.target.checked; update(); });
+    $("offDateAdd").addEventListener("click", () => {
+      const why = C.addOffDate(state, $("offDateInput").value, today());
+      $("offDateMsg").textContent = why;
+      if (!why) { $("offDateInput").value = ""; update(); }
+    });
+    $("offDateList").addEventListener("click", e => {
+      const b = e.target.closest("[data-off]"); if (!b) return;
+      C.removeOffDate(state, b.dataset.off); $("offDateMsg").textContent = ""; update();
+    });
     $("remindOn").addEventListener("change", e => { state.reminder.on = e.target.checked; update(); });
     $("remindTime").addEventListener("change", e => {
       if (/^\d{2}:\d{2}$/.test(e.target.value)) { state.reminder.time = e.target.value; update(); }

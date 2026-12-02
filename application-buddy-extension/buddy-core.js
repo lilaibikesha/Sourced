@@ -44,13 +44,13 @@
      time:      minutes free right now, or null
      round:     "rd1" | "rd2" | ... or null (= the next open round)
      accomplishments: 0-6, how many the applicant has saved in Part 3 (a number only)
-     plan:      { minutes, days: [7 booleans, Sunday first], finishEarly }
+     plan:      { minutes, days: [7 booleans, Sunday first], finishEarly, offDates: [YYYY-MM-DD, up to 10] }
      reminder:  { on, time: "HH:MM" }   opt-in daily notification on study days
      Nothing here is a name, an answer or anything typed into the application.
      ===================================================================== */
   function freshState() {
     return { done: {}, doneOn: {}, welcomed: false, asked: false, askedOn: null, time: null, round: null, accomplishments: 0,
-      plan: { minutes: 60, days: [false, true, true, true, true, true, true], finishEarly: true },
+      plan: { minutes: 60, days: [false, true, true, true, true, true, true], finishEarly: true, offDates: [] },
       reminder: { on: false, time: "17:00" }, aidSteps: {}, emailLang: "en" };
   }
 
@@ -69,6 +69,7 @@
       if (D.PLAN_CHOICES.includes(raw.plan.minutes)) clean.plan.minutes = raw.plan.minutes;
       if (Array.isArray(raw.plan.days) && raw.plan.days.length === 7) clean.plan.days = raw.plan.days.map(Boolean);
       if (typeof raw.plan.finishEarly === "boolean") clean.plan.finishEarly = raw.plan.finishEarly;
+      if (Array.isArray(raw.plan.offDates)) clean.plan.offDates = [...new Set(raw.plan.offDates.filter(isISODate))].sort().slice(0, MAX_OFF_DATES);
     }
     if (EMAIL_LANGS.includes(raw.emailLang)) clean.emailLang = raw.emailLang;
     if (raw.aidSteps && typeof raw.aidSteps === "object") D.AID_STEPS.forEach(a => { if (raw.aidSteps[a.id] === true) clean.aidSteps[a.id] = true; });
@@ -102,6 +103,20 @@
     state.askedOn = value ? (today || null) : null;
     if (!value) delete state.done.academic;             // records can't be in if nobody was asked
   }
+
+  // Days off (exams, travel): specific dates the plan skips, on top of the weekday chips.
+  // Returns "" when added, or a short reason it wasn't. Past days off are dropped to make room.
+  const MAX_OFF_DATES = 10;
+  function addOffDate(state, iso, today) {
+    if (!isISODate(iso)) return "Pick a date first.";
+    const list = state.plan.offDates.filter(d => !today || d >= today);
+    if (today && iso < today) return "That day has already passed.";
+    if (list.includes(iso)) return "That day is already off.";
+    if (list.length >= MAX_OFF_DATES) return "You can have up to " + MAX_OFF_DATES + " days off. Remove one first.";
+    state.plan.offDates = list.concat(iso).sort();
+    return "";
+  }
+  function removeOffDate(state, iso) { state.plan.offDates = state.plan.offDates.filter(d => d !== iso); }
 
   /* =====================================================================
      3. MODEL  (answers questions about one moment: state + auto + today)
@@ -196,6 +211,7 @@
   /* =====================================================================
      4. PLAN  (greedy: keep the real order, fill each study day up to its minutes)
      Rules: timed challenges are never split and at most MAX_TIMED_PER_DAY go on one day.
+     Days off (opts.offDates) are skipped like unticked weekdays.
      Writing (Accomplishments) can be split across days. A step bigger than a whole day
      gets a day to itself and is flagged "over".
      ===================================================================== */
@@ -205,6 +221,7 @@
     const start = opts.start || m.today;
     const r = opts.round === undefined ? m.round() : opts.round;
     const target = r ? addDays(r.admissions, opts.finishEarly ? -2 : 0) : null;
+    const off = new Set(Array.isArray(opts.offDates) ? opts.offDates : []);
 
     const tasks = [];
     if (!m.state.asked) tasks.push({ id: "counselor", name: "Email your counselor", minutes: 5 });
@@ -214,7 +231,7 @@
     const out = [];
     let date = start, day = null, guard = 0;
     const nextStudyDay = () => {
-      while (!days[weekday(date)] && guard++ < 800) date = addDays(date, 1);
+      while ((!days[weekday(date)] || off.has(date)) && guard++ < 800) date = addDays(date, 1);
       day = { date, items: [], total: 0, timed: 0 };
       out.push(day);
       date = addDays(date, 1);
@@ -502,5 +519,6 @@
     freshState, normalizeState, normalizeAuto, setStepDone, setAsked,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
     formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
+    MAX_OFF_DATES, addOffDate, removeOffDate,
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -82,6 +82,13 @@ await test("clicking the notification opens Minerva's application", async () => 
   listeners.click.forEach(fn => fn("buddy-today"));
   ok(log.tabs.at(-1) === "https://www.minerva.edu/application/1/", log.tabs.at(-1));
 });
+await test("no 'today's plan' notification on a day off", async () => {
+  const before = log.notes.length;
+  await chrome.storage.local.set({ [KEY]: { ...store[KEY], plan: { ...store[KEY].plan, offDates: [ctx.BuddyCore.todayISO()] } } }); await settle();
+  listeners.alarm.forEach(fn => fn({ name: "buddy-reminder" })); await settle();
+  ok(!log.notes.slice(before).some(n => n.title === "Today's Minerva application plan"), JSON.stringify(log.notes.slice(before)));
+  await chrome.storage.local.set({ [KEY]: { ...store[KEY], plan: { ...store[KEY].plan, offDates: [] } } }); await settle();
+});
 await test("turning reminders off clears the alarm", async () => {
   await chrome.storage.local.set({ [KEY]: { ...store[KEY], reminder: { on: false, time: "17:00" } } }); await settle();
   ok(!log.alarms["buddy-reminder"]);

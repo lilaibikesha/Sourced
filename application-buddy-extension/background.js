@@ -48,7 +48,7 @@ async function fireReminder() {
   try {
     const { state, m } = await read();
     if (state.reminder.on) {
-      const plan = BuddyCore.buildPlan(m, { minutes: state.plan.minutes, days: state.plan.days, finishEarly: state.plan.finishEarly });
+      const plan = BuddyCore.buildPlan(m, { minutes: state.plan.minutes, days: state.plan.days, finishEarly: state.plan.finishEarly, offDates: state.plan.offDates });
       const msg = BuddyCore.reminderMessage(m, plan);
       if (msg) {
         await chrome.notifications.create("buddy-today", {
