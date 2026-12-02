@@ -272,7 +272,7 @@
       link: { label: "Financial Aid Center", url: "https://www.minerva.edu/application/login/?next=/financial-aid-center/" } },
     { id: "documents", name: "Upload your documents",
       detail: "Income statements (tax returns, W-2s or your country's equivalent) and parent or guardian bank statements for the last 12 months (checking, savings and investments). Start several weeks early: banks and offices can be slow.",
-      link: { label: "Financial Aid Handbook", url: "https://drive.google.com/file/d/1o1NJJUs-hBQ_ZvZ1ijMXBvwQLkllYQfs/view?usp=sharing" } },
+      link: { label: "Step 3 on the financial aid page", url: SOURCES.aid } },   // the Handbook on Google Drive asks visitors to sign in (401), so link the public page
   ];
 
   // Accomplishments helper. Every line is from Minerva's two official blog posts (SOURCES.accTips, SOURCES.accExamples).

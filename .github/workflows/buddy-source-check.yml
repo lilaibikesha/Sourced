@@ -1,0 +1,46 @@
+# Application Buddy: every Monday, check that Minerva's pages still say what Buddy says
+# (deadlines, costs, fee policy, source links). If anything changed, open an issue labeled
+# "aside-task" so it gets picked up and fixed. Run it by hand from the Actions tab any time.
+name: Buddy source check
+
+on:
+  schedule:
+    - cron: "0 16 * * 1"   # Mondays 16:00 UTC (8:00 Pacific)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check sources
+        id: check
+        run: |
+          set +e
+          node application-buddy-extension/test/check-sources.mjs > report.txt 2>&1
+          code=$?
+          cat report.txt
+          exit $code
+      - name: Open an issue if something changed
+        if: failure() && steps.check.conclusion == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const report = fs.readFileSync("report.txt", "utf8");
+            const title = "[aside] Buddy source check: official pages changed";
+            const open = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "aside-task" });
+            if (open.data.some(i => i.title === title)) { core.info("Issue already open"); return; }
+            await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo, title, labels: ["aside-task"],
+              body: "The weekly check found differences between Buddy and Minerva's official pages.\n\n```\n" + report.slice(0, 6000) +
+                    "\n```\n\nPlease recheck the pages listed, update `application-buddy-extension/buddy-data.js` (and `CHECKED_ON`), and open a PR. " +
+                    "Run log: " + context.serverUrl + "/" + context.repo.owner + "/" + context.repo.repo + "/actions/runs/" + context.runId,
+            });

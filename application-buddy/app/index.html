@@ -6,6 +6,10 @@
 <title>Application Buddy: your Minerva application, step by step</title>
 <meta name="description" content="Free, unofficial helper for Minerva University applicants: your next step, a day-by-day plan, and answers with official sources. Works in any browser. Your progress stays on your device.">
 <link rel="icon" href="../../application-buddy-extension/icons/icon32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="App Buddy">
 <link rel="stylesheet" href="../../application-buddy-extension/panel.css">
 <style>
   /* Website layout around the same panel the Chrome extension uses. */
@@ -36,6 +40,16 @@
   .box-help ol { font-size: 14px; }
   .view-banner { max-width: 1100px; margin: 18px auto 0; padding: 12px 16px; background: var(--lime-soft); border-left: 4px solid var(--lime);
     border-radius: 4px; font: 15px/1.5 var(--sans); width: calc(100% - 32px); }
+  .family { max-width: 1100px; width: calc(100% - 32px); margin: 14px auto 0; background: var(--bg); border: 1px solid var(--border); border-top: 4px solid var(--goldenrod);
+    border-radius: 6px; padding: 18px 20px; font: 15px/1.55 var(--sans); color: var(--text); }
+  .fam-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .fam-stats > div { background: var(--bone); border-radius: 6px; padding: 12px 14px; }
+  .fam-big { display: block; font: 400 24px/1.2 var(--serif); color: var(--text); }
+  .fam-next { font-size: 20px; }
+  .fam-lbl { font-size: 13px; color: var(--muted); }
+  .family h2 { font: 400 20px var(--serif); margin: 4px 0 6px; color: var(--text); }
+  .family ul { margin: 0 0 8px; padding-left: 20px; } .family li { margin: 4px 0; }
+  .fam-q { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
   body.viewing .tools-row, body.viewing .tools-msg, body.viewing .box-help { display: none; }
   .print-btn { margin-top: 10px; }
   @media print {
@@ -82,12 +96,38 @@
       <p class="web-note">Saved in this browser only. No account, nothing sent anywhere.</p>
       <p class="web-links"><a href="../#install">Get the Chrome extension</a> · <a href="../../application-buddy-extension/test/run-fake-application.html">Practice run</a></p>
       <button class="btn btn-secondary btn-small print-btn" type="button" onclick="printChecklist()">Print my checklist</button>
+      <p class="web-note" style="margin-top:10px">On a phone? Use your browser's <strong>Add to Home Screen</strong> to open Buddy like an app.</p>
     </div>
   </aside>
 </main>
 <footer class="web-foot">Minerva Application Buddy · part of <a href="../../">Sourced</a> · <a href="https://github.com/lilaibikesha/Sourced/issues/new?title=Application%20Buddy%3A%20">Report a mistake</a></footer>
 
 <script>
+// View-only links: a plain-language summary for family, above the panel.
+function familySummary(shared) {
+  const C = window.BuddyCore, D = window.BuddyData;
+  const pad = n => String(n).padStart(2, "0"), d = new Date();
+  const today = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const m = C.model(shared.state, {}, today), next = m.nextStep(), r = m.round();
+  const nextText = next.kind === "done" ? "Application submitted!" : next.kind === "counselor" ? "Email their school counselor"
+    : next.kind === "step" ? next.step.name : "Keep going";
+  const days = r ? C.daysBetween(today, r.admissions) : null;
+  const aidOpen = !m.isDone("financialAid") && r && C.daysBetween(today, r.aid) >= 0;
+  const tips = [
+    "Help them find a quiet room and a laptop or desktop with a webcam for the timed challenges. Phones and tablets don't work for them.",
+    !m.isDone("academic") ? "Their school counselor has to verify the last three years of academic records. A friendly reminder to the school can help." : null,
+    aidOpen ? "Applying for financial aid? Minerva needs income statements and parent or guardian bank statements for the last 12 months. Banks can be slow, so start early. Aid is due " + C.longDate(r.aid) + "." : null,
+    "If they're under 18, Minerva asks for a parent or guardian's contact details.",
+  ].filter(Boolean);
+  const html = '<section class="family" aria-label="Summary for family">' +
+    '<div class="fam-stats"><div><span class="fam-big">' + m.doneCount() + " of " + m.total + '</span><span class="fam-lbl">steps done</span></div>' +
+    '<div><span class="fam-big fam-next">' + nextText.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) + '</span><span class="fam-lbl">' + (next.kind === "done" ? "" : "next step") + "</span></div>" +
+    (r && !m.isDone("submit") ? '<div><span class="fam-big">' + (days === 0 ? "Today" : days + " days") + '</span><span class="fam-lbl">until the ' + r.round + " deadline (" + C.longDate(r.admissions) + ")</span></div>" : "") +
+    (r && m.isDone("submit") ? '<div><span class="fam-big">' + C.longDate(r.decisions) + '</span><span class="fam-lbl">decision by</span></div>' : "") +
+    '</div><h2>How you can help</h2><ul>' + tips.map(t => "<li>" + t + "</li>").join("") + "</ul>" +
+    '<p class="fam-q">Questions for Minerva: <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a> · financial aid: <a href="mailto:newstudentaid@minerva.edu">newstudentaid@minerva.edu</a></p></section>';
+  document.querySelector(".view-banner").insertAdjacentHTML("afterend", html);
+}
 function printChecklist() {
   // A paper copy for family or a counselor: progress line + the checklist with ticks.
   const slot = document.getElementById("checklistSlot");
@@ -135,11 +175,13 @@ function printChecklist() {
           async get(keys) { const out = {}; [].concat(keys || Object.keys(mem)).forEach(k => { if (k in mem) out[k] = mem[k]; }); return out; },
           async set(items) { Object.assign(mem, items); }, async clear() {} }, onChanged: { addListener() {} } } };
         document.body.classList.add("viewing");
+        const cs = document.querySelector("#checklistSlot .web-checklist > summary"); if (cs) cs.textContent = "Their checklist";
         const when = shared.date ? new Date(shared.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "the day it was shared";
         document.querySelector(".web-main").insertAdjacentHTML("beforebegin",
           '<div class="view-banner" role="status"><strong>You\'re looking at someone\'s shared progress</strong> (as of ' + when + '). ' +
           'It\'s view-only: nothing you click here is saved. <a href="./">Start your own plan</a></div>');
         await load("panel.js");
+        familySummary(shared);
         return;
       }
     }

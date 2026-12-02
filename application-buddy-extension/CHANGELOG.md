@@ -2,6 +2,11 @@
 
 ## Unreleased (on the website now; next extension zip)
 
+- **Family view**: opening a view-only link now starts with a plain summary (steps done, next step, days to the deadline) and "How you can help" (quiet room and a laptop for the challenges, counselor records, financial aid documents, parent contact details), with Minerva's contact emails.
+- **Weekly source check** (`test/check-sources.mjs`, GitHub Action "Buddy source check", Mondays): confirms every source link still loads, the deadline table on minerva.edu/apply still has Buddy's dates, and key facts (cost, CSS code, fee policy, one-sitting rule, age, 6× workshop stat, accreditation) are still on the cited pages. If anything changed it opens an `aside-task` issue, which the hourly task queue picks up.
+- Found by that check: Minerva's Financial Aid Handbook link (Google Drive) asks visitors to sign in, so the aid steps now link to the public financial aid page instead.
+- The website can be added to a phone's home screen (app icon and name).
+
 - **Financial aid in 3 steps** ("Applying for financial aid?" card): CSS Profile (school code 6033, fee, no waivers), Minerva's Financial Aid Questionnaire, then income statements and 12 months of parent/guardian bank statements. Tick each one; finishing all 3 ticks the financial aid step. From Minerva's financial aid page, with links to the CSS Profile, Financial Aid Center and Financial Aid Handbook.
 - **"Words to know"** topic in "Can I trust this?": CSS Profile, transcript, Early Action vs. Regular Decision, need-aware, work-study. 28 sourced answers in 5 topics.
 - My plan reminds you that financial aid isn't in the plan, with its deadline and a link to the 3 steps.
