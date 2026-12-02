@@ -104,7 +104,7 @@
         <li>Finish a step there, then tick it here.</li>
         <li>Buddy shows what's next and plans the rest.</li>
       </ol>
-      <p class="web-note">Saved in this browser only. No account, nothing sent anywhere.</p>
+      <p class="web-note">Saved in this browser only. No account, nothing sent anywhere. Works offline after your first visit.</p>
       <p class="web-links"><a href="../#install">Get the Chrome extension</a> · <a href="../../application-buddy-extension/test/run-fake-application.html">Practice run</a></p>
       <button class="btn btn-secondary btn-small print-btn" type="button" onclick="printChecklist()">Print my checklist</button>
       <p class="web-note" style="margin-top:10px">On a phone? Use your browser's <strong>Add to Home Screen</strong> to open Buddy like an app.</p>
@@ -250,6 +250,10 @@ function printChecklist() {
     console.error(e);
   }
 })();
+// Works offline after the first visit: sw.js saves the page and the panel files in this browser.
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
 </script>
 </body>
 </html>
