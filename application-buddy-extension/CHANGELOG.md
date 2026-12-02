@@ -1,6 +1,6 @@
 # Changelog: Minerva Application Buddy
 
-## Unreleased (on the website now; next extension zip)
+## 0.8.0 (Dec 1, 2026): counselor emails in 3 languages, website tests, link previews
 
 - **Counselor emails in English, Spanish or Russian** ("Email in:" on the counselor and follow-up cards), with the deadline written in that language and a line saying Minerva communicates in English. Your choice is remembered.
 - UI smoke test covers the aid steps, trust topics, email language and share link (27 checks). 63 core tests.
