@@ -519,6 +519,6 @@
     freshState, normalizeState, normalizeAuto, setStepDone, setAsked,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
     formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
-    MAX_OFF_DATES, addOffDate, removeOffDate,
   };
+  Object.assign(root.BuddyCore, { MAX_OFF_DATES, addOffDate, removeOffDate });   // days off (My plan)
 })(typeof window !== "undefined" ? window : globalThis);
