@@ -97,6 +97,12 @@
     else { delete state.done[id]; delete state.doneOn[id]; delete auto[id]; }   // un-ticking also clears a detected tick
     if (id === "academic" && value && !state.asked) { state.asked = true; state.askedOn = today || null; }
   }
+  // "done Dec 1" for a step ticked by hand, from doneOn. Detected steps say "detected on page" instead,
+  // and steps ticked before dates were saved show nothing.
+  function doneLabel(state, auto, id) {
+    if (state.done[id] !== true || (auto && auto[id]) || !isISODate(state.doneOn[id])) return "";
+    return "done " + fmt(state.doneOn[id], { month: "short", day: "numeric" });
+  }
   function setAsked(state, value, today) {
     state.asked = !!value;
     state.askedOn = value ? (today || null) : null;
@@ -499,7 +505,7 @@
   root.BuddyCore = {
     REQUIRED, stepById, neededMinutes, choiceLabel,
     todayISO, addDays, daysBetween, weekday, isISODate, longDate, longDateYear, shortDate, dayLabel,
-    freshState, normalizeState, normalizeAuto, setStepDone, setAsked,
+    freshState, normalizeState, normalizeAuto, setStepDone, setAsked, doneLabel,
     model, buildPlan, suggestMinutes, planDay, nextReminderTime, reminderMessage, planToICS, planToText,
     formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
   };

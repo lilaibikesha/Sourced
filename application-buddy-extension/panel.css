@@ -298,6 +298,7 @@ body > .panel { height: 100vh; }
 .check-info p { margin: 0; font-size: 12.5px; }
 .check-info ul { margin: 6px 0 0; padding-left: 16px; }
 .lock-tag { font-style: normal; color: var(--tangerine-text); }
+.done-tag { font-style: normal; color: var(--muted); }
 .check.plain { font-size: 14px; }
 .tools-row { display: flex; flex-wrap: wrap; gap: 6px 0; padding-top: 4px; }
 .tools-row .link-btn { margin-bottom: 4px; }
