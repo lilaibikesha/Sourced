@@ -48,6 +48,10 @@ const CASES = [
   { name: "Submit-incomplete popup (19): missing steps must not be detected as done",
     html: `<div><p>You must complete and fill out all required steps. Missing steps:</p><ul><li>Enrollment section;</li><li>At least 3 Accomplishments;</li><li>Expression challenge;</li></ul></div>`,
     expect: [] },
+  { name: "Practice Financial Aid Center done: the aid row shows Complete, but applying for aid stays a manual tick",
+    html: `<div><div><h3>Financial Aid Application</h3><p><b>Complete</b> (practice): CSS Profile, Financial Aid Questionnaire and documents.</p></div><div><a>Edit →</a></div></div>
+      <div><div><h3>Verify your ID</h3><p>We need to verify your identity...</p></div><button>Verify Your ID</button></div>`,
+    expect: [] },
   { name: "Submitted (20/02)",
     html: `<h1>Congratulations TEST, your application has been submitted.</h1><h2>What happens next.</h2>`,
     expect: ["submit", "part1", "closePart2", "closePart3", "closeDocs", "understanding", "creativity", "math", "reasoning", "writing", "expression",
