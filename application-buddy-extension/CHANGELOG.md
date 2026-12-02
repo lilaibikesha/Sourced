@@ -1,5 +1,10 @@
 # Changelog: Minerva Application Buddy
 
+## Unreleased: Google Calendar links per study day
+
+- **"Google Calendar" link under each study day** in My plan, next to "Add to my calendar (.ics)". It opens Google Calendar with that day's steps filled in: an all-day event, or a timed event at your reminder time (as long as the day's work) if reminders are on. Buddy only builds the link; nothing is sent until you click it.
+- Tests: 67 core (new `googleCalendarUrl` test), 32 UI smoke checks.
+
 ## 0.9.0 (Dec 1, 2026): days off in your plan, dates on done steps, practice financial aid
 
 - **Days off** in My plan: add up to 10 specific dates (exams, travel, a family event) on top of the weekday chips. The plan skips them, and so do the daily reminders. Each one has a Remove button; past days off drop off the list.

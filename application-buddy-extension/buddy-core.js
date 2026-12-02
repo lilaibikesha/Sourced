@@ -352,6 +352,30 @@
     return lines.join("\r\n") + "\r\n";
   }
 
+  /* "Add to Google Calendar" link for one study day. Only builds a URL: Buddy makes no
+     network call, the student's own click opens Google with the event filled in.
+     All-day event by default; with the reminder on, a timed event at the reminder time
+     lasting the day's minutes (floating local time, so Google uses the student's zone). */
+  function googleCalendarUrl(day, reminder) {
+    const ymd = iso => iso.replace(/-/g, "");
+    let dates;
+    if (reminder && reminder.on && /^([01]\d|2[0-3]):[0-5]\d$/.test(reminder.time || "")) {
+      const [y, mo, dd] = day.date.split("-").map(Number), [h, mi] = reminder.time.split(":").map(Number);
+      const start = new Date(Date.UTC(y, mo - 1, dd, h, mi));
+      const end = new Date(start.getTime() + Math.max(15, Math.ceil(day.total || 0)) * 60000);
+      const stamp = t => t.toISOString().slice(0, 19).replace(/[-:]/g, "");   // YYYYMMDDTHHMMSS, no Z
+      dates = stamp(start) + "/" + stamp(end);
+    } else {
+      dates = ymd(day.date) + "/" + ymd(addDays(day.date, 1));
+    }
+    const names = day.items.map(it => it.name);
+    const details = day.items.map(it => "- " + it.name + " (" + itemTime(it) + ")").join("\n") +
+      "\n\nOpen the application: " + D.SOURCES.application + "\nMade by Application Buddy.";
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent("Minerva application: " + names.join(" + ") + " (" + formatMinutes(day.total) + ")") +
+      "&dates=" + dates + "&details=" + encodeURIComponent(details);
+  }
+
   /* =====================================================================
      6. TEXT
      ===================================================================== */
@@ -527,4 +551,5 @@
     formatMinutes, rangeText, itemTime, progressSummary, shareCode, readShareCode, checkDescription, counselorEmail, followUpEmail, EMAIL_LANGS, exportBackup, importBackup, badgeText,
   };
   Object.assign(root.BuddyCore, { MAX_OFF_DATES, addOffDate, removeOffDate });   // days off (My plan)
+  Object.assign(root.BuddyCore, { googleCalendarUrl });   // per-day Google Calendar links (My plan)
 })(typeof window !== "undefined" ? window : globalThis);

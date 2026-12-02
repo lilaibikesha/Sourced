@@ -59,6 +59,8 @@ frame.onload = async () => {
     // Plan tab
     await click($("tabBtnPlan"));
     check("plan tab shows study days", d.querySelectorAll("#planList > li").length > 0 && /finish/i.test(text("planSummary")), text("planSummary"));
+    check("each study day has a Google Calendar link", [...d.querySelectorAll("#planList > li")].every(li =>
+      /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&/.test(li.querySelector("a.gcal-link")?.href || "")));
     await click(d.querySelector('#planMinutes .chip[data-minutes="15"]'));
     const days15 = d.querySelectorAll("#planList > li").length;
     await click(d.querySelector('#planMinutes .chip[data-minutes="120"]'));
