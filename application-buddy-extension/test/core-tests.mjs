@@ -280,6 +280,18 @@ test("ics escapes commas and semicolons in text", () => {
   const ics = C.planToICS({ days: [{ date: "2026-12-01", total: 5, items: [{ name: "A, B; C", minutes: 5 }] }], round: null });
   ok(ics.includes("A\\, B\\; C"));
 });
+test("Google Calendar link: all-day by default, timed at the reminder time when reminders are on", () => {
+  const day = { date: "2026-12-31", total: 50, items: [{ name: "Math & logic", minutes: 50 }] };
+  const all = C.googleCalendarUrl(day, { on: false, time: "17:00" });
+  ok(all.startsWith("https://calendar.google.com/calendar/render?action=TEMPLATE&"), all);
+  ok(all.includes("&dates=20261231/20270101&"), "all-day dates");
+  ok(all.includes("text=" + encodeURIComponent("Minerva application: Math & logic (50 min)")), "title encoded");
+  ok(decodeURIComponent(all.split("&details=")[1]).includes("- Math & logic (50 min)"), "details list the items");
+  ok(C.googleCalendarUrl(day, { on: true, time: "23:30" }).includes("&dates=20261231T233000/20270101T002000&"), "timed, crosses midnight");
+  ok(C.googleCalendarUrl(day, { on: true, time: "bad" }).includes("&dates=20261231/20270101&"), "bad time falls back to all-day");
+  const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: everyday });
+  ok(p.days.every(d => C.googleCalendarUrl(d).includes("&dates=" + d.date.replace(/-/g, ""))), "one link per study day");
+});
 test("formatMinutes", () => {
   eq([C.formatMinutes(7), C.formatMinutes(45), C.formatMinutes(130), C.formatMinutes(180), C.formatMinutes(0)], ["7 min", "45 min", "2 h 10 min", "3 h", "0 min"]);
 });

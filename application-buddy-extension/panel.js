@@ -496,7 +496,8 @@
             : "<span class=\"plan-name\">" + esc(i.name) + "</span>";
           return "<li" + (i.over ? ' class="over" title="Longer than your daily time. Timed challenges can\'t be split."' : "") + ">" +
             label + " <span>" + esc(C.itemTime(i)) + "</span></li>";
-        }).join("") + "</ul></li>";
+        }).join("") + '</ul><a class="small-link gcal-link" href="' + esc(C.googleCalendarUrl(d, state.reminder)) +
+        '" target="_blank" rel="noopener" aria-label="Add ' + esc(isToday ? "today" : C.dayLabel(d.date)) + ' to Google Calendar">Google Calendar</a></li>';
     }).join("");
     $("planActions").hidden = !plan.days.length;
   }

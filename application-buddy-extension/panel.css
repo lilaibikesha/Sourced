@@ -321,6 +321,7 @@ body > .panel { height: 100vh; }
 .plan-day li li, .plan-day ul li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 2px 0; }
 .plan-day ul li span { font-family: var(--sans); font-size: 12px; color: var(--muted); white-space: nowrap; }
 .plan-day ul li.over span { color: var(--tangerine-text); font-weight: 700; }
+.gcal-link { display: inline-block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; }
 
 /* Trust tab */
 .search input { width: 100%; padding: 9px 12px; border: 1px solid var(--stone); border-radius: var(--radius-btn); font-family: var(--sans); font-size: 14px; }
