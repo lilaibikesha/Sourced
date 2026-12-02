@@ -739,7 +739,10 @@
       if (top) h += "<p><strong>To make it strong, answer these:</strong></p><ul>" + top.cat.ask.map(q => "<li>" + esc(q) + "</li>").join("") + "</ul>" +
         "<p><strong>Good evidence:</strong> " + esc(top.cat.good) + "</p><p><strong>Weak evidence:</strong> " + esc(top.cat.weak) + "</p><p>" + esc(D.ACC_GUIDE.contact) + "</p>";
       const miss = r.check.checks.filter(c => !c.ok && c.id !== "classwork");
-      h += miss.length ? "<p><strong>Your description:</strong> " + miss.map(c => esc(c.label)).join("; ") + ".</p>" : "<p>Your description already says what you did and shows impact. Nice.</p>";
+      const TRY = { role: "say what you did in your own words (\"I led…\", \"I built…\")", impact: "show impact: a number, who it helped, or what changed",
+        specific: "swap vague words for specifics", length: "keep it under 500 characters" };
+      h += miss.length ? "<p><strong>Try adding:</strong> " + miss.map(c => esc(c.id === "specific" ? c.label + " (be specific)" : TRY[c.id] || c.label)).join("; ") + ".</p>"
+        : "<p>Your description already says what you did and shows impact. Nice.</p>";
       h += '<p class="muted small">From Minerva\'s advice: <a class="text-link" href="' + D.SOURCES.accTips + '" target="_blank" rel="noopener">4 tips</a> · <a class="text-link" href="' +
         D.SOURCES.accExamples + '" target="_blank" rel="noopener">good vs. weak examples</a>. The category is my guess; Minerva doesn\'t ask you to pick one.</p>';
       return h + chips([chip("Sort another one", "", "acc"), chip("What counts as an accomplishment?", "What counts as an accomplishment?"), chip("What evidence should I attach?", "What evidence do I attach to an accomplishment?")]);

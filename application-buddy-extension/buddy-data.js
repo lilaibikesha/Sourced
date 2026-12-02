@@ -297,7 +297,7 @@
       ask: ["How many people or teams competed?", "What level was it (school, city, national, international)?", "What exactly did you win, and what does that award mean (top 10, first place)?"],
       good: "A certificate for the award, plus proof of the competition's level: a news article, results page or recommendation letter.",
       weak: "A photo of you taking part." },
-    { id: "volunteering", label: "Volunteering & community", words: ["volunteer", "volunteered", "charity", "fundrais", "gofundme", "ngo", "nonprofit", "non-profit", "community", "donat", "homeless", "red cross", "orphanage", "shelter", "clean-up", "cleanup", "food drive", "underprivileged", "raised"],
+    { id: "volunteering", label: "Volunteering & community", words: ["volunteer", "volunteered", "charity", "fundrais", "gofundme", "ngo", "nonprofit", "non-profit", "community", "donat", "homeless", "red cross", "orphanage", "shelter", "clean-up", "cleanup", "food drive", "underprivileged", "raised", "tutor", "tutoring", "library", "younger kids", "children", "mentor"],
       ask: ["How many people did you lead?", "How much money or how many supplies did you raise (with numbers)?", "How many people did it help?"],
       good: "A screenshot of the fundraiser and a reference letter that describes your role and how many people it helped.",
       weak: "Random photos of volunteers, or a certificate of appreciation with only your name on it." },

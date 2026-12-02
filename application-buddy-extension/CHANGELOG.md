@@ -1,5 +1,9 @@
 # Changelog: Minerva Application Buddy
 
+## Unreleased (on the website now; next extension zip)
+
+- Ask Buddy: the description tips now read "Try adding: …" (they used to look like things the description already did), and tutoring or mentoring younger kids also counts as volunteering.
+
 ## 0.12.0 (Dec 2, 2026): Ask Buddy is a chat, 3 tabs
 
 - **Ask Buddy is now a chat.** It greets you, answers in conversation, offers follow-up questions as buttons, and walks you through an accomplishment ("Help with an accomplishment", then tell it what you did). It also does key dates, all topics, and how to reach a real person. Answers still come only from Minerva's official pages, it says when it doesn't know instead of guessing, and nothing you type is saved or sent.
