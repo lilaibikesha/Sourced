@@ -1,6 +1,9 @@
 # Changelog: Minerva Application Buddy
 
-## Unreleased (on the website now; next extension zip)
+## 0.7.0 (Dec 1, 2026): for families, financial aid, after you submit
+
+- **Family view in English, Spanish and Russian**: the view-only page can be switched to Español or Русский (summary, "How you can help", step names, dates). The full tool stays in English and says so.
+- **What happens next** after you submit: a short timeline (confirmation within 24 hours, aid deadline if open, decision date, enroll by May 1 with the $500 deposit; binding EA has 10 days). The submitted screen no longer repeats the same notes three times.
 
 - **Family view**: opening a view-only link now starts with a plain summary (steps done, next step, days to the deadline) and "How you can help" (quiet room and a laptop for the challenges, counselor records, financial aid documents, parent contact details), with Minerva's contact emails.
 - **Weekly source check** (`test/check-sources.mjs`, GitHub Action "Buddy source check", Mondays): confirms every source link still loads, the deadline table on minerva.edu/apply still has Buddy's dates, and key facts (cost, CSS code, fee policy, one-sitting rule, age, 6× workshop stat, accreditation) are still on the cited pages. If anything changed it opens an `aside-task` issue, which the hourly task queue picks up.

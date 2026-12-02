@@ -146,7 +146,7 @@
     const m = M();
     $("welcomeCard").hidden = state.welcomed || m.doneCount() > 0;
     renderProgress(m); renderTimeLeft(m); renderAid(m); renderCounselor(m); renderNext(m);
-    renderMeter(m); renderChips(); renderDeadline(m); renderTodayLine(m); renderAidSteps(m);
+    renderMeter(m); renderChips(); renderDeadline(m); renderTodayLine(m); renderAidSteps(m); renderAfter(m);
   }
 
   // "Today's plan: Math + Reasoning (40 min)" under the next-step card, linking to the Plan tab.
@@ -231,11 +231,7 @@
       $("celebrateArt").removeAttribute("hidden");
       $("nextEyebrow").textContent = "All done";
       title.textContent = "Application submitted!";
-      why.textContent = "Minerva emails a confirmation within 24 hours. Not there? Check spam, then email admissions@minerva.edu from the address you applied with.";
-      if (!m.isDone("financialAid") && r) {
-        note.textContent = "Applying for financial aid? It's due " + C.longDate(r.aid) + " by midnight US Pacific Time, in the Financial Aid Center.";
-        note.hidden = false;
-      }
+      why.textContent = "Well done. Here's what happens next.";
       btn.hidden = true; $("nextOpen").hidden = true;
     } else if (next.kind === "counselor") {
       key = "counselor";
@@ -286,6 +282,19 @@
       container.appendChild(c);
       setTimeout(() => c.remove(), 1900);
     }
+  }
+
+  function renderAfter(m) {
+    const r = m.round(), show = m.isDone("submit") && !!r;
+    $("afterCard").hidden = !show;
+    if (!show) return;
+    const items = [
+      ["Within 24 hours", "A confirmation email from Minerva. Not there? Check spam, then email admissions@minerva.edu from the address you applied with."],
+      !m.isDone("financialAid") && C.daysBetween(m.today, r.aid) >= 0 ? ["By " + C.longDate(r.aid), "Financial aid application (CSS Profile, questionnaire, documents), if you need aid. You can't apply after your decision."] : null,
+      ["By " + C.longDate(r.decisions), "Your admissions decision. If you applied for aid, the aid decision comes with it."],
+      ["If you're admitted", "Enroll by " + C.longDate(D.ENROLLMENT_DEADLINE) + " (the deadline for all rounds) by paying the $500 enrollment deposit. Binding Early Action applicants have 10 days."],
+    ].filter(Boolean);
+    $("afterList").innerHTML = items.map(([when, what]) => "<li><strong>" + esc(when) + "</strong><span>" + esc(what) + "</span></li>").join("");
   }
 
   function renderAidSteps(m) {
@@ -341,8 +350,7 @@
     $("workshopLink").hidden = m.isDone("submit");
     if (m.isDone("submit")) {
       $("deadlineMain").innerHTML = "Submitted for <strong>" + esc(r.round) + "</strong>.";
-      $("deadlineSub").textContent = "Decision by " + C.longDate(r.decisions) + "." +
-        (m.isDone("financialAid") ? "" : " Applying for aid? It's due " + C.longDate(r.aid) + " (midnight Pacific).");
+      $("deadlineSub").textContent = "Decision by " + C.longDate(r.decisions) + ".";
       return;
     }
     const d = C.daysBetween(m.today, r.admissions);

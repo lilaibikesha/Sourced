@@ -454,3 +454,9 @@ details.fact > ul.sources { margin: 10px 16px 0; }
 .aid-list small { font: 12.5px/1.45 var(--sans); color: var(--muted); display: inline-block; margin-top: 2px; }
 .plan-aid-note { margin: 10px 0 0; font: 13.5px/1.5 var(--sans); background: var(--goldenrod-soft); padding: 10px 12px; border-radius: var(--radius); }
 .plan-aid-note .link-btn { font-size: 13.5px; }
+
+/* After submitting: what happens next */
+.timeline { list-style: none; margin: 8px 0 6px; padding: 0 0 0 14px; border-left: 3px solid var(--goldenrod); display: grid; gap: 10px; }
+.timeline li { position: relative; font: 13.5px/1.45 var(--sans); }
+.timeline li::before { content: ""; position: absolute; left: -21px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--goldenrod); border: 2px solid var(--bg); }
+.timeline strong { display: block; color: var(--text); }

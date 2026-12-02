@@ -42,6 +42,9 @@
     border-radius: 4px; font: 15px/1.5 var(--sans); width: calc(100% - 32px); }
   .family { max-width: 1100px; width: calc(100% - 32px); margin: 14px auto 0; background: var(--bg); border: 1px solid var(--border); border-top: 4px solid var(--goldenrod);
     border-radius: 6px; padding: 18px 20px; font: 15px/1.55 var(--sans); color: var(--text); }
+  .fam-lang { display: flex; gap: 6px; justify-content: flex-end; margin: -4px 0 10px; flex-wrap: wrap; }
+  .fam-lang button { font: 600 13px var(--sans); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--goldenrod); background: var(--bg); color: var(--text); cursor: pointer; }
+  .fam-lang button[aria-pressed="true"] { background: var(--goldenrod); color: #000; }
   .fam-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
   .fam-stats > div { background: var(--bone); border-radius: 6px; padding: 12px 14px; }
   .fam-big { display: block; font: 400 24px/1.2 var(--serif); color: var(--text); }
@@ -103,30 +106,78 @@
 <footer class="web-foot">Minerva Application Buddy · part of <a href="../../">Sourced</a> · <a href="https://github.com/lilaibikesha/Sourced/issues/new?title=Application%20Buddy%3A%20">Report a mistake</a></footer>
 
 <script>
-// View-only links: a plain-language summary for family, above the panel.
-function familySummary(shared) {
-  const C = window.BuddyCore, D = window.BuddyData;
-  const pad = n => String(n).padStart(2, "0"), d = new Date();
-  const today = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+// View-only links: a plain-language summary for family, above the panel, in English, Spanish or Russian.
+const FAM = {
+  en: { lang: "English", steps: "steps done", next: "next step", until: r => "until the " + r + " deadline", decision: "decision by", today: "Today", days: n => n + (n === 1 ? " day" : " days"),
+        banner: w => "<strong>You're looking at someone's shared progress</strong> (as of " + w + "). It's view-only: nothing you click here is saved. <a href=\"./\">Start your own plan</a>",
+        done: "Application submitted!", counselor: "Email their school counselor", keep: "Keep going", help: "How you can help",
+        tips: { room: "Help them find a quiet room and a laptop or desktop with a webcam for the timed challenges. Phones and tablets don't work for them.",
+                records: "Their school counselor has to verify the last three years of academic records. A friendly reminder to the school can help.",
+                aid: d => "Applying for financial aid? Minerva needs income statements and parent or guardian bank statements for the last 12 months. Banks can be slow, so start early. Aid is due " + d + ".",
+                contact: "If they're under 18, Minerva asks for a parent or guardian's contact details." },
+        q: "Questions for Minerva", aidq: "financial aid", note: "" },
+  es: { lang: "Español", steps: "pasos hechos", next: "siguiente paso", until: r => "para la fecha límite de " + r, decision: "decisión antes del", today: "Hoy", days: n => n + (n === 1 ? " día" : " días"),
+        banner: w => "<strong>Está viendo el progreso que alguien compartió</strong> (al " + w + "). Solo se puede ver: nada de lo que toque aquí se guarda. <a href=\"./\">Empezar mi propio plan</a>",
+        done: "¡Solicitud enviada!", counselor: "Escribir a su orientador escolar", keep: "Sigue adelante", help: "Cómo puede ayudar",
+        tips: { room: "Ayúdele a encontrar un cuarto tranquilo y una computadora (portátil o de escritorio) con cámara para los desafíos con tiempo. No funcionan en teléfono ni tableta.",
+                records: "El orientador de su escuela tiene que verificar sus calificaciones de los últimos tres años. Un recordatorio amable a la escuela puede ayudar.",
+                aid: d => "¿Pide ayuda financiera? Minerva pide comprobantes de ingresos y los estados de cuenta bancarios de los padres o tutores de los últimos 12 meses. Los bancos pueden tardar, así que empiecen pronto. La ayuda financiera vence el " + d + ".",
+                contact: "Si es menor de 18 años, Minerva pide los datos de contacto de un padre, madre o tutor." },
+        q: "Preguntas para Minerva (en inglés)", aidq: "ayuda financiera", note: "La herramienta completa de abajo está en inglés." },
+  ru: { lang: "Русский", steps: "шагов сделано", next: "следующий шаг", until: r => "до дедлайна " + r, decision: "решение до", today: "Сегодня", days: n => n + " " + (n % 10 === 1 && n % 100 !== 11 ? "день" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "дня" : "дней"),
+        banner: w => "<strong>Вы смотрите прогресс, которым с вами поделились</strong> (на " + w + "). Только просмотр: ваши нажатия здесь не сохраняются. <a href=\"./\">Начать свой план</a>",
+        done: "Заявка отправлена!", counselor: "Написать школьному консультанту", keep: "Продолжайте", help: "Чем вы можете помочь",
+        tips: { room: "Помогите найти тихую комнату и ноутбук или компьютер с веб-камерой для заданий на время. С телефона или планшета их пройти нельзя.",
+                records: "Школьный консультант (или другой сотрудник школы) должен подтвердить оценки за последние три года. Вежливое напоминание в школу может помочь.",
+                aid: d => "Подаёте на финансовую помощь? Minerva просит документы о доходах и банковские выписки родителей или опекунов за последние 12 месяцев. Банки бывают медленными, начните заранее. Срок подачи на помощь: " + d + ".",
+                contact: "Если ученику меньше 18 лет, Minerva просит контакты родителя или опекуна." },
+        q: "Вопросы в Minerva (на английском)", aidq: "финансовая помощь", note: "Сам инструмент ниже на английском." },
+};
+const STEP_NAMES = {
+  es: { part1: "Parte 1: Información básica", understanding: "Desafío de comprensión", creativity: "Desafío de creatividad", math: "Desafío de matemáticas", reasoning: "Desafío de razonamiento",
+        writing: "Desafío de escritura", expression: "Desafío de expresión", closePart2: "Cerrar la Parte 2", accomplishments: "Logros (al menos 3, hasta 6)", closePart3: "Cerrar la Parte 3",
+        academic: "Historial académico", financialAid: "Ayuda financiera: solicitar u omitir", verifyId: "Verificar su identidad", parentGuardian: "Datos de padre, madre o tutor",
+        disciplinary: "Historial disciplinario", closeDocs: "Cerrar la sección de documentos", submit: "Enviar la solicitud" },
+  ru: { part1: "Часть 1: основная информация", understanding: "Задание на понимание", creativity: "Задание на креативность", math: "Задание по математике", reasoning: "Задание на логику",
+        writing: "Письменное задание", expression: "Задание на устную речь", closePart2: "Закрыть часть 2", accomplishments: "Достижения (минимум 3, до 6)", closePart3: "Закрыть часть 3",
+        academic: "Академическая успеваемость", financialAid: "Финансовая помощь: подать или пропустить", verifyId: "Подтвердить личность", parentGuardian: "Контакты родителя или опекуна",
+        disciplinary: "Дисциплинарные вопросы", closeDocs: "Закрыть раздел документов", submit: "Отправить заявку" },
+};
+let famShared = null;
+function familySummary(shared, lang) {
+  famShared = shared;
+  const saved = (() => { try { return localStorage.getItem("buddyFamilyLang"); } catch (e) { return null; } })();
+  lang = lang || saved || ((navigator.language || "en").slice(0, 2) in FAM ? (navigator.language || "en").slice(0, 2) : "en");
+  if (!FAM[lang]) lang = "en";
+  const L = FAM[lang], C = window.BuddyCore;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const today = C.todayISO();
   const m = C.model(shared.state, {}, today), next = m.nextStep(), r = m.round();
-  const nextText = next.kind === "done" ? "Application submitted!" : next.kind === "counselor" ? "Email their school counselor"
-    : next.kind === "step" ? next.step.name : "Keep going";
+  const nextText = next.kind === "done" ? L.done : next.kind === "counselor" ? L.counselor
+    : next.kind === "step" ? ((STEP_NAMES[lang] || {})[next.step.id] || next.step.name) : L.keep;
   const days = r ? C.daysBetween(today, r.admissions) : null;
+  const fmt = iso => new Date(iso + "T12:00:00").toLocaleDateString(lang, { month: "long", day: "numeric" });
+  const banner = document.querySelector(".view-banner");
+  if (banner && shared.date) banner.innerHTML = L.banner(new Date(shared.date + "T12:00:00").toLocaleDateString(lang, { month: "long", day: "numeric", year: "numeric" }));
+  if (banner) banner.lang = lang;
   const aidOpen = !m.isDone("financialAid") && r && C.daysBetween(today, r.aid) >= 0;
-  const tips = [
-    "Help them find a quiet room and a laptop or desktop with a webcam for the timed challenges. Phones and tablets don't work for them.",
-    !m.isDone("academic") ? "Their school counselor has to verify the last three years of academic records. A friendly reminder to the school can help." : null,
-    aidOpen ? "Applying for financial aid? Minerva needs income statements and parent or guardian bank statements for the last 12 months. Banks can be slow, so start early. Aid is due " + C.longDate(r.aid) + "." : null,
-    "If they're under 18, Minerva asks for a parent or guardian's contact details.",
-  ].filter(Boolean);
-  const html = '<section class="family" aria-label="Summary for family">' +
-    '<div class="fam-stats"><div><span class="fam-big">' + m.doneCount() + " of " + m.total + '</span><span class="fam-lbl">steps done</span></div>' +
-    '<div><span class="fam-big fam-next">' + nextText.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) + '</span><span class="fam-lbl">' + (next.kind === "done" ? "" : "next step") + "</span></div>" +
-    (r && !m.isDone("submit") ? '<div><span class="fam-big">' + (days === 0 ? "Today" : days + " days") + '</span><span class="fam-lbl">until the ' + r.round + " deadline (" + C.longDate(r.admissions) + ")</span></div>" : "") +
-    (r && m.isDone("submit") ? '<div><span class="fam-big">' + C.longDate(r.decisions) + '</span><span class="fam-lbl">decision by</span></div>' : "") +
-    '</div><h2>How you can help</h2><ul>' + tips.map(t => "<li>" + t + "</li>").join("") + "</ul>" +
-    '<p class="fam-q">Questions for Minerva: <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a> · financial aid: <a href="mailto:newstudentaid@minerva.edu">newstudentaid@minerva.edu</a></p></section>';
-  document.querySelector(".view-banner").insertAdjacentHTML("afterend", html);
+  const tips = [L.tips.room, !m.isDone("academic") ? L.tips.records : null, aidOpen ? L.tips.aid(fmt(r.aid)) : null, L.tips.contact].filter(Boolean);
+  const picker = '<div class="fam-lang" role="group" aria-label="Language">' + Object.entries(FAM).map(([k, v]) =>
+    '<button type="button" data-lang="' + k + '" aria-pressed="' + (k === lang) + '" lang="' + k + '">' + v.lang + "</button>").join("") + "</div>";
+  const html = '<section class="family" id="family" aria-label="Summary for family" lang="' + lang + '">' + picker +
+    '<div class="fam-stats"><div><span class="fam-big">' + m.doneCount() + " / " + m.total + '</span><span class="fam-lbl">' + L.steps + "</span></div>" +
+    '<div><span class="fam-big fam-next">' + esc(nextText) + '</span><span class="fam-lbl">' + (next.kind === "done" ? "" : L.next) + "</span></div>" +
+    (r && !m.isDone("submit") ? '<div><span class="fam-big">' + (days === 0 ? L.today : L.days(days)) + '</span><span class="fam-lbl">' + esc(L.until(r.round)) + " (" + fmt(r.admissions) + ")</span></div>" : "") +
+    (r && m.isDone("submit") ? '<div><span class="fam-big">' + fmt(r.decisions) + '</span><span class="fam-lbl">' + L.decision + "</span></div>" : "") +
+    "</div><h2>" + L.help + "</h2><ul>" + tips.map(t => "<li>" + esc(t) + "</li>").join("") + "</ul>" +
+    '<p class="fam-q">' + L.q + ': <a href="mailto:admissions@minerva.edu">admissions@minerva.edu</a> · ' + L.aidq + ': <a href="mailto:newstudentaid@minerva.edu">newstudentaid@minerva.edu</a></p>' +
+    (L.note ? '<p class="fam-q">' + L.note + "</p>" : "") + "</section>";
+  const old = document.getElementById("family");
+  if (old) old.outerHTML = html; else document.querySelector(".view-banner").insertAdjacentHTML("afterend", html);
+  document.querySelectorAll(".fam-lang button").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("buddyFamilyLang", b.dataset.lang); } catch (e) {}
+    familySummary(famShared, b.dataset.lang);
+  }));
 }
 function printChecklist() {
   // A paper copy for family or a counselor: progress line + the checklist with ticks.
