@@ -5,6 +5,8 @@
 - **Counselor emails in English, Spanish or Russian** ("Email in:" on the counselor and follow-up cards), with the deadline written in that language and a line saying Minerva communicates in English. Your choice is remembered.
 - UI smoke test covers the aid steps, trust topics, email language and share link (27 checks). 63 core tests.
 - **Website test** (`test/web-app-test.html`, 14 checks, in CI): the panel mounts, checklist column, saving, view-only links with the family summary in Spanish and Russian, viewing never touching your own progress, and embed mode. CI now also runs when the website folder changes.
+- **Link previews**: sharing the website, landing page or a view-only link in WhatsApp, Telegram, iMessage or Slack now shows a proper card (title, description and image).
+- Landing page: **"How we keep the facts right"** (official sources only, weekly check, fixed fast) and short **Spanish and Russian** introductions for families.
 - `docs/application-buddy/AUTO-DETECT-PROPOSAL.md`: an opt-in plan (off by default, permission asked only when switched on) to tick steps from the real Admission Center, with the questions Minerva needs to answer.
 
 ## 0.7.0 (Dec 1, 2026): for families, financial aid, after you submit
