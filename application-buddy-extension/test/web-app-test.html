@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buddy website test</title>
+<style> body { font: 14px system-ui, sans-serif; margin: 16px; } .pass { color: #15803d; } .fail { color: #b91c1c; font-weight: 700; }
+  iframe { width: 1100px; height: 800px; border: 1px solid #ccc; } </style>
+</head>
+<body>
+<h1>Buddy website test</h1>
+<p>Loads the website version (application-buddy/app/) in a frame and checks the website-only parts:
+the panel mounts, the checklist column, saving, view-only links with the family summary and its languages, and embed mode.
+Serve the repo over http and open this page; CI runs it in headless Chrome. It erases this test origin's Buddy data first.</p>
+<div id="out"></div>
+<iframe id="f" title="website under test"></iframe>
+<script>
+Object.keys(localStorage).filter(k => k.startsWith("buddyShim:") || k === "buddyFamilyLang").forEach(k => localStorage.removeItem(k));
+const out = document.getElementById("out"), frame = document.getElementById("f");
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let failures = 0, total = 0;
+function check(name, cond, detail) {
+  total++; if (!cond) failures++;
+  out.insertAdjacentHTML("beforeend", `<p class="${cond ? "pass" : "fail"}">${cond ? "PASS" : "FAIL"} · ${name}${cond ? "" : "<br><small>" + String(detail) + "</small>"}</p>`);
+}
+function load(src) {
+  return new Promise(res => { frame.onload = res; frame.src = src; });
+}
+async function ready(pred, ms = 6000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { try { if (pred()) return true; } catch (e) {} await wait(50); }
+  return false;
+}
+const APP = "../../application-buddy/app/";
+(async () => {
+  try {
+    await load(APP + "?t=" + Date.now());
+    let d = frame.contentDocument;
+    check("panel mounts on the website", await ready(() => d.getElementById("nextTitle").textContent.trim().length > 0), "no next step");
+    const cl = d.querySelector("#checklistSlot #checklist");
+    check("checklist sits in the right-hand column, open", !!cl && cl.open, !!cl);
+    check("reminder switch replaced by a note (needs the extension)", d.querySelector(".reminder-card label").hidden && /Chrome extension/.test(d.querySelector(".reminder-card").textContent));
+    check("page has one h1 and a main landmark", d.querySelectorAll("h1").length === 1 && !!d.querySelector("main"));
+    d.querySelector('#checklistItems input[data-step="part1"]').click(); await wait(150);
+    check("ticking a step updates progress", /1 of 16/.test(d.getElementById("progressText").textContent), d.getElementById("progressText").textContent);
+
+    await load(APP + "?t=" + Date.now()); d = frame.contentDocument;
+    check("progress is saved after a reload", await ready(() => /1 of 16/.test(d.getElementById("progressText").textContent)), d.getElementById("progressText").textContent);
+    const code = frame.contentWindow.BuddyCore.shareCode({ done: { part1: true, understanding: true, creativity: true }, asked: true, round: "rd1" }, "2026-12-01");
+
+    await load(APP + "?v=" + Date.now() + "#view=" + code); d = frame.contentDocument;
+    check("view-only link shows the banner", await ready(() => !!d.querySelector(".view-banner")));
+    check("view-only link shows the shared progress", await ready(() => /3 of 16/.test(d.getElementById("progressText").textContent)), d.getElementById("progressText") && d.getElementById("progressText").textContent);
+    check("family summary is there", await ready(() => /3 \/ 16/.test(d.getElementById("family").textContent)));
+    d.querySelector('.fam-lang [data-lang="es"]').click(); await wait(100);
+    check("family summary switches to Spanish", d.getElementById("family").lang === "es" && /pasos hechos/.test(d.getElementById("family").textContent));
+    d.querySelector('.fam-lang [data-lang="ru"]').click(); await wait(100);
+    check("family summary switches to Russian", /шагов сделано/.test(d.getElementById("family").textContent));
+    d.querySelector('#checklistItems input[data-step="math"]').click(); await wait(100);
+
+    await load(APP + "?t=" + Date.now()); d = frame.contentDocument;
+    check("viewing someone's link never changes your own progress", await ready(() => /1 of 16/.test(d.getElementById("progressText").textContent)), d.getElementById("progressText").textContent);
+
+    await load(APP + "?embed=1&t=" + Date.now()); d = frame.contentDocument;
+    await ready(() => d.getElementById("nextTitle").textContent.trim().length > 0);
+    check("embed mode hides the site header and side column", getComputedStyle(d.querySelector(".web-top")).display === "none" && getComputedStyle(d.querySelector(".web-side")).display === "none");
+    check("embed mode keeps the checklist inside the panel", !!d.querySelector("#buddyMount #checklist"));
+  } catch (e) {
+    check("no errors while clicking through", false, e && e.stack || e);
+  }
+  Object.keys(localStorage).filter(k => k === "buddyFamilyLang").forEach(k => localStorage.removeItem(k));
+  out.insertAdjacentHTML("afterbegin", `<h2 id="summary">${failures ? failures + " of " + total + " web checks failing" : "All " + total + " web checks pass"}</h2>`);
+})();
+</script>
+</body>
+</html>

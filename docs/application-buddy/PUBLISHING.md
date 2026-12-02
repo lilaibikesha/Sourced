@@ -48,5 +48,5 @@ Next steps:
 
 ## What still needs a decision
 
-- Reading progress from the real application automatically (the team's top request). The detector works on the practice application, but running it on minerva.edu needs a privacy review and Minerva's OK. Until then, applicants tick steps themselves.
-- Syncing progress with Parent Hub: Buddy can already export a backup file. A shared format with Amira's app is the next step.
+- Reading progress from the real application automatically (the team's top request). The detector works on the practice application, but running it on minerva.edu needs a privacy review and Minerva's OK. Until then, applicants tick steps themselves. The opt-in plan and the questions for Minerva are in [AUTO-DETECT-PROPOSAL.md](AUTO-DETECT-PROPOSAL.md).
+- Syncing progress with Parent Hub: done on Buddy's side. Applicants can share a view-only link, and [SHARE-FORMAT.md](SHARE-FORMAT.md) shows how Parent Hub can read it (a few lines of JavaScript, no server).

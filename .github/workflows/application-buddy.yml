@@ -4,9 +4,9 @@ name: Application Buddy
 
 on:
   push:
-    paths: ["application-buddy-extension/**", ".github/workflows/application-buddy.yml"]
+    paths: ["application-buddy-extension/**", "application-buddy/**", ".github/workflows/application-buddy.yml"]
   pull_request:
-    paths: ["application-buddy-extension/**", ".github/workflows/application-buddy.yml"]
+    paths: ["application-buddy-extension/**", "application-buddy/**", ".github/workflows/application-buddy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,7 @@ jobs:
           }
           run detector-test.html 'All [0-9]* cases pass'
           run panel-smoke-test.html 'All [0-9]* UI checks pass'
+          run web-app-test.html 'All [0-9]* web checks pass'
 
       - name: Check manifest
         run: |
