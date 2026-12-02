@@ -34,6 +34,13 @@
   .err { color: #b91c1c; font-weight: 600; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
   .modal > div { background: #fff; padding: 18px; border-radius: 8px; max-width: 480px; }
+  .practice-note { background: #fff4cc; border-left: 4px solid #f2b705; padding: 8px 12px; border-radius: 4px; }
+  .fa-step { background: #fff; border: 1px solid #e3ddd0; border-radius: 6px; padding: 10px 12px; margin: 8px 0; }
+  .fa-step.done { border-color: #d4a017; }
+  .fa-step h3 { margin: 0 0 4px; font-size: 16px; }
+  .fa-step p { margin: 2px 0; font-size: 14px; }
+  .fa-step label { font-weight: 600; margin-top: 6px; }
+  .fa-step label.locked { color: #595959; font-weight: 400; }
 </style>
 </head>
 <body>
@@ -43,9 +50,23 @@
 const KEY = "fakePortal.v1";
 const CH = [["understanding","Understanding","7 minutes",7],["creativity","Creativity","8 minutes",15],["math","Math","8 minutes",20],
             ["reasoning","Reasoning","21 minutes",13],["writing","Writing","20 minutes",1],["expression","Expression","~15 minutes",5]];
-const fresh = () => ({ applicant: null, challenges: {}, accomplishments: [], school: null, fa: null, verified: false,
+const fresh = () => ({ applicant: null, challenges: {}, accomplishments: [], school: null, fa: null, faSteps: {}, verified: false,
   parent: false, disciplinary: false, closed: { p2: false, p3: false, docs: false }, submitted: false, log: [] });
 let S = JSON.parse(localStorage.getItem(KEY) || "null") || fresh();
+S.faSteps = S.faSteps || {};
+// Practice Financial Aid Center: the 3 steps from minerva.edu/undergraduate/financial-aid (checked Dec 1, 2026).
+// Fake checkboxes only: nothing is uploaded and no real information is asked for.
+const AID_SOURCE = "https://www.minerva.edu/undergraduate/financial-aid/";
+const FA_STEPS = [
+  ["css", "Step 1: Complete the CSS Profile",
+   "On the College Board site, as a dependent, with Minerva's school code 6033. It has a fee and Minerva offers no fee waivers. Minerva can't process your aid application until it's submitted and paid."],
+  ["questionnaire", "Step 2: Financial Aid Questionnaire",
+   "After you submit the CSS Profile, you fill in Minerva's Financial Aid Questionnaire. It asks more about your family's finances."],
+  ["documents", "Step 3: Upload required documents",
+   "Income statements (tax returns, W-2s or your country's equivalent) and parent or guardian bank statements for the last 12 months (checking, savings and investments). Start several weeks early: banks and offices can be slow."],
+];
+const faCount = () => FA_STEPS.filter(([id]) => S.faSteps[id]).length;
+const faDone = () => faCount() === FA_STEPS.length;
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const go = h => { location.hash = h; };
@@ -114,7 +135,9 @@ const views = {
       ${docRow("Academic Performance", S.school ? esc(S.school) : "Add the schools you attended.", !!S.school, `<button data-go="#school">Add Another School</button>`)}
       ${S.fa === "declined"
         ? `<div class="doc"><div><h3 style="margin:0">Financial Aid Application</h3><p style="margin:2px 0;font-size:13px">You indicated that you do not need Financial Aid. This means that you will not be allowed to apply for aid if admitted.</p></div><div>${S.submitted ? "" : `<button class="grey" id="undoFa">I changed my mind</button>`}</div></div>`
-        : docRow("Financial Aid Application", "The Financial Aid Application deadline is September 08, 2026.", false, `<button class="grey" id="skipFa">Skip for now</button><button data-go="#fa">Financial Aid Center</button>`)}
+        : faDone()
+        ? `<div class="doc done"><div><h3 style="margin:0">Financial Aid Application</h3><p style="margin:2px 0;font-size:13px"><b>Complete</b> (practice): CSS Profile, Financial Aid Questionnaire and documents.</p></div><div><a href="#fa">Edit →</a></div></div>`
+        : docRow("Financial Aid Application", "The Financial Aid Application deadline is September 08, 2026." + (faCount() ? ` Practice: ${faCount()} of 3 steps done.` : ""), false, `<button class="grey" id="skipFa">Skip for now</button><button data-go="#fa">Financial Aid Center</button>`)}
       ${docRow("Verify your ID", "We need to verify your identity as part of your application. Please use valid government-issued photo identification.", S.verified, `<button data-go="#verify">Verify Your ID</button>`)}
       ${docRow("Parent/Guardian Contact Information", "Please provide contact information for your parent or guardian.", S.parent, `<button data-go="#parent">Add Contact</button>`)}
       ${docRow("Disciplinary Record", "Please answer a few questions regarding your disciplinary record.", S.disciplinary, `<button data-go="#disciplinary">View Form</button>`)}
@@ -156,7 +179,25 @@ const views = {
     document.getElementById("saveSchool").onclick = () => { const v = document.getElementById("s").value.trim(); if (!v) return; S.school = v; save(); go("hub"); };
   },
   fa() {
-    $app.innerHTML = `<h1>Welcome to the Financial Aid Center!</h1><p class="err">STOP: the real Financial Aid Center asks for the CSS Profile, tax forms, bank statements and payslips. This fixture does not simulate it.</p><button data-go="#hub">Back</button>`;
+    if (!S.applicant) return go("part1");
+    $app.innerHTML = `<h1>Welcome to the Financial Aid Center! (practice)</h1>
+      <p class="practice-note"><strong>Practice version.</strong> The real Financial Aid Center is on Minerva's site and asks for real forms and documents.
+        Here you only tick boxes: nothing is uploaded and no real information is asked for.</p>
+      <p>Minerva's financial aid page lists 3 steps (<a href="${AID_SOURCE}" target="_blank" rel="noopener">source: minerva.edu</a>):</p>
+      ${FA_STEPS.map(([id, title, text], i) => {
+        const locked = id === "questionnaire" && !S.faSteps.css && !S.faSteps.questionnaire;
+        return `<div class="fa-step ${S.faSteps[id] ? "done" : ""}"><h3>${title}</h3><p>${text}</p>
+          <label class="${locked ? "locked" : ""}"><input type="checkbox" data-fa="${id}" ${S.faSteps[id] ? "checked" : ""} ${locked || S.submitted ? "disabled" : ""}>
+          ${locked ? "Opens after the CSS Profile (step 1)" : "Done (practice tick, nothing is sent)"}</label></div>`;
+      }).join("")}
+      <p id="faStatus">${faDone() ? "<b>All 3 steps done (practice).</b> Your Financial Aid Application row now shows Complete. In Buddy, tick the 3 financial aid steps yourself (Buddy doesn't detect this one)." : faCount() + " of 3 steps done."}</p>
+      <button data-go="#hub">Back to Admission Center</button>`;
+    $app.querySelectorAll("input[data-fa]").forEach(cb => cb.onchange = () => {
+      S.faSteps[cb.dataset.fa] = cb.checked;
+      if (cb.dataset.fa === "css" && !cb.checked) S.faSteps.questionnaire = false;  // step 2 comes after step 1
+      if (faDone()) { S.fa = "applied"; S.log.push(["financialAid", new Date().toISOString()]); } else if (S.fa === "applied") S.fa = null;
+      save(); render();
+    });
   },
   verify() {
     $app.innerHTML = `<h1>Verify Your Identity</h1><p>To submit proof of identity, we ask you to take a photo of your face and ID card using your webcam.</p>
