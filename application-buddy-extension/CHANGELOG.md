@@ -1,5 +1,12 @@
 # Changelog: Minerva Application Buddy
 
+## 0.9.0 (Dec 1, 2026): days off in your plan, dates on done steps, practice financial aid
+
+- **Days off** in My plan: add up to 10 specific dates (exams, travel, a family event) on top of the weekday chips. The plan skips them, and so do the daily reminders. Each one has a Remove button; past days off drop off the list.
+- **"done Dec 1"** next to each step you ticked by hand in the checklist, from the date Buddy already saves. Detected steps keep "detected on page"; steps ticked before dates were saved show no date.
+- **Practice application**: the "Financial Aid Center" button now opens a clearly labeled practice version of Minerva's 3 financial aid steps (CSS Profile, Financial Aid Questionnaire, documents) with fake checkboxes only. Nothing is uploaded and no real information is asked for. Buddy still leaves financial aid as a manual tick.
+- Tests: 66 core, 9 background, 31 UI smoke checks, 15 detector cases, 14 website checks.
+
 ## 0.8.0 (Dec 1, 2026): counselor emails in 3 languages, website tests, link previews
 
 - **Counselor emails in English, Spanish or Russian** ("Email in:" on the counselor and follow-up cards), with the deadline written in that language and a line saying Minerva communicates in English. Your choice is remembered.
