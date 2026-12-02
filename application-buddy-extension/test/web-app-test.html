@@ -35,7 +35,7 @@ const APP = "../../application-buddy/app/";
   try {
     await load(APP + "?t=" + Date.now());
     let d = frame.contentDocument;
-    check("panel mounts on the website", await ready(() => d.getElementById("nextTitle").textContent.trim().length > 0), "no next step");
+    check("panel mounts on the website", await ready(() => d.querySelectorAll("#checklistItems input[data-step]").length > 10 && !/…/.test(d.getElementById("nextTitle").textContent)), "panel did not finish loading");
     const cl = d.querySelector("#checklistSlot #checklist");
     check("checklist sits in the right-hand column, open", !!cl && cl.open, !!cl);
     check("reminder switch replaced by a note (needs the extension)", d.querySelector(".reminder-card label").hidden && /Chrome extension/.test(d.querySelector(".reminder-card").textContent));
@@ -48,7 +48,7 @@ const APP = "../../application-buddy/app/";
     const code = frame.contentWindow.BuddyCore.shareCode({ done: { part1: true, understanding: true, creativity: true }, asked: true, round: "rd1" }, "2026-12-01");
 
     await load(APP + "?v=" + Date.now() + "#view=" + code); d = frame.contentDocument;
-    check("view-only link shows the banner", await ready(() => !!d.querySelector(".view-banner")));
+    check("view-only link shows the banner", await ready(() => !!d.querySelector(".view-banner") && d.querySelectorAll("#checklistItems input[data-step]").length > 10));
     check("view-only link shows the shared progress", await ready(() => /3 of 16/.test(d.getElementById("progressText").textContent)), d.getElementById("progressText") && d.getElementById("progressText").textContent);
     check("family summary is there", await ready(() => /3 \/ 16/.test(d.getElementById("family").textContent)));
     d.querySelector('.fam-lang [data-lang="es"]').click(); await wait(100);
@@ -61,7 +61,7 @@ const APP = "../../application-buddy/app/";
     check("viewing someone's link never changes your own progress", await ready(() => /1 of 16/.test(d.getElementById("progressText").textContent)), d.getElementById("progressText").textContent);
 
     await load(APP + "?embed=1&t=" + Date.now()); d = frame.contentDocument;
-    await ready(() => d.getElementById("nextTitle").textContent.trim().length > 0);
+    await ready(() => d.querySelectorAll("#checklistItems input[data-step]").length > 10);
     check("embed mode hides the site header and side column", getComputedStyle(d.querySelector(".web-top")).display === "none" && getComputedStyle(d.querySelector(".web-side")).display === "none");
     check("embed mode keeps the checklist inside the panel", !!d.querySelector("#buddyMount #checklist"));
   } catch (e) {
