@@ -9,7 +9,8 @@
 <body>
 <h1>Buddy website test</h1>
 <p>Loads the website version (application-buddy/app/) in a frame and checks the website-only parts:
-the panel mounts, the checklist column, saving, view-only links with the family summary and its languages, and embed mode.
+the panel mounts, the checklist column, saving, view-only links with the family summary and its languages, embed mode,
+and the offline helper (service worker) that keeps the website working after the first visit.
 Serve the repo over http and open this page; CI runs it in headless Chrome. It erases this test origin's Buddy data first.</p>
 <div id="out"></div>
 <iframe id="f" title="website under test"></iframe>
@@ -31,8 +32,16 @@ async function ready(pred, ms = 6000) {
   return false;
 }
 const APP = "../../application-buddy/app/";
+// The website's offline files, as listed in application-buddy/app/sw.js.
+const OFFLINE_FILES = ["", "manifest.webmanifest", "icon-192.png", "icon-512.png",
+  ...["panel.html", "panel.css", "storage-shim.js", "buddy-data.js", "buddy-core.js", "panel.js", "icons/icon32.png"].map(f => "../../application-buddy-extension/" + f)];
 (async () => {
   try {
+    // Start like a first visit: no offline helper and no saved copies from an earlier run.
+    if (navigator.serviceWorker) {
+      for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+      for (const k of await caches.keys()) if (k.startsWith("buddy-web-")) await caches.delete(k);
+    }
     await load(APP + "?t=" + Date.now());
     let d = frame.contentDocument;
     check("panel mounts on the website", await ready(() => d.querySelectorAll("#checklistItems input[data-step]").length > 10 && !/…/.test(d.getElementById("nextTitle").textContent)), "panel did not finish loading");
@@ -64,6 +73,27 @@ const APP = "../../application-buddy/app/";
     await ready(() => d.querySelectorAll("#checklistItems input[data-step]").length > 10);
     check("embed mode hides the site header and side column", getComputedStyle(d.querySelector(".web-top")).display === "none" && getComputedStyle(d.querySelector(".web-side")).display === "none");
     check("embed mode keeps the checklist inside the panel", !!d.querySelector("#buddyMount #checklist"));
+
+    // Offline: after the first visit a service worker keeps the page and the panel files.
+    if (navigator.serviceWorker) {
+      const reg = await Promise.race([frame.contentWindow.navigator.serviceWorker.ready, wait(8000).then(() => null)]);
+      check("offline helper (service worker) is installed", !!reg && !!reg.active, "no active service worker after 8 seconds");
+      const name = (await caches.keys()).find(k => k.startsWith("buddy-web-"));
+      const missing = [];
+      if (name) { const c = await caches.open(name); for (const f of OFFLINE_FILES) if (!(await c.match(new URL(APP + f, location.href).href))) missing.push(f || "index page"); }
+      check("the page and the panel files are saved for offline use", !!name && !missing.length, name ? "missing: " + missing.join(", ") : "no buddy-web cache");
+
+      await load(APP + "?t=" + Date.now()); d = frame.contentDocument;
+      check("next visit runs through the offline helper", !!frame.contentWindow.navigator.serviceWorker.controller, "page not controlled");
+      check("panel still loads and keeps your progress", await ready(() => /1 of 16/.test(d.getElementById("progressText").textContent)), d.getElementById("progressText") && d.getElementById("progressText").textContent);
+
+      await load(APP + "?v=" + Date.now() + "#view=" + code); d = frame.contentDocument;
+      check("view-only links still work with the offline helper", await ready(() => !!d.querySelector(".view-banner") && /3 of 16/.test(d.getElementById("progressText").textContent)));
+
+      await load(APP + "?embed=1&t=" + Date.now()); d = frame.contentDocument;
+      check("embed mode still works with the offline helper", await ready(() => !!d.querySelector("#buddyMount #checklist") && d.querySelectorAll("#checklistItems input[data-step]").length > 10) &&
+        getComputedStyle(d.querySelector(".web-top")).display === "none");
+    }
   } catch (e) {
     check("no errors while clicking through", false, e && e.stack || e);
   }
