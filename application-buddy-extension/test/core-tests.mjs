@@ -31,13 +31,13 @@ test("16 required steps plus optional financial aid (matches the real Admission 
 test("every 'needs' points at a real step", () => {
   D.STEPS.forEach(s => (s.needs || []).forEach(n => ok(C.stepById(n), s.id + " needs unknown " + n)));
 });
-test("deadline rows are real dates in order (admissions < aid < decision)", () => {
+test("deadline rows are real dates in order (admissions <= aid < decision)", () => {
   D.DEADLINES.forEach(r => { ok(C.isISODate(r.admissions) && C.isISODate(r.aid) && C.isISODate(r.decisions), r.id);
-    ok(r.admissions < r.aid && r.aid < r.decisions, r.id + " order"); });
+    ok(r.admissions <= r.aid && r.aid < r.decisions, r.id + " order"); });
 });
-test("deadlines match minerva.edu/apply as checked Nov 29, 2026", () => {
+test("deadlines match minerva.edu/apply as checked Dec 26, 2026", () => {
   eq(D.DEADLINES.map(r => [r.admissions, r.aid, r.decisions]),
-     [["2026-11-01", "2026-11-08", "2026-12-18"], ["2027-01-05", "2027-01-12", "2027-02-26"], ["2027-03-02", "2027-03-09", "2027-04-12"]]);
+     [["2026-11-01", "2026-11-08", "2026-12-18"], ["2027-01-12", "2027-01-12", "2027-02-26"], ["2027-03-02", "2027-03-09", "2027-04-12"]]);
 });
 test("every fact has at least one https source", () => {
   D.FACTS.forEach(f => { ok(f.sources.length > 0, f.id); f.sources.forEach(s => ok(/^https:\/\//.test(s.url), f.id + " " + s.url)); });
@@ -102,7 +102,7 @@ console.log("Rounds and reminders");
 test("on Nov 29, 2026 Early Action is closed, so the round is RD I", () => { eq(C.model(fresh(), {}, TODAY).round().id, "rd1"); });
 test("picking RD II is respected", () => { const s = fresh(); s.round = "rd2"; eq(C.model(s, {}, TODAY).round().id, "rd2"); });
 test("a picked round that has passed falls forward to the next open one", () => {
-  const s = fresh(); s.round = "rd1"; const m = C.model(s, {}, "2027-01-10"); eq(m.round().id, "rd2"); ok(m.roundChoiceExpired());
+  const s = fresh(); s.round = "rd1"; const m = C.model(s, {}, "2027-01-17"); eq(m.round().id, "rd2"); ok(m.roundChoiceExpired());
 });
 test("counselor follow-up is due after 7 days, not before", () => {
   const s = fresh(); s.asked = true; s.askedOn = "2026-11-20";
@@ -150,13 +150,13 @@ test("plan fits RD I at 60 min/day from Nov 29, and reports spare days", () => {
   ok(p.fits); ok(p.spareDays > 20, "spare " + p.spareDays);
 });
 test("too little time is reported, with a suggestion that does fit", () => {
-  const m = C.model(fresh(), {}, "2026-12-22");
+  const m = C.model(fresh(), {}, "2026-12-29");
   const opts = { minutes: 15, days: everyday, finishEarly: true };
   eq(C.buildPlan(m, opts).fits, false);
   const sug = C.suggestMinutes(m, opts); ok(sug && C.buildPlan(m, Object.assign({}, opts, { minutes: sug })).fits, "suggest " + sug);
 });
 test("3 days before the deadline nothing fits, so no suggestion (the panel then points to the next round)", () => {
-  eq(C.suggestMinutes(C.model(fresh(), {}, "2027-01-01"), { days: everyday, finishEarly: true }), null);
+  eq(C.suggestMinutes(C.model(fresh(), {}, "2027-01-08"), { days: everyday, finishEarly: true }), null);
 });
 test("days off are skipped, and the real order + 2-timed-a-day rules still hold", () => {
   const off = ["2026-11-30", "2026-12-01", "2026-12-03"];
@@ -204,13 +204,13 @@ test("reminder names today's plan items", () => {
 });
 test("no study day today: quiet, unless the deadline is 3 days away or less", () => {
   const noToday = { minutes: 60, days: [false, false, false, false, false, false, false].map((v, i) => i === 3) };  // Wednesdays only
-  const m1 = C.model(fresh(), {}, "2026-11-29");                       // a Sunday, 37 days out
+  const m1 = C.model(fresh(), {}, "2026-11-29");                       // a Sunday, 44 days out
   eq(C.reminderMessage(m1, C.buildPlan(m1, noToday)), null);
-  const m2 = C.model(fresh(), {}, "2027-01-03");                       // a Sunday, 2 days out
+  const m2 = C.model(fresh(), {}, "2027-01-10");                       // a Sunday, 2 days out
   ok(/in 2 days/.test(C.reminderMessage(m2, C.buildPlan(m2, noToday)).title));
 });
 test("submitted: never remind", () => {
-  const m = C.model(doneAll(fresh()), {}, "2027-01-04"); eq(C.reminderMessage(m, C.buildPlan(m, { minutes: 60, days: everyday })), null);
+  const m = C.model(doneAll(fresh()), {}, "2027-01-11"); eq(C.reminderMessage(m, C.buildPlan(m, { minutes: 60, days: everyday })), null);
 });
 
 console.log("Momentum and sharing");
@@ -238,7 +238,7 @@ test("'this week' counts the last 7 days, hand-ticked or detected", () => {
 test("progress summary lists steps only, never anything typed", () => {
   const s = fresh(); s.done.part1 = true; s.asked = true;
   const t = C.progressSummary(C.model(s, {}, "2026-11-29"));
-  ok(t.includes("1 of 16 steps done. Regular Decision I deadline: January 5, 2027 (37 days left)."), t);
+  ok(t.includes("1 of 16 steps done. Regular Decision I deadline: January 12, 2027 (44 days left)."), t);
   ok(t.includes("Next: Understanding challenge")); ok(t.includes("Counselor asked: yes"));
 });
 
@@ -273,7 +273,7 @@ test(".ics has one event per study day plus 2 deadlines, CRLF line endings, fold
   const p = C.buildPlan(C.model(fresh(), {}, TODAY), { minutes: 60, days: everyday });
   const ics = C.planToICS(p, new Date("2026-11-29T12:00:00Z"));
   eq((ics.match(/BEGIN:VEVENT/g) || []).length, p.days.length + 2);
-  ok(ics.includes("DTSTART;VALUE=DATE:20270105")); ok(!/[^\r]\n/.test(ics), "bare LF found");
+  eq((ics.match(/DTSTART;VALUE=DATE:20270112/g) || []).length, 2, "admissions and aid are both due Jan 12"); ok(!/[^\r]\n/.test(ics), "bare LF found");
   ics.split("\r\n").forEach(l => ok(l.length <= 75, "long line: " + l.slice(0, 30)));
 });
 test("ics escapes commas and semicolons in text", () => {
@@ -307,7 +307,7 @@ test("financial aid sub-steps: known ids kept, junk dropped, and every step has 
 });
 test("counselor emails exist in English, Spanish and Russian, with the round's deadline in that language", () => {
   const r = D.DEADLINES.find(x => x.id === "rd1");
-  ok(/Transcript request/.test(C.counselorEmail(r, "en")) && /January 5, 2027/.test(C.counselorEmail(r, "en")));
+  ok(/Transcript request/.test(C.counselorEmail(r, "en")) && /January 12, 2027/.test(C.counselorEmail(r, "en")));
   ok(/Asunto:/.test(C.counselorEmail(r, "es")) && /enero/.test(C.counselorEmail(r, "es")) && /admissions@minerva\.edu/.test(C.counselorEmail(r, "es")));
   ok(/Тема:/.test(C.counselorEmail(r, "ru")) && /января/.test(C.counselorEmail(r, "ru")));
   ok(/Seguimiento/.test(C.followUpEmail(r, 7, "es")) && /hace 7 días/.test(C.followUpEmail(r, 7, "es")));
