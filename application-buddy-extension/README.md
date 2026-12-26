@@ -1,88 +1,94 @@
-# Minerva Application Buddy (Chrome extension)
+# Minerva Application Buddy
 
-A side panel that shows applicants where they are in the Minerva University undergraduate application, what to do next, and how to fit the rest into their week. It also answers "can I trust this?" questions with links to official sources.
+A free helper for students applying to Minerva University's undergraduate program. It shows your next step, spreads the rest of the application over your week, and answers questions using only official sources.
 
-Independent student project. Not affiliated with Minerva University.
+It comes in two versions built from the same code: a **website** and a **Chrome side panel**.
 
-**Privacy in one line:** progress is stored only in this browser (`chrome.storage.local`). The extension makes no network requests and has no server. See [PRIVACY.md](PRIVACY.md).
+Independent student project. Not affiliated with Minerva University. Official requirements are always at [minerva.edu/apply](https://www.minerva.edu/apply/).
 
-- Landing page: https://lilaibikesha.github.io/Sourced/application-buddy/
-- Try it without installing (fake application + real panel): https://lilaibikesha.github.io/Sourced/application-buddy-extension/test/run-fake-application.html
-- What changed: [CHANGELOG.md](CHANGELOG.md)
+**Privacy in one line:** your progress stays in your own browser. Buddy has no server, no account and no tracking. See [PRIVACY.md](PRIVACY.md).
 
-## What it does (v0.4.0)
+## Try it
+
+- **Use it in your browser** (nothing to install): https://lilaibikesha.github.io/Sourced/application-buddy/app/
+- **Practice run** (a fake application next to the real panel): https://lilaibikesha.github.io/Sourced/application-buddy-extension/test/run-fake-application.html
+- **Landing page**: https://lilaibikesha.github.io/Sourced/application-buddy/
+- **Add Buddy to your own site**: https://lilaibikesha.github.io/Sourced/application-buddy/share.html
+- **What changed**: [CHANGELOG.md](CHANGELOG.md)
+
+## What it does (v0.12)
 
 **Progress tab**
-- Progress bar and "about X of work left" for the 16 required steps of the real Admission Center (Part 1, six challenges, Close Part 2, Accomplishments, Close Part 3, Academic Performance, Verify ID, Parent/Guardian, Disciplinary Record, Close This Section, Submit). Financial aid is optional and not counted.
-- **Next step** that fits the time you have right now (15 min, 30 min, 1 hour, 2+ hours), following the real lock rules: everything opens after Part 1, Expression needs Verify ID, each Close needs its section, Submit needs all four parts closed.
-- **What to have ready** for that step (laptop and webcam for challenges, a stand-alone calculator for Math, a photo ID for Verify ID, and so on).
-- **Accommodations reminder** before the first timed challenge (email disabilityservices@minerva.edu first, from Minerva's FAQ).
-- **Counselor**: copy a ready email, then a follow-up nudge with a second email after 7 days if Academic Performance isn't done.
-- **Accomplishments meter** with the same labels as the real Part 3 page (3 Minimum, 5 Excellent!, 6 Perfect!). On test pages the count is detected automatically.
-- **Check a description before you paste it**: a 500-character counter (the form's real limit) and three rules of thumb from Minerva's tips (says what you did, shows impact, no vague filler). Never saved.
-- **Round picker** (Regular Decision I or II; closed rounds are greyed out) with a live countdown, aid deadline and decision date.
-- **Financial aid reminder** in the last 21 days before the aid deadline, if you haven't decided yet.
-- **Checklist** with an ⓘ per step, plus backup to a file, restore, and a two-click reset.
-- **Copy progress summary**: a plain-text list of done and remaining steps (no answers) to paste into a message to a counselor, mentor or family. A first-run welcome card and a "steps done this week" line keep it friendly.
-- **Undo** after every "Mark done", and steps can be ticked right in the plan.
+- Progress and time left for the 16 required steps of the real application, in the real order and with the real lock rules. Financial aid is optional and not counted.
+- Your round's deadline with a countdown, plus its financial aid and decision dates. A small **change** link switches rounds.
+- One **next step** that fits the time you have, with what to have ready. **Mark done** has an Undo and sets off fireworks (off if your computer is set to reduce motion).
+- **More help** (closed by default): counselor emails in English, Spanish or Russian with a follow-up after 7 days, financial aid in 3 steps, what counts as an accomplishment, a description checker, and free workshops.
+- A **checklist** with an ⓘ per step, a view-only link for family or a counselor (the family summary is in English, Spanish or Russian), backup and restore, and reset.
 
 **My plan tab**
-- Pick minutes per day and which weekdays you can work. Buddy spreads the remaining steps over your study days in a valid order, never puts more than 2 timed challenges on one day, and splits Accomplishments into sittings.
-- Tells you the day you'll finish and how many days that leaves before the deadline. If it doesn't fit, it suggests the smallest daily time that does, or points to the next round.
-- **Add to my calendar (.ics)**: all-day events for each study day plus the deadline and aid deadline. Works with Google Calendar, Apple Calendar and Outlook. The file is made on your device.
-- **Remind me on study days** (opt-in): one notification at the time you pick, only on days with planned work and in the last 3 days before the deadline.
+- Your finish date and next 3 study days (**Show all** for the rest).
+- **Change my schedule**: time per day, weekdays, days off, finishing 2 days early, and optional study-day reminders in the extension.
+- Never more than 2 timed challenges in a day. If the plan doesn't fit, Buddy suggests a daily time that does, or the next round.
+- **Add to my calendar**: a file that works with Google, Apple and Outlook calendars. It's made on your device.
 
-**Ask Buddy tab** (a chat; it replaced the "Can I trust this?" / Q&A tab)
-- 19 searchable answers (accreditation, fee, SAT/ACT, timing, deadlines, cost, aid for international students, applying for aid late, FAFSA, aid deadline time, confirmation email, accommodations, technical problems, Common App, binding, reapplying, counselors, free workshops). Every answer links to its source, and independent sources (like the accreditor's own directory) are marked. All were rechecked on Nov 29, 2026.
-- Key dates table, contact links, and a "Report a mistake" link.
+**Ask Buddy tab**
+- A chat with 28 answers in 5 topics. Every answer links to its source, and Buddy says when it doesn't know instead of guessing.
+- Tell it about an accomplishment and it helps you sort it and make it stronger.
+- It isn't an AI service. It runs on your device, and nothing you type is saved or sent.
 
-**Looks**
-- Minerva application style, with **dark mode** that follows your computer.
+**In Chrome**, the toolbar icon shows your progress ("5/16"). **Alt+Shift+B** opens the panel.
 
-**Toolbar**
-- The icon's badge shows progress ("5/16", then a check mark). Shortcut: **Alt+Shift+B** opens the panel (change it at `chrome://extensions/shortcuts`).
+## Install the Chrome extension
 
-**Auto-detection (prototype, test pages only)**
-- `detector.js` reads the status labels the Admission Center shows ("Challenge Complete", a part card saying "Complete", "Verification Complete!", "your application has been submitted") and, on the Part 3 page, counts empty "Achievement N" slots.
-- `content.js` stores only `{ stepId: { at, signal } }` and an accomplishments count (a number). It never reads form values or typed answers, and never stores names or accomplishment titles.
-- The content script matches only `http://localhost/*` and `http://127.0.0.1/*`. It does **not** run on minerva.edu until Minerva's privacy review is done. To pilot on staging later, add that origin to `content_scripts.matches` after the review.
-
-## Install (developer mode)
-
-1. Download [application-buddy-0.4.0.zip](https://github.com/lilaibikesha/Sourced/releases/download/buddy-v0.4.0/application-buddy-0.4.0.zip) from the [latest release](https://github.com/lilaibikesha/Sourced/releases) and unzip it (or use this folder from a copy of the repo).
+1. Download `application-buddy-<version>.zip` from the [latest release](https://github.com/lilaibikesha/Sourced/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and choose the unzipped folder (or this `application-buddy-extension` folder, not the repo root, which has its own unrelated `manifest.json`).
-4. Click the toolbar icon (pin it from the puzzle-piece menu) or press Alt+Shift+B.
+3. Click **Load unpacked** and choose the unzipped folder.
+4. Click the toolbar icon (pin it from the puzzle-piece menu).
 
-Progress from v0.2 carries over: v0.3 uses the same storage key and adds new fields with defaults.
+> Versions 0.12.0 and older say Regular Decision I closes on January 5. The correct date is **January 12, 2027**. If there is no newer release yet, use the website, which is up to date.
+
+## Auto-detect (prototype, practice pages only)
+
+On practice and test pages, Buddy can tick steps off by itself. It reads status labels such as "Challenge Complete" and counts the accomplishment slots. It never reads form fields or typed answers.
+
+It runs only in the online practice run and on local pages (`localhost` and `127.0.0.1`). It does **not** run on minerva.edu, and won't unless Minerva's privacy review approves it. The Chrome Web Store build leaves it out completely.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `buddy-data.js` | Everything Buddy knows: steps, times, prep lists, deadlines, facts and their sources. **Edit content here.** |
-| `buddy-core.js` | The rules, with no DOM: locks, next step, plan builder, calendar file, emails, backup, badge, reminders. |
-| `panel.html`, `panel.css`, `panel.js` | The side panel UI. |
-| `background.js` | Service worker: opens the panel, badge, reminder alarm and notification. |
-| `detector.js`, `content.js` | Auto-detection prototype (local test pages only). |
-| `storage-shim.js` | Lets `panel.html` run as a normal web page for tests and the public demo. Does nothing inside the extension. |
-| `package.sh` | Builds `application-buddy-<version>.zip` (developer build). `--store` builds `application-buddy-<version>-store.zip` for the Chrome Web Store, without the localhost detector. |
-| `test/` | Tests, the fake portal and the demo page. |
+| `buddy-data.js` | Everything Buddy knows: steps, times, deadlines, answers and their sources. **Edit content here.** |
+| `buddy-core.js` | The rules: locks, next step, plan, calendar file, emails, backup, reminders. |
+| `panel.html`, `panel.css`, `panel.js` | What you see. The website uses these files too. |
+| `background.js` | Chrome only: opens the panel, shows the badge and sends reminders. |
+| `detector.js`, `content.js` | The auto-detect prototype. |
+| `storage-shim.js` | Lets the panel save progress when it runs as a normal web page. |
+| `package.sh` | Builds the zip. Add `--store` for the Chrome Web Store version. |
+| `test/` | Tests, the fake application and the practice run. |
+| [`../application-buddy/`](../application-buddy/) | The website: landing page, web app (`app/`) and embed code. |
 
 ## Tests
 
 From the repo root:
 
 ```bash
-node application-buddy-extension/test/core-tests.mjs        # 57 checks: steps, locks, plan, reminders, calendar, backup
-node application-buddy-extension/test/background-tests.mjs  # 8 checks: badge, alarms, notifications (fake chrome object)
+node application-buddy-extension/test/core-tests.mjs        # 69 checks: steps, plan, deadlines, emails, chat
+node application-buddy-extension/test/background-tests.mjs  # 9 checks: badge and reminders
+node application-buddy-extension/test/check-sources.mjs     # compares Buddy with Minerva's live pages (needs internet)
 ```
 
-Browser checks: serve the repo (`python3 -m http.server 8765`) and open `http://127.0.0.1:8765/application-buddy-extension/test/detector-test.html` (14 detector cases) and `.../test/panel-smoke-test.html` (22 UI checks that click through the real panel). The fake end-to-end run is `.../test/run-fake-application.html`. GitHub Actions runs all four suites (101 checks) on every change and attaches both packaged zips to the run.
+For the browser tests, run `python3 -m http.server 8765` and open these under `http://127.0.0.1:8765/application-buddy-extension/test/`:
+
+- `detector-test.html`: 15 auto-detect cases
+- `panel-smoke-test.html`: 40 checks that click through the panel
+- `web-app-test.html`: 14 website checks. It erases Buddy progress saved at that local address.
+
+GitHub runs the core, background and browser tests whenever these folders change. The source check runs every Monday and opens an issue if Minerva's pages change.
 
 ## Updating facts and dates
 
-1. Reopen the official page first. Only change what the page supports.
-2. Edit `buddy-data.js` (`DEADLINES`, `FACTS`, `PREP`, `STEPS`) and update `CHECKED_ON`.
-3. Run the core tests. One test pins the deadline table, so update it on purpose when the dates change.
-4. Bump `version` in `manifest.json` and add a line to `CHANGELOG.md`.
+1. Open the official page first. Only change what it supports.
+2. Edit `buddy-data.js`. If you rechecked every fact, update `CHECKED_ON` too.
+3. Deadlines are also in [`../data.json`](../data.json) for the Application Planner. Change both.
+4. Run the tests. Some check exact dates on purpose, so update them when a date changes.
+5. Add a line to `CHANGELOG.md`. Bump `version` in `manifest.json` when you make a release.
