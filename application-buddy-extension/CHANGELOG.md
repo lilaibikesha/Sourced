@@ -1,6 +1,6 @@
 # Changelog: Minerva Application Buddy
 
-## Unreleased (on the website now; next extension zip)
+## 0.12.1 (Dec 26, 2026): Regular Decision I is January 12
 
 - **Regular Decision I deadline is now January 12, 2027** (was January 5), matching minerva.edu/apply on Dec 26, 2026. Admissions and financial aid are now due the same day.
 - Ask Buddy: the description tips now read "Try adding: …" (they used to look like things the description already did), and tutoring or mentoring younger kids also counts as volunteering.
