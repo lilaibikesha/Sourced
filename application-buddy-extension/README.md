@@ -45,13 +45,13 @@ Independent student project. Not affiliated with Minerva University. Official re
 3. Click **Load unpacked** and choose the unzipped folder.
 4. Click the toolbar icon (pin it from the puzzle-piece menu).
 
-> The 0.12.0 zip was made before Regular Decision I moved to **January 12, 2027**, so it still says January 5. Until the next release, use the website, or load this `application-buddy-extension` folder from a fresh copy of the repo.
+> Versions 0.12.0 and older say Regular Decision I closes on January 5. The correct date is **January 12, 2027**. If there is no newer release yet, use the website, which is up to date.
 
-## Auto-detect (prototype, test pages only)
+## Auto-detect (prototype, practice pages only)
 
-On local test pages, Buddy can tick steps off by itself. It reads status labels such as "Challenge Complete" and counts the accomplishment slots. It never reads form fields or typed answers.
+On practice and test pages, Buddy can tick steps off by itself. It reads status labels such as "Challenge Complete" and counts the accomplishment slots. It never reads form fields or typed answers.
 
-It runs only on `localhost` and `127.0.0.1`. It does **not** run on minerva.edu, and won't unless Minerva's privacy review approves it. The Chrome Web Store build leaves it out completely.
+It runs only in the online practice run and on local pages (`localhost` and `127.0.0.1`). It does **not** run on minerva.edu, and won't unless Minerva's privacy review approves it. The Chrome Web Store build leaves it out completely.
 
 ## Files
 
