@@ -126,7 +126,7 @@
   const DEADLINES = [
     { id: "ea",  round: "Early Action",        short: "EA",   admissions: "2026-11-01", aid: "2026-11-08", decisions: "2026-12-18",
       note: "Binding optional" },
-    { id: "rd1", round: "Regular Decision I",  short: "RD I", admissions: "2027-01-05", aid: "2027-01-12", decisions: "2027-02-26" },
+    { id: "rd1", round: "Regular Decision I",  short: "RD I", admissions: "2027-01-12", aid: "2027-01-12", decisions: "2027-02-26" },
     { id: "rd2", round: "Regular Decision II", short: "RD II", admissions: "2027-03-02", aid: "2027-03-09", decisions: "2027-04-12" },
   ];
   const ENROLLMENT_DEADLINE = "2027-05-01";
@@ -159,7 +159,7 @@
       sources: [{ label: "Minerva FAQ", url: SOURCES.faqs }, { label: "Admissions page", url: SOURCES.admissions }],
       tags: "time long hours minutes save return sitting pause break" },
     { id: "deadlines", q: "When are the deadlines?",
-      a: "Early Action: Nov 1 (aid Nov 8, decision by Dec 18). Regular Decision I: Jan 5 (aid Jan 12, decision by Feb 26). Regular Decision II: Mar 2 (aid Mar 9, decision by Apr 12). If admitted, the enrollment deadline is May 1.",
+      a: "Early Action: Nov 1 (aid Nov 8, decision by Dec 18). Regular Decision I: Jan 12 (aid Jan 12, decision by Feb 26). Regular Decision II: Mar 2 (aid Mar 9, decision by Apr 12). If admitted, the enrollment deadline is May 1.",
       sources: [{ label: "Apply page: Know Your Timeline", url: SOURCES.apply }, { label: "Minerva FAQ: enrollment deadline", url: SOURCES.faqs }],
       tags: "deadline date when round early action regular decision" },
     { id: "cost", q: "How much does a year at Minerva cost?",
@@ -239,7 +239,7 @@
       sources: [{ label: "Admissions page: Your Academic Background", url: SOURCES.admissions }],
       tags: "transcript records grades marks report card what is word meaning" },
     { id: "wRounds", q: "What are Early Action and Regular Decision?",
-      a: "They are application rounds, each with its own deadlines. Early Action (Nov 1) has an optional binding choice; Regular Decision I (Jan 5) and II (Mar 2) are never binding. Pick any open round: you only apply once a year.",
+      a: "They are application rounds, each with its own deadlines. Early Action (Nov 1) has an optional binding choice; Regular Decision I (Jan 12) and II (Mar 2) are never binding. Pick any open round: you only apply once a year.",
       sources: [{ label: "Apply page: Know Your Timeline", url: SOURCES.apply }, { label: "Admissions page", url: SOURCES.admissions }],
       tags: "early action regular decision round cycle what is word meaning ea rd" },
     { id: "wNeedAware", q: "What does \"need-aware\" mean?",

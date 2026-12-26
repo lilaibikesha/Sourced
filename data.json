@@ -38,12 +38,12 @@
       {
         "id": "regular-decision-1",
         "name": "Regular Decision I",
-        "admissions_deadline": "2027-01-05",
+        "admissions_deadline": "2027-01-12",
         "financial_aid_deadline": "2027-01-12",
         "decision_by": "2027-02-26",
         "note": "Non-binding.",
         "source": "https://www.minerva.edu/undergraduate/admissions/",
-        "last_checked": "2026-11-07"
+        "last_checked": "2026-12-26"
       },
       {
         "id": "regular-decision-2",
